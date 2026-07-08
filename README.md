@@ -1,5 +1,5 @@
 <<<<<<< HEAD
-# CineVault — Premium Netflix-Inspired Streaming Platform (Frontend)
+# CineVault — Premium Streaming Platform (Frontend)
 
 CineVault is a pixel-perfect, premium OTT streaming platform designed with a stunning cinematic dark interface, custom animations, lazy-loaded components, and real movie/TV data.
 
