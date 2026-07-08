@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CineVault — Premium Netflix-Inspired Streaming Platform (Frontend)
 
 CineVault is a pixel-perfect, premium OTT streaming platform designed with a stunning cinematic dark interface, custom animations, lazy-loaded components, and real movie/TV data.
@@ -78,3 +79,7 @@ VITE_FIREBASE_APP_ID=your_app_id
 3. Add your TMDB and Firebase credentials to the `.env` file.
 4. Run `npm run dev` to start the local development server.
 5. Open your browser at `http://localhost:5173`.
+=======
+# Movie-Streaming-website
+🚀 Premium Netflix-inspired streaming platform built with React 19, TypeScript, Tailwind CSS, Firebase Authentication, TMDB API, Framer Motion, and Swiper.js.
+>>>>>>> f1401d377985eb0e8a77ee6a1f4ec924ee52879e
