@@ -1,0 +1,130 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { FiPlay, FiTrash2, FiClock } from 'react-icons/fi';
+import MainLayout from '../layouts/MainLayout';
+import { useAuth } from '../contexts/AuthContext';
+import { getContinueWatching, removeFromContinueWatching } from '../firebase/firestore';
+import { getBackdropUrl } from '../services/tmdb';
+import type { ContinueWatchingItem } from '../types';
+import toast from 'react-hot-toast';
+
+const ContinueWatchingPage: React.FC = () => {
+  const { currentUser } = useAuth();
+  const navigate = useNavigate();
+  const [items, setItems] = useState<ContinueWatchingItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchItems = async () => {
+    if (!currentUser) return;
+    try {
+      const data = await getContinueWatching(currentUser.uid);
+      setItems(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchItems();
+  }, [currentUser]);
+
+  const handleRemove = async (movieId: number, mediaType: string) => {
+    if (!currentUser) return;
+    try {
+      await removeFromContinueWatching(currentUser.uid, movieId, mediaType);
+      setItems(prev => prev.filter(item => !(item.movieId === movieId && item.mediaType === mediaType)));
+      toast.success('Removed from Continue Watching');
+    } catch {
+      toast.error('Failed to remove item');
+    }
+  };
+
+  return (
+    <MainLayout>
+      <div className="pt-24 pb-16 px-4 md:px-8 max-w-screen-2xl mx-auto">
+        <div className="flex items-center gap-3 mb-8">
+          <FiClock size={28} className="text-cv-red" />
+          <h1 className="font-inter font-black text-2xl md:text-3xl">Continue Watching</h1>
+          <span className="text-white/40 text-sm ml-2">({items.length} items)</span>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="aspect-backdrop bg-cv-card rounded-lg animate-pulse" />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <div className="text-center py-20">
+            <div className="text-6xl mb-6">📺</div>
+            <h2 className="text-xl font-semibold mb-2">No videos to resume</h2>
+            <p className="text-white/40 text-sm mb-8">When you stop watching any video halfway, it will appear here</p>
+            <button onClick={() => navigate('/home')} className="btn-primary">Start Streaming</button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {items.map((item, i) => {
+              const progressPercent = item.duration > 0 ? (item.currentTime / item.duration) * 100 : 0;
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="bg-cv-surface rounded-xl overflow-hidden group border border-white/5 hover:border-white/10 transition-all flex flex-col justify-between"
+                >
+                  <div
+                    className="aspect-backdrop relative overflow-hidden cursor-pointer"
+                    onClick={() => navigate(`/watch/${item.mediaType}/${item.movieId}`)}
+                  >
+                    <img
+                      src={getBackdropUrl(item.backdrop_path, 'w500')}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/1280x720/1A1A2E/E50914?text=No+Image'; }}
+                    />
+                    {/* Hover Overlay */}
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); navigate(`/watch/${item.mediaType}/${item.movieId}`); }}
+                        className="w-12 h-12 bg-white rounded-full flex items-center justify-center hover:bg-cv-red hover:text-white text-black transition-colors"
+                      >
+                        <FiPlay size={20} fill="currentColor" className="ml-0.5" />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleRemove(item.movieId, item.mediaType); }}
+                        className="w-10 h-10 bg-cv-red/80 rounded-full flex items-center justify-center hover:bg-cv-red text-white transition-colors"
+                      >
+                        <FiTrash2 size={16} />
+                      </button>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
+                      <div className="h-full bg-cv-red" style={{ width: `${progressPercent}%` }} />
+                    </div>
+                  </div>
+
+                  <div className="p-4">
+                    <h3 className="font-semibold text-base truncate">{item.title}</h3>
+                    <div className="flex items-center justify-between text-xs text-white/50 mt-2">
+                      <span className="capitalize">{item.mediaType}</span>
+                      <span>
+                        {Math.floor((item.duration - item.currentTime) / 60)}m left
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </MainLayout>
+  );
+};
+
+export default ContinueWatchingPage;

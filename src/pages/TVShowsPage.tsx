@@ -1,0 +1,119 @@
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import MainLayout from '../layouts/MainLayout';
+import MovieCard from '../components/cards/MovieCard';
+import { MovieCardSkeleton } from '../components/common/Skeleton';
+import HeroBanner from '../components/hero/HeroBanner';
+import { getPopularTV, getTopRatedTV, getAiringToday, getTVsByGenre } from '../services/tmdb';
+import { TV_GENRES } from '../utils';
+import type { Movie } from '../types';
+
+const TV_FILTER_GENRES = Object.entries(TV_GENRES).slice(0, 8);
+
+const TVShowsPage: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'popular' | 'top_rated' | 'airing_today'>('popular');
+  const [shows, setShows] = useState<Movie[]>([]);
+  const [heroShows, setHeroShows] = useState<Movie[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [selectedGenre, setSelectedGenre] = useState<number | undefined>();
+  const loaderRef = useRef<HTMLDivElement>(null);
+
+  const fetchShows = useCallback(async (p: number, reset = false) => {
+    setLoading(true);
+    try {
+      let data;
+      if (selectedGenre) {
+        data = await getTVsByGenre(selectedGenre, p);
+      } else {
+        const fns = {
+          popular: getPopularTV,
+          top_rated: getTopRatedTV,
+          airing_today: getAiringToday,
+        };
+        data = await fns[activeTab](p);
+      }
+      if (reset) {
+        setShows(data.results);
+        setHeroShows(data.results.slice(0, 5));
+      } else {
+        setShows(prev => [...prev, ...data.results]);
+      }
+      setHasMore(p < data.total_pages && p < 15);
+    } catch (e) { console.error(e); }
+    finally { setLoading(false); }
+  }, [activeTab, selectedGenre]);
+
+  useEffect(() => {
+    setPage(1);
+    fetchShows(1, true);
+  }, [activeTab, selectedGenre]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loading) {
+          const next = page + 1;
+          setPage(next);
+          fetchShows(next);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (loaderRef.current) observer.observe(loaderRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, loading, page, fetchShows]);
+
+  return (
+    <MainLayout>
+      {heroShows.length > 0 && <HeroBanner movies={heroShows} mediaType="tv" />}
+
+      <div className="px-4 md:px-8 py-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <h1 className="font-inter font-black text-2xl md:text-3xl">TV Shows</h1>
+          <div className="flex items-center gap-1 glass rounded-xl p-1">
+            {[
+              { id: 'popular', label: 'Popular' },
+              { id: 'top_rated', label: 'Top Rated' },
+              { id: 'airing_today', label: 'Airing Today' },
+            ].map(t => (
+              <button key={t.id} onClick={() => setActiveTab(t.id as typeof activeTab)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === t.id ? 'bg-cv-red text-white' : 'text-white/60 hover:text-white'
+                }`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Genre filter chips */}
+        <div className="flex flex-wrap gap-2 mb-6">
+          <button onClick={() => setSelectedGenre(undefined)}
+            className={`chip ${!selectedGenre ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}>
+            All
+          </button>
+          {TV_FILTER_GENRES.map(([id, name]) => (
+            <button key={id} onClick={() => setSelectedGenre(Number(id))}
+              className={`chip ${selectedGenre === Number(id) ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}>
+              {name}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          {shows.map((show) => (
+            <MovieCard key={`${show.id}-tv`} movie={show} mediaType="tv" />
+          ))}
+          {loading && Array.from({ length: 12 }).map((_, i) => <MovieCardSkeleton key={i} />)}
+        </div>
+        <div ref={loaderRef} className="h-10" />
+        {!hasMore && shows.length > 0 && (
+          <p className="text-center text-white/30 text-sm py-8">You've seen it all! 📺</p>
+        )}
+      </div>
+    </MainLayout>
+  );
+};
+
+export default TVShowsPage;
