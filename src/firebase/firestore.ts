@@ -29,6 +29,11 @@ export const addToFavorites = async (
   await setDoc(doc(db, 'favorites', id), {
     ...item,
     uid,
+    userId: uid,
+    posterPath: item.poster_path,
+    backdropPath: item.backdrop_path || null,
+    rating: item.vote_average,
+    releaseDate: item.release_date || null,
     addedAt: serverTimestamp(),
   });
 };
@@ -45,11 +50,25 @@ export const removeFromFavorites = async (
 export const getFavorites = async (uid: string): Promise<FavoriteItem[]> => {
   const q = query(
     collection(db, 'favorites'),
-    where('uid', '==', uid),
+    where('userId', '==', uid),
     orderBy('addedAt', 'desc')
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => ({ id: d.id, ...d.data() } as FavoriteItem));
+  return snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => {
+    const data = d.data();
+    return {
+      id: d.id,
+      uid: data.userId || data.uid,
+      movieId: data.movieId,
+      mediaType: data.mediaType,
+      title: data.title,
+      poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
+      backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
+      vote_average: data.rating !== undefined ? data.rating : data.vote_average,
+      release_date: data.releaseDate !== undefined ? data.releaseDate : data.release_date,
+      addedAt: data.addedAt,
+    } as FavoriteItem;
+  });
 };
 
 export const subscribeFavorites = (
@@ -58,11 +77,27 @@ export const subscribeFavorites = (
 ): Unsubscribe => {
   const q = query(
     collection(db, 'favorites'),
-    where('uid', '==', uid),
+    where('userId', '==', uid),
     orderBy('addedAt', 'desc')
   );
   return onSnapshot(q, (snap: QuerySnapshot<DocumentData>) => {
-    callback(snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => ({ id: d.id, ...d.data() } as FavoriteItem)));
+    callback(
+      snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          uid: data.userId || data.uid,
+          movieId: data.movieId,
+          mediaType: data.mediaType,
+          title: data.title,
+          poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
+          backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
+          vote_average: data.rating !== undefined ? data.rating : data.vote_average,
+          release_date: data.releaseDate !== undefined ? data.releaseDate : data.release_date,
+          addedAt: data.addedAt,
+        } as FavoriteItem;
+      })
+    );
   });
 };
 

@@ -68,7 +68,7 @@ const TVShowsPage: React.FC = () => {
     <MainLayout>
       {heroShows.length > 0 && <HeroBanner movies={heroShows} mediaType="tv" />}
 
-      <div className="px-4 md:px-8 py-8">
+      <div className="cv-container py-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <h1 className="font-inter font-black text-2xl md:text-3xl">TV Shows</h1>
           <div className="flex items-center gap-1 glass rounded-xl p-1">

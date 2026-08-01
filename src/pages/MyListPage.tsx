@@ -8,11 +8,13 @@ import { useAuth } from '../contexts/AuthContext';
 import { getPosterUrl } from '../services/tmdb';
 import { formatYear } from '../utils';
 import type { FavoriteItem } from '../types';
+import ConfirmModal from '../components/common/ConfirmModal';
 
 const MyListPage: React.FC = () => {
   const { favorites, toggleFavorite } = useFavorites();
   const { currentUser } = useAuth();
   const navigate = useNavigate();
+  const [pendingRemove, setPendingRemove] = useState<FavoriteItem | null>(null);
 
   const handleRemove = async (item: FavoriteItem) => {
     await toggleFavorite({
@@ -20,6 +22,7 @@ const MyListPage: React.FC = () => {
       mediaType: item.mediaType,
       title: item.title,
       poster_path: item.poster_path,
+      backdrop_path: item.backdrop_path,
       vote_average: item.vote_average,
       release_date: item.release_date,
     });
@@ -27,7 +30,7 @@ const MyListPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="pt-24 pb-16 px-4 md:px-8 max-w-screen-2xl mx-auto">
+      <div className="cv-container pt-24 pb-16">
         <div className="flex items-center gap-3 mb-8">
           <FiBookmark size={28} className="text-cv-red" />
           <h1 className="font-inter font-black text-2xl md:text-3xl">My List</h1>
@@ -70,8 +73,8 @@ const MyListPage: React.FC = () => {
                       <FiPlay size={16} fill="currentColor" className="text-black ml-0.5" />
                     </button>
                     <button
-                      onClick={(e) => { e.stopPropagation(); handleRemove(item); }}
-                      className="w-10 h-10 bg-cv-red/80 rounded-full flex items-center justify-center hover:bg-cv-red transition-colors"
+                      onClick={(e) => { e.stopPropagation(); setPendingRemove(item); }}
+                      className="w-10 h-10 bg-cv-red/80 rounded-full flex items-center justify-center hover:bg-cv-red transition-colors cursor-pointer"
                     >
                       <FiTrash2 size={14} />
                     </button>
@@ -84,6 +87,19 @@ const MyListPage: React.FC = () => {
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={pendingRemove !== null}
+        onClose={() => setPendingRemove(null)}
+        onConfirm={() => {
+          if (pendingRemove) {
+            handleRemove(pendingRemove);
+          }
+        }}
+        title="Remove from My List"
+        message={`Are you sure you want to remove "${pendingRemove?.title}" from your list?`}
+        confirmText="Remove"
+        isDestructive
+      />
     </MainLayout>
   );
 };

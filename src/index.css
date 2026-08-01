@@ -295,6 +295,42 @@ body {
 }
 
 /* =====================================================
+   Layout Container — shared horizontal spacing
+   ===================================================== */
+
+/**
+ * .cv-container
+ * The single source of truth for horizontal page gutters.
+ * Use on every section/navbar/footer inner wrapper.
+ * Max-width ~1536px, centered, responsive padding:
+ *   mobile  : 24px  (px-6)
+ *   tablet  : 40px  (sm:px-10)
+ *   desktop : 64px  (lg:px-16)
+ */
+.cv-container {
+  width: 100%;
+  max-width: 1536px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;   /* 24px */
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .cv-container {
+    padding-left: 2.5rem;  /* 40px */
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cv-container {
+    padding-left: 4rem;    /* 64px */
+    padding-right: 4rem;
+  }
+}
+
+/* =====================================================
    Utilities
    ===================================================== */
 .text-shadow {

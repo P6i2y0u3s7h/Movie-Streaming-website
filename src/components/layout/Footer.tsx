@@ -5,7 +5,7 @@ import { FiTwitter, FiInstagram, FiYoutube, FiGithub } from 'react-icons/fi';
 const Footer: React.FC = () => {
   return (
     <footer className="bg-cv-surface border-t border-white/5 py-12 mt-16">
-      <div className="max-w-screen-2xl mx-auto px-4 md:px-8">
+      <div className="cv-container">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">

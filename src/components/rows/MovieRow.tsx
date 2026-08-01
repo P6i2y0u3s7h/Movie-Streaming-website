@@ -64,7 +64,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
       transition={{ duration: 0.45 }}
     >
       {/* Section Title */}
-      <div className="px-4 md:px-10 lg:px-14 mb-3 md:mb-4">
+      <div className="cv-container mb-3 md:mb-4">
         <h2 className="font-inter font-bold text-xl md:text-2xl text-white tracking-tight">
           {title}
         </h2>
@@ -136,9 +136,10 @@ const MovieRow: React.FC<MovieRowProps> = ({
         {/* The actual scrollable track */}
         <div
           ref={scrollRef}
-          className="flex flex-row gap-4 overflow-x-auto overflow-y-visible pb-6 px-4 md:px-10 lg:px-14 scroll-smooth"
+          className="flex flex-row gap-4 overflow-x-auto overflow-y-visible pb-6 scroll-smooth"
           style={{
-            /* Hide scrollbar but keep scroll functionality */
+            paddingLeft: 'clamp(1.5rem, 4vw, 4rem)',
+            paddingRight: 'clamp(1.5rem, 4vw, 4rem)',
             msOverflowStyle: 'none',
             scrollbarWidth: 'none',
             WebkitOverflowScrolling: 'touch',

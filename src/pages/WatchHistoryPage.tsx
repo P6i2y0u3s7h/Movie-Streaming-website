@@ -10,11 +10,14 @@ import type { WatchHistoryItem } from '../types';
 import { formatDate } from '../utils';
 import toast from 'react-hot-toast';
 
+import ConfirmModal from '../components/common/ConfirmModal';
+
 const WatchHistoryPage: React.FC = () => {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const [items, setItems] = useState<WatchHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const fetchHistory = async () => {
     if (!currentUser) return;
@@ -32,9 +35,8 @@ const WatchHistoryPage: React.FC = () => {
     fetchHistory();
   }, [currentUser]);
 
-  const handleClearAll = async () => {
+  const executeClearAll = async () => {
     if (!currentUser) return;
-    if (!window.confirm('Are you sure you want to clear your entire watch history?')) return;
     try {
       await clearWatchHistory(currentUser.uid);
       setItems([]);
@@ -46,7 +48,7 @@ const WatchHistoryPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="pt-24 pb-16 px-4 md:px-8 max-w-screen-xl mx-auto">
+      <div className="cv-container pt-24 pb-16">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-3">
             <FiClock size={28} className="text-cv-red" />
@@ -55,8 +57,8 @@ const WatchHistoryPage: React.FC = () => {
           </div>
           {items.length > 0 && (
             <button
-              onClick={handleClearAll}
-              className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300 transition-colors bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20"
+              onClick={() => setConfirmOpen(true)}
+              className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300 transition-colors bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20 cursor-pointer"
             >
               <FiTrash2 size={16} />
               Clear History
@@ -117,6 +119,15 @@ const WatchHistoryPage: React.FC = () => {
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={executeClearAll}
+        title="Clear Watch History"
+        message="Are you sure you want to clear your entire watch history? This action cannot be undone."
+        confirmText="Clear History"
+        isDestructive
+      />
     </MainLayout>
   );
 };

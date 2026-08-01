@@ -85,7 +85,7 @@ const SearchPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="pt-24 pb-16 px-4 md:px-8 max-w-screen-2xl mx-auto">
+      <div className="cv-container pt-24 pb-16">
         {/* Search Header */}
         <div className="mb-8 max-w-2xl mx-auto">
           <h1 className="font-inter font-black text-2xl md:text-3xl mb-4 text-center">

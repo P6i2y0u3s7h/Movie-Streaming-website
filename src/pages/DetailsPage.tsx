@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   FiPlay, FiPlus, FiCheck, FiStar, FiClock,
-  FiCalendar, FiGlobe, FiArrowLeft, FiExternalLink
+  FiCalendar, FiGlobe, FiArrowLeft, FiExternalLink, FiLoader
 } from 'react-icons/fi';
 import MainLayout from '../layouts/MainLayout';
 import MovieRow from '../components/rows/MovieRow';
@@ -15,18 +15,17 @@ import {
 import { useFavorites } from '../contexts/FavoritesContext';
 import { formatRuntime, formatDate, formatCurrency } from '../utils';
 import type { Movie } from '../types';
-import Modal from '../components/common/Modal';
-import ReactPlayer from 'react-player';
+import useTrailer from '../hooks/useTrailer';
+import TrailerModal from '../components/common/TrailerModal';
 
 const DetailsPage: React.FC = () => {
-  const Player = ReactPlayer as any;
   const { type = 'movie', id } = useParams<{ type: string; id: string }>();
   const navigate = useNavigate();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [media, setMedia] = useState<Movie | null>(null);
   const [loading, setLoading] = useState(true);
-  const [trailerOpen, setTrailerOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const { trailerKey, trailerOpen, loading: trailerLoading, openTrailer, closeTrailer } = useTrailer();
 
   useEffect(() => {
     if (!id) return;
@@ -67,9 +66,20 @@ const DetailsPage: React.FC = () => {
       mediaType: type as 'movie' | 'tv',
       title,
       poster_path: media.poster_path,
+      backdrop_path: media.backdrop_path,
       vote_average: media.vote_average,
       release_date: releaseDate,
     });
+  };
+
+  // Open trailer: prefer inline video data, fall back to on-demand fetch
+  const handleOpenTrailer = () => {
+    const inlineTrailer = media.videos?.results ? getTrailer(media.videos.results) : undefined;
+    if (inlineTrailer) {
+      openTrailer(media.id, type as 'movie' | 'tv');
+    } else {
+      openTrailer(media.id, type as 'movie' | 'tv');
+    }
   };
 
   return (
@@ -95,7 +105,7 @@ const DetailsPage: React.FC = () => {
         </div>
 
         {/* Details Content */}
-        <div className="relative z-10 max-w-screen-xl mx-auto px-4 md:px-8 -mt-32 md:-mt-48">
+        <div className="cv-container relative z-10 -mt-32 md:-mt-48">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -181,18 +191,19 @@ const DetailsPage: React.FC = () => {
                   <FiPlay size={18} fill="currentColor" />
                   Play
                 </motion.button>
-                {trailer && (
-                  <motion.button
-                    onClick={() => setTrailerOpen(true)}
-                    className="btn-secondary"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
-                    id="trailer-btn"
-                  >
-                    <FiExternalLink size={18} />
-                    Trailer
-                  </motion.button>
-                )}
+                <motion.button
+                  onClick={handleOpenTrailer}
+                  disabled={trailerLoading}
+                  className="btn-secondary flex items-center gap-2"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  id="trailer-btn"
+                >
+                  {trailerLoading
+                    ? <><FiLoader size={18} className="animate-spin" /> Loading…</>
+                    : <><FiExternalLink size={18} /> Trailer</>
+                  }
+                </motion.button>
                 <motion.button
                   onClick={handleToggleList}
                   className={`flex items-center gap-2 px-5 py-3 rounded-lg font-semibold transition-all ${
@@ -267,21 +278,7 @@ const DetailsPage: React.FC = () => {
       </div>
 
       {/* Trailer Modal */}
-      {trailer && (
-        <Modal isOpen={trailerOpen} onClose={() => setTrailerOpen(false)} maxWidth="max-w-4xl">
-          <div className="aspect-video bg-black">
-            {Player ? (
-              <Player
-                url={`https://www.youtube.com/watch?v=${trailer.key}`}
-                width="100%"
-                height="100%"
-                playing={trailerOpen}
-                controls
-              />
-            ) : null}
-          </div>
-        </Modal>
-      )}
+      <TrailerModal isOpen={trailerOpen} trailerKey={trailerKey} onClose={closeTrailer} />
     </MainLayout>
   );
 };

@@ -77,7 +77,7 @@ const Navbar: React.FC = () => {
         scrolled ? 'navbar-solid' : 'navbar-transparent'
       }`}
     >
-      <div className="max-w-screen-2xl mx-auto px-4 md:px-8 h-[78px] flex items-center justify-between gap-4">
+      <div className="cv-container h-[78px] flex items-center justify-between gap-4">
         {/* Logo */}
         <Link to={currentUser ? '/home' : '/'} className="flex items-center gap-2 flex-shrink-0 transition-transform duration-300 hover:scale-105">
           <div className="flex items-center gap-2">

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiPlay, FiInfo, FiStar, FiClock } from 'react-icons/fi';
+import { FiPlay, FiInfo, FiStar, FiClock, FiLoader } from 'react-icons/fi';
 import { getBackdropUrl } from '../../services/tmdb';
-import { useFavorites } from '../../contexts/FavoritesContext';
 import { formatRuntime, formatYear, MOVIE_GENRES } from '../../utils';
 import type { Movie } from '../../types';
+import useTrailer from '../../hooks/useTrailer';
+import TrailerModal from '../common/TrailerModal';
 
 interface HeroBannerProps {
   movies: Movie[];
@@ -16,7 +17,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imgLoaded, setImgLoaded] = useState(false);
   const navigate = useNavigate();
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { trailerKey, trailerOpen, loading: trailerLoading, openTrailer, closeTrailer } = useTrailer();
 
   const featured = movies.slice(0, 5);
   const current = featured[currentIndex];
@@ -40,132 +41,131 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
   const title = current.title || current.name || '';
   const year = formatYear(current.release_date || current.first_air_date);
   const genres = current.genre_ids?.slice(0, 3).map(id => MOVIE_GENRES[id]).filter(Boolean);
-  const isInList = isFavorite(current.id, type);
-
-  const handlePlay = () => navigate(`/watch/${type}/${current.id}`);
+  const handlePlay = () => openTrailer(current.id, type);
   const handleInfo = () => navigate(`/${type}/${current.id}`);
-  const handleToggleList = () => toggleFavorite({
-    movieId: current.id,
-    mediaType: type,
-    title,
-    poster_path: current.poster_path,
-    vote_average: current.vote_average,
-    release_date: current.release_date || current.first_air_date,
-  });
 
   return (
-    <div className="relative w-full h-[85vh] min-h-[500px] max-h-[900px] overflow-hidden bg-cv-dark">
-      {/* Backdrop Image */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentIndex}
-          className="absolute inset-0 select-none pointer-events-none"
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: imgLoaded ? 1 : 0, scale: 1.02 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            opacity: { duration: 1 },
-            scale: { duration: 8, ease: 'easeOut' }
-          }}
-        >
-          <img
-            src={getBackdropUrl(current.backdrop_path, 'original')}
-            alt={title}
-            className="w-full h-full object-cover"
-            onLoad={() => setImgLoaded(true)}
-          />
-          {/* Gradient overlays */}
-          <div className="hero-overlay absolute inset-0" />
-        </motion.div>
-      </AnimatePresence>
+    <>
+      <div className="relative w-full h-[85vh] min-h-[500px] max-h-[900px] overflow-hidden bg-cv-dark">
+        {/* Backdrop Image */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentIndex}
+            className="absolute inset-0 select-none pointer-events-none"
+            initial={{ opacity: 0, scale: 1.08 }}
+            animate={{ opacity: imgLoaded ? 1 : 0, scale: 1.02 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              opacity: { duration: 1 },
+              scale: { duration: 8, ease: 'easeOut' }
+            }}
+          >
+            <img
+              src={getBackdropUrl(current.backdrop_path, 'original')}
+              alt={title}
+              className="w-full h-full object-cover"
+              onLoad={() => setImgLoaded(true)}
+            />
+            {/* Gradient overlays */}
+            <div className="hero-overlay absolute inset-0" />
+          </motion.div>
+        </AnimatePresence>
 
-      {/* Loading state */}
-      {!imgLoaded && (
-        <div className="absolute inset-0 bg-cv-surface animate-pulse" />
-      )}
+        {/* Loading state */}
+        {!imgLoaded && (
+          <div className="absolute inset-0 bg-cv-surface animate-pulse" />
+        )}
 
-      {/* Content */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={`content-${currentIndex}`}
-          className="absolute bottom-20 md:bottom-28 left-0 right-0 px-6 md:pl-20 lg:pl-28 max-w-[850px] z-10"
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
-        >
-          {/* Meta */}
-          <div className="flex items-center gap-4 mb-6 flex-wrap">
-            <span className="flex items-center gap-1.5 bg-cv-gold/10 border border-cv-gold/30 text-cv-gold font-bold px-2.5 py-0.5 rounded text-sm shadow-sm">
-              <FiStar size={14} fill="currentColor" className="mb-0.5" />
-              {current.vote_average?.toFixed(1)}
-            </span>
-            {year && <span className="text-white/80 text-sm font-semibold tracking-wide">{year}</span>}
-            {current.runtime && (
-              <span className="flex items-center gap-1.5 text-white/80 text-sm font-semibold tracking-wide">
-                <FiClock size={13} className="text-white/60" />
-                {formatRuntime(current.runtime)}
+        {/* Content */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`content-${currentIndex}`}
+            className="cv-container absolute bottom-20 md:bottom-28 left-0 right-0 max-w-[850px] z-10"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+          >
+            {/* Meta */}
+            <div className="flex items-center gap-4 mb-6 flex-wrap">
+              <span className="flex items-center gap-1.5 bg-cv-gold/10 border border-cv-gold/30 text-cv-gold font-bold px-2.5 py-0.5 rounded text-sm shadow-sm">
+                <FiStar size={14} fill="currentColor" className="mb-0.5" />
+                {current.vote_average?.toFixed(1)}
               </span>
-            )}
-            {genres?.map((g) => (
-              <span key={g} className="chip bg-white/5 border-white/10 text-white/90 text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wider">{g}</span>
+              {year && <span className="text-white/80 text-sm font-semibold tracking-wide">{year}</span>}
+              {current.runtime && (
+                <span className="flex items-center gap-1.5 text-white/80 text-sm font-semibold tracking-wide">
+                  <FiClock size={13} className="text-white/60" />
+                  {formatRuntime(current.runtime)}
+                </span>
+              )}
+              {genres?.map((g) => (
+                <span key={g} className="chip bg-white/5 border-white/10 text-white/90 text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wider">{g}</span>
+              ))}
+            </div>
+
+            {/* Title */}
+            <h1 className="font-inter font-black text-4xl md:text-7xl lg:text-8xl text-white text-shadow mb-6 tracking-tight leading-tight">
+              {title}
+            </h1>
+
+            {/* Overview */}
+            <p className="text-white/80 text-base md:text-lg leading-relaxed mb-10 line-clamp-3 max-w-[600px] text-shadow">
+              {current.overview}
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-wrap gap-4">
+              <motion.button
+                onClick={handlePlay}
+                disabled={trailerLoading}
+                className="btn-primary text-lg !px-10 !py-4 shadow-[0_4px_20px_rgba(229,9,20,0.4)] flex items-center gap-3"
+                whileHover={{ scale: 1.05, translateY: -2, boxShadow: '0 8px 25px rgba(229, 9, 20, 0.5)' }}
+                whileTap={{ scale: 0.98, translateY: 0 }}
+                id="hero-play-btn"
+              >
+                {trailerLoading
+                  ? <FiLoader size={22} className="animate-spin" />
+                  : <FiPlay size={22} fill="currentColor" />
+                }
+                {trailerLoading ? 'Loading…' : 'Play Now'}
+              </motion.button>
+              <motion.button
+                onClick={handleInfo}
+                className="btn-secondary text-lg !px-10 !py-4 shadow-[0_4px_20px_rgba(0,0,0,0.3)] bg-white/10 backdrop-blur-md border border-white/15"
+                whileHover={{ scale: 1.05, translateY: -2, backgroundColor: 'rgba(255, 255, 255, 0.22)', boxShadow: '0 8px 25px rgba(255, 255, 255, 0.1)' }}
+                whileTap={{ scale: 0.98, translateY: 0 }}
+              >
+                <FiInfo size={22} />
+                More Info
+              </motion.button>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Dots navigation */}
+        {featured.length > 1 && (
+          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+            {featured.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrentIndex(i)}
+                className={`transition-all duration-300 rounded-full ${
+                  i === currentIndex ? 'w-8 h-2 bg-cv-red' : 'w-2 h-2 bg-white/40'
+                }`}
+                aria-label={`Go to slide ${i + 1}`}
+              />
             ))}
           </div>
+        )}
 
-          {/* Title */}
-          <h1 className="font-inter font-black text-4xl md:text-7xl lg:text-8xl text-white text-shadow mb-6 tracking-tight leading-tight">
-            {title}
-          </h1>
+        {/* Bottom fade */}
+        <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-cv-dark to-transparent z-0" />
+      </div>
 
-          {/* Overview */}
-          <p className="text-white/80 text-base md:text-lg leading-relaxed mb-10 line-clamp-3 max-w-[600px] text-shadow">
-            {current.overview}
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap gap-4">
-            <motion.button
-              onClick={handlePlay}
-              className="btn-primary text-lg !px-10 !py-4 shadow-[0_4px_20px_rgba(229,9,20,0.4)]"
-              whileHover={{ scale: 1.05, translateY: -2, boxShadow: '0 8px 25px rgba(229, 9, 20, 0.5)' }}
-              whileTap={{ scale: 0.98, translateY: 0 }}
-              id="hero-play-btn"
-            >
-              <FiPlay size={22} fill="currentColor" />
-              Play Now
-            </motion.button>
-            <motion.button
-              onClick={handleInfo}
-              className="btn-secondary text-lg !px-10 !py-4 shadow-[0_4px_20px_rgba(0,0,0,0.3)] bg-white/10 backdrop-blur-md border border-white/15"
-              whileHover={{ scale: 1.05, translateY: -2, backgroundColor: 'rgba(255, 255, 255, 0.22)', boxShadow: '0 8px 25px rgba(255, 255, 255, 0.1)' }}
-              whileTap={{ scale: 0.98, translateY: 0 }}
-            >
-              <FiInfo size={22} />
-              More Info
-            </motion.button>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Dots navigation */}
-      {featured.length > 1 && (
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-          {featured.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrentIndex(i)}
-              className={`transition-all duration-300 rounded-full ${
-                i === currentIndex ? 'w-8 h-2 bg-cv-red' : 'w-2 h-2 bg-white/40'
-              }`}
-              aria-label={`Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-cv-dark to-transparent z-0" />
-    </div>
+      {/* Trailer Modal */}
+      <TrailerModal isOpen={trailerOpen} trailerKey={trailerKey} onClose={closeTrailer} />
+    </>
   );
 };
 

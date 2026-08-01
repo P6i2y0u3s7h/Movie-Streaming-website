@@ -102,7 +102,7 @@ const MoviesPage: React.FC = () => {
         <HeroBanner movies={heroMovies} mediaType="movie" />
       )}
 
-      <div className="px-4 md:px-8 py-8">
+      <div className="cv-container py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <h1 className="font-inter font-black text-2xl md:text-3xl">Movies</h1>

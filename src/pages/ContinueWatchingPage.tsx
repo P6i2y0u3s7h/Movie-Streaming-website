@@ -8,12 +8,14 @@ import { getContinueWatching, removeFromContinueWatching } from '../firebase/fir
 import { getBackdropUrl } from '../services/tmdb';
 import type { ContinueWatchingItem } from '../types';
 import toast from 'react-hot-toast';
+import ConfirmModal from '../components/common/ConfirmModal';
 
 const ContinueWatchingPage: React.FC = () => {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const [items, setItems] = useState<ContinueWatchingItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingRemove, setPendingRemove] = useState<ContinueWatchingItem | null>(null);
 
   const fetchItems = async () => {
     if (!currentUser) return;
@@ -44,7 +46,7 @@ const ContinueWatchingPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="pt-24 pb-16 px-4 md:px-8 max-w-screen-2xl mx-auto">
+      <div className="cv-container pt-24 pb-16">
         <div className="flex items-center gap-3 mb-8">
           <FiClock size={28} className="text-cv-red" />
           <h1 className="font-inter font-black text-2xl md:text-3xl">Continue Watching</h1>
@@ -95,8 +97,8 @@ const ContinueWatchingPage: React.FC = () => {
                         <FiPlay size={20} fill="currentColor" className="ml-0.5" />
                       </button>
                       <button
-                        onClick={(e) => { e.stopPropagation(); handleRemove(item.movieId, item.mediaType); }}
-                        className="w-10 h-10 bg-cv-red/80 rounded-full flex items-center justify-center hover:bg-cv-red text-white transition-colors"
+                        onClick={(e) => { e.stopPropagation(); setPendingRemove(item); }}
+                        className="w-10 h-10 bg-cv-red/80 rounded-full flex items-center justify-center hover:bg-cv-red text-white transition-colors cursor-pointer"
                       >
                         <FiTrash2 size={16} />
                       </button>
@@ -123,6 +125,19 @@ const ContinueWatchingPage: React.FC = () => {
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={pendingRemove !== null}
+        onClose={() => setPendingRemove(null)}
+        onConfirm={() => {
+          if (pendingRemove) {
+            handleRemove(pendingRemove.movieId, pendingRemove.mediaType);
+          }
+        }}
+        title="Remove Item"
+        message={`Are you sure you want to remove "${pendingRemove?.title}" from Continue Watching?`}
+        confirmText="Remove"
+        isDestructive
+      />
     </MainLayout>
   );
 };

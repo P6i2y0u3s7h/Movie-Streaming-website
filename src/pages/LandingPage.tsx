@@ -77,9 +77,9 @@ const LandingPage: React.FC = () => {
 
       {/* Hero Section */}
       <section
-        className="relative min-h-screen flex items-center justify-center text-center px-4 overflow-hidden"
+        className="relative min-h-screen flex items-center overflow-hidden"
         style={{
-          background: 'radial-gradient(ellipse at 50% 0%, rgba(229,9,20,0.15) 0%, rgba(10,10,15,0) 60%), radial-gradient(ellipse at 80% 80%, rgba(26,26,62,0.4) 0%, transparent 50%)',
+          background: 'radial-gradient(ellipse at 30% 0%, rgba(229,9,20,0.15) 0%, rgba(10,10,15,0) 60%), radial-gradient(ellipse at 80% 80%, rgba(26,26,62,0.4) 0%, transparent 50%)',
         }}
       >
         {/* Animated background circles */}
@@ -101,76 +101,146 @@ const LandingPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto pt-24">
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-8 border border-cv-red/30"
-          >
-            <span className="w-2 h-2 bg-cv-red rounded-full animate-pulse" />
-            <span className="text-sm font-medium text-white/80">Now streaming in 4K Ultra HD</span>
-          </motion.div>
-
-          {/* Headline */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="font-inter font-black text-5xl md:text-7xl lg:text-8xl leading-tight mb-6"
-          >
-            Your Universe of{' '}
-            <span className="gradient-text">Entertainment</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="text-white/60 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
-          >
-            Stream thousands of movies, TV shows, and originals in stunning quality. 
-            Your premium entertainment destination, ad-free.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            <button
-              onClick={() => navigate('/signup')}
-              className="btn-primary text-base !px-8 !py-4 shadow-lg shadow-cv-red/30"
-              id="landing-get-started"
+        <div className="cv-container relative z-10 pt-24 pb-12 w-full flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+          {/* Left: Text Content */}
+          <div className="flex-1 flex flex-col items-start text-left">
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-8 border border-cv-red/30"
             >
-              <FiPlay size={20} fill="currentColor" />
-              Start Watching Free
-            </button>
-            <button
-              onClick={() => navigate('/login')}
-              className="btn-secondary text-base !px-8 !py-4"
-            >
-              <FiArrowRight size={20} />
-              Sign In
-            </button>
-          </motion.div>
+              <span className="w-2 h-2 bg-cv-red rounded-full animate-pulse" />
+              <span className="text-sm font-medium text-white/80">Now streaming in 4K Ultra HD</span>
+            </motion.div>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="text-white/30 text-xs mt-6"
+            {/* Headline */}
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="font-inter font-black text-5xl md:text-6xl lg:text-7xl leading-tight mb-6"
+            >
+              Your Universe of{' '}
+              <span className="gradient-text">Entertainment</span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.25 }}
+              className="text-white/60 text-lg md:text-xl max-w-xl mb-10 leading-relaxed"
+            >
+              Stream thousands of movies, TV shows, and originals in stunning quality. 
+              Your premium entertainment destination, ad-free.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="flex flex-col sm:flex-row items-start gap-4"
+            >
+              <button
+                onClick={() => navigate('/signup')}
+                className="btn-primary text-base !px-8 !py-4 shadow-lg shadow-cv-red/30"
+                id="landing-get-started"
+              >
+                <FiPlay size={20} fill="currentColor" />
+                Start Watching Free
+              </button>
+              <button
+                onClick={() => navigate('/login')}
+                className="btn-secondary text-base !px-8 !py-4"
+              >
+                <FiArrowRight size={20} />
+                Sign In
+              </button>
+            </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="text-white/30 text-xs mt-6"
+            >
+              No credit card required. Cancel anytime.
+            </motion.p>
+          </div>
+
+          {/* Right: Movie Poster Collage */}
+          <motion.div
+            initial={{ opacity: 0, x: 60 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="flex-1 hidden lg:flex items-center justify-center relative"
           >
-            No credit card required. Cancel anytime.
-          </motion.p>
+            <div className="relative w-full max-w-lg">
+              {/* Main poster */}
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/60 border border-white/10">
+                <img
+                  src="https://image.tmdb.org/t/p/w780/8b8R8l88Qje9dn9OE8PY05Nxl1X.jpg"
+                  alt="Featured Movie"
+                  className="w-full object-cover"
+                  style={{ height: '420px' }}
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = 'https://image.tmdb.org/t/p/w780/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg';
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-cv-dark/80 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="bg-cv-red text-white text-xs font-bold px-2 py-0.5 rounded">4K</span>
+                    <span className="text-white/70 text-xs">Now Streaming</span>
+                  </div>
+                  <p className="text-white font-bold text-lg">The Dark Knight</p>
+                </div>
+              </div>
+
+              {/* Floating mini-posters */}
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute -left-10 top-16 w-28 rounded-xl overflow-hidden shadow-xl border border-white/10"
+              >
+                <img
+                  src="https://image.tmdb.org/t/p/w342/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg"
+                  alt="Movie 2"
+                  className="w-full h-40 object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.background = '#1a1a3e';
+                  }}
+                />
+              </motion.div>
+
+              <motion.div
+                animate={{ y: [0, 8, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+                className="absolute -right-10 bottom-24 w-28 rounded-xl overflow-hidden shadow-xl border border-white/10"
+              >
+                <img
+                  src="https://image.tmdb.org/t/p/w342/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg"
+                  alt="Movie 3"
+                  className="w-full h-40 object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.background = '#1a1a3e';
+                  }}
+                />
+              </motion.div>
+
+              {/* Glow effect */}
+              <div className="absolute inset-0 rounded-2xl pointer-events-none"
+                style={{ boxShadow: '0 0 80px rgba(229,9,20,0.2)' }} />
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Stats */}
-      <section className="py-16 px-4 md:px-8 max-w-screen-xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <section className="py-16">
+        <div className="cv-container">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {STATS.map(({ label, value, icon: Icon }, i) => (
             <motion.div
               key={label}
@@ -185,11 +255,13 @@ const LandingPage: React.FC = () => {
               <div className="text-white/50 text-sm mt-1">{label}</div>
             </motion.div>
           ))}
+          </div>
         </div>
       </section>
 
       {/* Features */}
-      <section className="py-16 px-4 md:px-8 max-w-screen-xl mx-auto">
+      <section className="py-16">
+        <div className="cv-container">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -208,10 +280,12 @@ const LandingPage: React.FC = () => {
             <FeatureCard key={f.title} {...f} delay={i * 0.1} />
           ))}
         </div>
+        </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 text-center">
+      <section className="py-20 text-center">
+        <div className="cv-container">
         <div className="max-w-2xl mx-auto">
           <div
             className="rounded-3xl p-12"
@@ -235,6 +309,7 @@ const LandingPage: React.FC = () => {
               Get Started Free
             </button>
           </div>
+        </div>
         </div>
       </section>
 
