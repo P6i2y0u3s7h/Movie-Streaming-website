@@ -15,6 +15,7 @@ import {
   DocumentData,
   QueryDocumentSnapshot,
   QuerySnapshot,
+  Timestamp,
 } from 'firebase/firestore';
 import { db } from './config';
 import type { FavoriteItem, WatchHistoryItem, ContinueWatchingItem } from '../types';
@@ -47,61 +48,96 @@ export const removeFromFavorites = async (
   await deleteDoc(doc(db, 'favorites', id));
 };
 
+/** Maps a raw Firestore doc to a FavoriteItem. */
+const mapDocToFavorite = (d: QueryDocumentSnapshot<DocumentData>): FavoriteItem => {
+  const data = d.data();
+  return {
+    id: d.id,
+    uid: data.userId || data.uid,
+    movieId: data.movieId,
+    mediaType: data.mediaType,
+    title: data.title,
+    poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
+    backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
+    vote_average: data.rating !== undefined ? data.rating : data.vote_average,
+    release_date: data.releaseDate !== undefined ? data.releaseDate : data.release_date,
+    addedAt: data.addedAt,
+  } as FavoriteItem;
+};
+
+/** Sorts favorites newest-first on the client to avoid requiring a composite Firestore index. */
+const sortByAddedAt = (items: FavoriteItem[]): FavoriteItem[] =>
+  items.sort((a, b) => {
+    const toMs = (v: FavoriteItem['addedAt']): number => {
+      if (!v) return 0;
+      if (v instanceof Timestamp) return v.toMillis();
+      if (typeof v === 'string' || typeof v === 'number') return new Date(v).getTime();
+      if (v instanceof Date) return v.getTime();
+      return 0;
+    };
+    return toMs(b.addedAt) - toMs(a.addedAt);
+  });
+
 export const getFavorites = async (uid: string): Promise<FavoriteItem[]> => {
+  // No orderBy — avoids the composite index requirement; sorted client-side instead.
   const q = query(
     collection(db, 'favorites'),
-    where('userId', '==', uid),
-    orderBy('addedAt', 'desc')
+    where('uid', '==', uid)
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => {
-    const data = d.data();
-    return {
-      id: d.id,
-      uid: data.userId || data.uid,
-      movieId: data.movieId,
-      mediaType: data.mediaType,
-      title: data.title,
-      poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
-      backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
-      vote_average: data.rating !== undefined ? data.rating : data.vote_average,
-      release_date: data.releaseDate !== undefined ? data.releaseDate : data.release_date,
-      addedAt: data.addedAt,
-    } as FavoriteItem;
-  });
+  return sortByAddedAt(snap.docs.map(mapDocToFavorite));
 };
 
 export const subscribeFavorites = (
   uid: string,
   callback: (items: FavoriteItem[]) => void
 ): Unsubscribe => {
+  // No orderBy — avoids the composite index requirement; sorted client-side in the callback.
   const q = query(
     collection(db, 'favorites'),
-    where('userId', '==', uid),
-    orderBy('addedAt', 'desc')
+    where('uid', '==', uid)
   );
-  return onSnapshot(q, (snap: QuerySnapshot<DocumentData>) => {
-    callback(
-      snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          uid: data.userId || data.uid,
-          movieId: data.movieId,
-          mediaType: data.mediaType,
-          title: data.title,
-          poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
-          backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
-          vote_average: data.rating !== undefined ? data.rating : data.vote_average,
-          release_date: data.releaseDate !== undefined ? data.releaseDate : data.release_date,
-          addedAt: data.addedAt,
-        } as FavoriteItem;
-      })
-    );
-  });
+  return onSnapshot(
+    q,
+    (snap: QuerySnapshot<DocumentData>) => {
+      callback(sortByAddedAt(snap.docs.map(mapDocToFavorite)));
+    },
+    (error) => {
+      console.error('Favorites subscription error:', error);
+    }
+  );
 };
 
 // ===== WATCH HISTORY =====
+
+/** Maps a raw Firestore doc to a WatchHistoryItem. */
+const mapDocToWatchHistory = (d: QueryDocumentSnapshot<DocumentData>): WatchHistoryItem => {
+  const data = d.data();
+  return {
+    id: d.id,
+    uid: data.uid,
+    movieId: data.movieId,
+    mediaType: data.mediaType,
+    title: data.title,
+    poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
+    backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
+    progress: data.progress || 0,
+    watchedAt: data.watchedAt,
+  } as WatchHistoryItem;
+};
+
+/** Sorts watch history newest-first on the client to avoid requiring a composite Firestore index. */
+const sortByWatchedAt = (items: WatchHistoryItem[]): WatchHistoryItem[] =>
+  items.sort((a, b) => {
+    const toMs = (v: WatchHistoryItem['watchedAt']): number => {
+      if (!v) return 0;
+      if (v instanceof Timestamp) return v.toMillis();
+      if (typeof v === 'string' || typeof v === 'number') return new Date(v).getTime();
+      if (v instanceof Date) return v.getTime();
+      return 0;
+    };
+    return toMs(b.watchedAt) - toMs(a.watchedAt);
+  });
 
 export const addToWatchHistory = async (
   uid: string,
@@ -111,19 +147,41 @@ export const addToWatchHistory = async (
   await setDoc(doc(db, 'watchHistory', id), {
     ...item,
     uid,
+    userId: uid,
+    posterPath: item.poster_path || null,
+    backdropPath: item.backdrop_path || null,
     watchedAt: serverTimestamp(),
   });
 };
 
 export const getWatchHistory = async (uid: string): Promise<WatchHistoryItem[]> => {
+  // No orderBy — avoids the composite index requirement; sorted client-side instead.
   const q = query(
     collection(db, 'watchHistory'),
-    where('uid', '==', uid),
-    orderBy('watchedAt', 'desc'),
-    limit(50)
+    where('uid', '==', uid)
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => ({ id: d.id, ...d.data() } as WatchHistoryItem));
+  return sortByWatchedAt(snap.docs.map(mapDocToWatchHistory));
+};
+
+export const subscribeWatchHistory = (
+  uid: string,
+  callback: (items: WatchHistoryItem[]) => void
+): Unsubscribe => {
+  // Real-time listener without requiring a composite index.
+  const q = query(
+    collection(db, 'watchHistory'),
+    where('uid', '==', uid)
+  );
+  return onSnapshot(
+    q,
+    (snap: QuerySnapshot<DocumentData>) => {
+      callback(sortByWatchedAt(snap.docs.map(mapDocToWatchHistory)));
+    },
+    (error) => {
+      console.error('Watch history subscription error:', error);
+    }
+  );
 };
 
 export const clearWatchHistory = async (uid: string): Promise<void> => {
@@ -142,6 +200,9 @@ export const updateContinueWatching = async (
   await setDoc(doc(db, 'continueWatching', id), {
     ...item,
     uid,
+    userId: uid,
+    posterPath: item.poster_path || null,
+    backdropPath: item.backdrop_path || null,
     lastWatched: serverTimestamp(),
   });
 };
@@ -149,12 +210,34 @@ export const updateContinueWatching = async (
 export const getContinueWatching = async (uid: string): Promise<ContinueWatchingItem[]> => {
   const q = query(
     collection(db, 'continueWatching'),
-    where('uid', '==', uid),
-    orderBy('lastWatched', 'desc'),
-    limit(20)
+    where('uid', '==', uid)
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => ({ id: d.id, ...d.data() } as ContinueWatchingItem));
+  const items = snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => {
+    const data = d.data();
+    return {
+      id: d.id,
+      uid: data.uid,
+      movieId: data.movieId,
+      mediaType: data.mediaType,
+      title: data.title,
+      poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
+      backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
+      currentTime: data.currentTime || 0,
+      duration: data.duration || 0,
+      lastWatched: data.lastWatched,
+    } as ContinueWatchingItem;
+  });
+  return items.sort((a, b) => {
+    const toMs = (v: ContinueWatchingItem['lastWatched']): number => {
+      if (!v) return 0;
+      if (v instanceof Timestamp) return v.toMillis();
+      if (typeof v === 'string' || typeof v === 'number') return new Date(v).getTime();
+      if (v instanceof Date) return v.getTime();
+      return 0;
+    };
+    return toMs(b.lastWatched) - toMs(a.lastWatched);
+  });
 };
 
 export const removeFromContinueWatching = async (
@@ -175,3 +258,4 @@ export const isFavorite = (
 ): boolean => {
   return favorites.some(f => f.movieId === movieId && f.mediaType === mediaType);
 };
+

@@ -32,22 +32,27 @@ const FavoritesContext = createContext<FavoritesContextType>({
 export const useFavorites = () => useContext(FavoritesContext);
 
 export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Wait for Firebase Auth to finish its initial check before acting.
+    if (authLoading) return;
+
     if (!currentUser) {
       setFavorites([]);
+      setLoading(false);
       return;
     }
+
     setLoading(true);
     const unsub = subscribeFavorites(currentUser.uid, (items) => {
       setFavorites(items);
       setLoading(false);
     });
     return unsub;
-  }, [currentUser]);
+  }, [currentUser, authLoading]);
 
   const isFavorite = useCallback(
     (movieId: number, mediaType: string) => checkFavorite(favorites, movieId, mediaType),

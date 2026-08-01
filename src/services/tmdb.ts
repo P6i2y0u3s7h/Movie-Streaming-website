@@ -123,9 +123,11 @@ export const getTVVideos = (id: number) =>
 
 // ===== Utility =====
 export const getTrailer = (videos: Video[]): Video | undefined => {
+  if (!videos || !Array.isArray(videos)) return undefined;
   return (
     videos.find(v => v.type === 'Trailer' && v.site === 'YouTube' && v.official) ||
     videos.find(v => v.type === 'Trailer' && v.site === 'YouTube') ||
+    videos.find(v => v.type === 'Teaser' && v.site === 'YouTube') ||
     videos.find(v => v.site === 'YouTube')
   );
 };

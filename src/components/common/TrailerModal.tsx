@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiX, FiLoader } from 'react-icons/fi';
+import { FiX } from 'react-icons/fi';
 import ReactPlayer from 'react-player';
 
 interface TrailerModalProps {
@@ -11,11 +11,10 @@ interface TrailerModalProps {
 
 /**
  * Full-screen capable trailer modal using ReactPlayer (YouTube).
- * Autoplays when opened, supports native browser fullscreen via controls.
+ * react-player v3 API: use `src` (not `url`) and `autoPlay` (not `playing`).
  * Press Escape or click the backdrop to close.
  */
 const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose }) => {
-  const Player = ReactPlayer as any;
   // Lock body scroll while open
   React.useEffect(() => {
     if (isOpen) {
@@ -70,28 +69,20 @@ const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose
               className="relative w-full rounded-2xl overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.8)]"
               style={{ paddingTop: '56.25%' }}
             >
-              <div className="absolute inset-0 bg-black flex items-center justify-center">
-                <FiLoader size={32} className="text-white/30 animate-spin" />
-              </div>
               <div className="absolute inset-0">
-                {Player ? (
-                  <Player
-                    url={`https://www.youtube.com/watch?v=${trailerKey}`}
-                    width="100%"
-                    height="100%"
-                    playing={isOpen}
-                    controls
-                    config={{
-                      youtube: {
-                        playerVars: {
-                          rel: 0,
-                          modestbranding: 1,
-                          fs: 1,
-                        },
-                      } as any,
-                    }}
-                  />
-                ) : null}
+                {/* react-player v3: prop is `src` (not `url`). autoPlay triggers immediate playback. */}
+                <ReactPlayer
+                  {...({
+                    src: `https://www.youtube.com/watch?v=${trailerKey}`,
+                    autoPlay: true,
+                    controls: true,
+                    width: '100%',
+                    height: '100%',
+                    config: {
+                      youtube: { rel: 0, modestbranding: 1, fs: 1 },
+                    },
+                  } as any)}
+                />
               </div>
             </div>
           </motion.div>
@@ -102,3 +93,4 @@ const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose
 };
 
 export default TrailerModal;
+

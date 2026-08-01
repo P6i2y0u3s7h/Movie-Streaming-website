@@ -29,9 +29,10 @@ const WatchPage: React.FC = () => {
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
   const controlsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const Player = ReactPlayer as any;
-  const playerRef = useRef<any>(null);
+  // react-player v3 renders a native media element — ref points to it directly
+  const playerRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     if (!id) return;
@@ -62,6 +63,21 @@ const WatchPage: React.FC = () => {
     }
   }, [currentUser, media, type]);
 
+  useEffect(() => {
+    if (!playerRef.current) return;
+    if (playing) {
+      playerRef.current.play?.().catch(() => {});
+    } else {
+      playerRef.current.pause?.();
+    }
+  }, [playing]);
+
+  useEffect(() => {
+    if (!playerRef.current) return;
+    playerRef.current.muted = muted;
+    playerRef.current.volume = volume;
+  }, [muted, volume]);
+
   const handleMouseMove = () => {
     setShowControls(true);
     clearTimeout(controlsTimer.current);
@@ -69,25 +85,6 @@ const WatchPage: React.FC = () => {
       if (playing) setShowControls(false);
     }, 3000);
   };
-
-  const handleProgress = (state: { played: number; playedSeconds: number; loadedSeconds: number }) => {
-    setProgress(state.playedSeconds);
-    setBuffered(state.loadedSeconds);
-    // Save continue watching every 30s
-    if (currentUser && media && Math.floor(state.playedSeconds) % 30 === 0) {
-      updateContinueWatching(currentUser.uid, {
-        movieId: media.id,
-        mediaType: type as 'movie' | 'tv',
-        title: media.title || media.name || '',
-        poster_path: media.poster_path,
-        backdrop_path: media.backdrop_path,
-        currentTime: state.playedSeconds,
-        duration,
-      }).catch(() => {});
-    }
-  };
-
-  const handleDuration = (d: number) => setDuration(d);
 
   const formatTime = (seconds: number) => {
     const h = Math.floor(seconds / 3600);
@@ -100,7 +97,19 @@ const WatchPage: React.FC = () => {
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const fraction = (e.clientX - rect.left) / rect.width;
-    playerRef.current?.seekTo(fraction, 'fraction');
+    const newTime = fraction * duration;
+    if (playerRef.current) {
+      playerRef.current.currentTime = newTime;
+      setProgress(newTime);
+    }
+  };
+
+  const skip = (seconds: number) => {
+    if (playerRef.current) {
+      const newTime = Math.max(0, Math.min(duration, playerRef.current.currentTime + seconds));
+      playerRef.current.currentTime = newTime;
+      setProgress(newTime);
+    }
   };
 
   const toggleFullscreen = () => {
@@ -153,23 +162,44 @@ const WatchPage: React.FC = () => {
       {/* Video Player */}
       <div className="flex-1 flex items-center justify-center">
         <div className="w-full h-screen">
-          <Player
-            ref={playerRef}
-            url={`https://www.youtube.com/watch?v=${trailer.key}`}
-            width="100%"
-            height="100%"
-            playing={playing}
-            muted={muted}
-            volume={volume}
-            onProgress={handleProgress}
-            onDuration={handleDuration}
-            config={{
-              playerVars: {
-                controls: 0,
-                modestbranding: 1,
-                rel: 0,
+          <ReactPlayer
+            {...({
+              ref: playerRef,
+              src: `https://www.youtube.com/watch?v=${trailer.key}`,
+              width: '100%',
+              height: '100%',
+              autoPlay: true,
+              muted,
+              controls: false,
+              onTimeUpdate: (e: React.SyntheticEvent<HTMLVideoElement>) => {
+                const target = e.currentTarget;
+                if (target) {
+                  setProgress(target.currentTime || 0);
+                  if (target.buffered && target.buffered.length > 0) {
+                    setBuffered(target.buffered.end(target.buffered.length - 1) || 0);
+                  }
+                  if (currentUser && media && Math.floor(target.currentTime) > 0 && Math.floor(target.currentTime) % 30 === 0) {
+                    updateContinueWatching(currentUser.uid, {
+                      movieId: media.id,
+                      mediaType: type as 'movie' | 'tv',
+                      title: media.title || media.name || '',
+                      poster_path: media.poster_path,
+                      backdrop_path: media.backdrop_path,
+                      currentTime: target.currentTime,
+                      duration: target.duration || duration,
+                    }).catch(() => {});
+                  }
+                }
               },
-            }}
+              onLoadedMetadata: (e: React.SyntheticEvent<HTMLVideoElement>) => {
+                if (e.currentTarget?.duration) {
+                  setDuration(e.currentTarget.duration);
+                }
+              },
+              config: {
+                youtube: { rel: 0, modestbranding: 1, fs: 1 },
+              },
+            } as any)}
           />
         </div>
       </div>
@@ -239,15 +269,15 @@ const WatchPage: React.FC = () => {
               {/* Buttons row */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <button onClick={() => playerRef.current?.seekTo(progress - 10, 'seconds')}
-                    className="text-white/80 hover:text-white transition-colors">
+                  <button onClick={() => skip(-10)}
+                    className="text-white/80 hover:text-white transition-colors" aria-label="Seek back 10 seconds">
                     <FiSkipBack size={22} />
                   </button>
                   <button onClick={() => setPlaying(!playing)} className="text-white hover:text-cv-red transition-colors">
                     {playing ? <FiPause size={26} /> : <FiPlay size={26} fill="currentColor" />}
                   </button>
-                  <button onClick={() => playerRef.current?.seekTo(progress + 10, 'seconds')}
-                    className="text-white/80 hover:text-white transition-colors">
+                  <button onClick={() => skip(10)}
+                    className="text-white/80 hover:text-white transition-colors" aria-label="Seek forward 10 seconds">
                     <FiSkipForward size={22} />
                   </button>
                   <button onClick={() => setMuted(!muted)} className="text-white/80 hover:text-white transition-colors">
@@ -284,3 +314,4 @@ const WatchPage: React.FC = () => {
 };
 
 export default WatchPage;
+

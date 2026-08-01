@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { FiClock, FiTrash2, FiPlay, FiChevronRight } from 'react-icons/fi';
 import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../contexts/AuthContext';
-import { getWatchHistory, clearWatchHistory } from '../firebase/firestore';
+import { subscribeWatchHistory, clearWatchHistory } from '../firebase/firestore';
 import { getBackdropUrl } from '../services/tmdb';
 import type { WatchHistoryItem } from '../types';
 import { formatDate } from '../utils';
@@ -19,20 +19,18 @@ const WatchHistoryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const fetchHistory = async () => {
-    if (!currentUser) return;
-    try {
-      const data = await getWatchHistory(currentUser.uid);
-      setItems(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchHistory();
+    if (!currentUser) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const unsub = subscribeWatchHistory(currentUser.uid, (data) => {
+      setItems(data);
+      setLoading(false);
+    });
+    return unsub;
   }, [currentUser]);
 
   const executeClearAll = async () => {
