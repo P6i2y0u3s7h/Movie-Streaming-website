@@ -82,7 +82,7 @@ const ProfilePage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-28 pb-20 page-enter">
+      <div className="cv-container pt-8 pb-20 page-enter">
         {/* ── Page Header ── */}
         <motion.div
           initial={{ opacity: 0, y: -16 }}

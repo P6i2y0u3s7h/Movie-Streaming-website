@@ -78,7 +78,7 @@ const DetailsPage: React.FC = () => {
   };
 
   return (
-    <MainLayout>
+    <MainLayout hero>
       {/* Backdrop */}
       <div className="relative">
         <div className="w-full h-[50vh] md:h-[70vh] relative overflow-hidden">
@@ -93,7 +93,7 @@ const DetailsPage: React.FC = () => {
           {/* Back button */}
           <button
             onClick={() => navigate(-1)}
-            className="absolute top-20 left-6 md:left-12 flex items-center gap-2 glass rounded-lg px-4 py-2 text-sm hover:bg-white/10 transition-all"
+            className="absolute top-[calc(var(--header-height)+1rem)] left-6 md:left-12 flex items-center gap-2 glass rounded-lg px-4 py-2 text-sm hover:bg-white/10 transition-all z-10"
           >
             <FiArrowLeft size={16} /> Back
           </button>

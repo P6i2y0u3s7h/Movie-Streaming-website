@@ -82,7 +82,7 @@ const HomePage: React.FC = () => {
   }, [updateRow]);
 
   return (
-    <MainLayout>
+    <MainLayout hero>
       <div className="page-enter">
         {/* Hero Banner */}
         {heroLoading ? (

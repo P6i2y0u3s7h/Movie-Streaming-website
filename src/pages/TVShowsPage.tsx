@@ -65,7 +65,7 @@ const TVShowsPage: React.FC = () => {
   }, [hasMore, loading, page, fetchShows]);
 
   return (
-    <MainLayout>
+    <MainLayout hero>
       {heroShows.length > 0 && <HeroBanner movies={heroShows} mediaType="tv" />}
 
       <div className="cv-container py-8">

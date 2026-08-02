@@ -96,7 +96,7 @@ const MoviesPage: React.FC = () => {
   ];
 
   return (
-    <MainLayout>
+    <MainLayout hero>
       {/* Hero */}
       {heroMovies.length > 0 && (
         <HeroBanner movies={heroMovies} mediaType="movie" />

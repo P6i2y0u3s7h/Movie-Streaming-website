@@ -46,7 +46,7 @@ const WatchHistoryPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-24 pb-16">
+      <div className="cv-container pt-8 pb-16">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-3">
             <FiClock size={28} className="text-cv-red" />

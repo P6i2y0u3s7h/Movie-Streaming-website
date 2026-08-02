@@ -1,139 +1,220 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiSearch, FiX } from 'react-icons/fi';
 import MainLayout from '../layouts/MainLayout';
+import SearchBar from '../components/search/SearchBar';
 import MovieCard from '../components/cards/MovieCard';
 import { MovieCardSkeleton } from '../components/common/Skeleton';
-import { searchMovies, searchTV, searchPeople, getPosterUrl, getProfileUrl } from '../services/tmdb';
-import { debounce } from '../utils';
+import { getProfileUrl } from '../services/tmdb';
+import { searchMovies, searchTV, searchPeople } from '../services/tmdb';
 import type { Movie, Person } from '../types';
 
 type SearchTab = 'movies' | 'tv' | 'people';
 
+const DEBOUNCE_MS = 400;
+
 const SearchPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const initialQuery = searchParams.get('q') || '';
 
-  const [query, setQuery] = useState(initialQuery);
-  const [activeTab, setActiveTab] = useState<SearchTab>('movies');
+  // ── Query state ──────────────────────────────────────────────────────────
+  const [query, setQuery] = useState(() => searchParams.get('q') || '');
+
+  // ── Result state ─────────────────────────────────────────────────────────
   const [movies, setMovies] = useState<Movie[]>([]);
   const [tvShows, setTvShows] = useState<Movie[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [activeTab, setActiveTab] = useState<SearchTab>('movies');
 
-  const performSearch = useCallback(async (q: string) => {
+  /**
+   * AbortController ref — keeps track of the *current* in-flight request group.
+   * On every new search we abort the previous one, preventing stale responses
+   * from overwriting fresh state.
+   */
+  const abortRef = useRef<AbortController | null>(null);
+
+  /**
+   * Debounce timer ref — stored in a ref (not state) so re-renders never
+   * reset or create a new closure around the timer ID.
+   */
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ── Core search logic ─────────────────────────────────────────────────────
+  const runSearch = useCallback(async (q: string) => {
+    // Cancel any in-flight requests from the previous query
+    abortRef.current?.abort();
+
     if (!q.trim()) {
-      setMovies([]); setTvShows([]); setPeople([]);
+      setMovies([]);
+      setTvShows([]);
+      setPeople([]);
       setSearched(false);
+      setLoading(false);
       return;
     }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setSearched(true);
+
     try {
       const [moviesRes, tvRes, peopleRes] = await Promise.all([
-        searchMovies(q),
-        searchTV(q),
-        searchPeople(q),
+        searchMovies(q, 1, controller.signal),
+        searchTV(q, 1, controller.signal),
+        searchPeople(q, 1, controller.signal),
       ]);
+
+      // Guard: if this request was already aborted, don't update state
+      if (controller.signal.aborted) return;
+
       setMovies(moviesRes.results);
       setTvShows(tvRes.results);
       setPeople(peopleRes.results);
-    } catch (e) { console.error(e); }
-    finally { setLoading(false); }
+    } catch (err: unknown) {
+      // Axios wraps DOMException AbortError — ignore it silently
+      if (
+        err instanceof Error &&
+        (err.name === 'AbortError' || err.name === 'CanceledError')
+      ) {
+        return;
+      }
+      console.error('[SearchPage] search error:', err);
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
+    }
   }, []);
 
-  const debouncedSearch = useCallback(debounce((q: unknown) => performSearch(q as string), 500), [performSearch]);
+  // ── Debounced handler — stable across renders via refs ─────────────────────
+  const handleQueryChange = useCallback(
+    (val: string) => {
+      setQuery(val);
 
-  useEffect(() => {
-    if (initialQuery) performSearch(initialQuery);
-    inputRef.current?.focus();
-  }, []);
+      // Update URL without navigation history entry
+      if (val.trim()) {
+        navigate(`/search?q=${encodeURIComponent(val.trim())}`, { replace: true });
+      } else {
+        navigate('/search', { replace: true });
+      }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setQuery(val);
-    debouncedSearch(val);
-    if (val) navigate(`/search?q=${encodeURIComponent(val)}`, { replace: true });
-    else navigate('/search', { replace: true });
-  };
+      // Clear any pending debounce timer
+      if (debounceRef.current !== null) {
+        clearTimeout(debounceRef.current);
+      }
 
-  const clearSearch = () => {
+      debounceRef.current = setTimeout(() => {
+        debounceRef.current = null;
+        runSearch(val);
+      }, DEBOUNCE_MS);
+    },
+    [navigate, runSearch],
+  );
+
+  // ── Clear handler ─────────────────────────────────────────────────────────
+  const handleClear = useCallback(() => {
+    // Cancel pending debounce
+    if (debounceRef.current !== null) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    // Cancel in-flight requests
+    abortRef.current?.abort();
+    abortRef.current = null;
+
     setQuery('');
-    setMovies([]); setTvShows([]); setPeople([]);
+    setMovies([]);
+    setTvShows([]);
+    setPeople([]);
     setSearched(false);
+    setLoading(false);
     navigate('/search', { replace: true });
-    inputRef.current?.focus();
-  };
+  }, [navigate]);
 
-  const tabCounts = {
-    movies: movies.length,
-    tv: tvShows.length,
-    people: people.length,
-  };
+  // ── On mount: run initial query from URL (e.g. navigated from Navbar search) ─
+  useEffect(() => {
+    const q = searchParams.get('q') || '';
+    if (q) {
+      setQuery(q);
+      runSearch(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // intentionally only on mount
 
+  // ── Cleanup on unmount ────────────────────────────────────────────────────
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current !== null) clearTimeout(debounceRef.current);
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  // ── Tab counts ───────────────────────────────────────────────────────────
   const TABS: { id: SearchTab; label: string }[] = [
-    { id: 'movies', label: `Movies (${tabCounts.movies})` },
-    { id: 'tv', label: `TV Shows (${tabCounts.tv})` },
-    { id: 'people', label: `People (${tabCounts.people})` },
+    { id: 'movies', label: `Movies (${movies.length})` },
+    { id: 'tv', label: `TV Shows (${tvShows.length})` },
+    { id: 'people', label: `People (${people.length})` },
   ];
 
-  const currentResults = activeTab === 'movies' ? movies : activeTab === 'tv' ? tvShows : [];
+  const currentResults =
+    activeTab === 'movies' ? movies : activeTab === 'tv' ? tvShows : [];
 
   return (
     <MainLayout>
-      <div className="cv-container pt-24 pb-16">
-        {/* Search Header */}
+      <div className="cv-container pt-8 pb-16 flex-1">
+
+        {/* ── Search Header ── */}
         <div className="mb-8 max-w-2xl mx-auto">
-          <h1 className="font-inter font-black text-2xl md:text-3xl mb-4 text-center">
-            {searched ? `Results for "${query}"` : 'Search'}
+          <h1 className="font-inter font-black text-2xl md:text-3xl mb-5 text-center">
+            {searched && query ? (
+              <>Results for <span className="text-cv-red">"{query}"</span></>
+            ) : (
+              'Search'
+            )}
           </h1>
 
-          <div className="relative">
-            <FiSearch size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
-            <input
-              ref={inputRef}
-              id="search-input"
-              type="text"
-              value={query}
-              onChange={handleChange}
-              placeholder="Search movies, TV shows, people..."
-              className="input-dark !pl-12 !pr-12 !py-4 text-base"
-            />
-            {query && (
-              <button onClick={clearSearch}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors">
-                <FiX size={18} />
-              </button>
-            )}
-          </div>
+          <SearchBar
+            value={query}
+            onChange={handleQueryChange}
+            onClear={handleClear}
+            loading={loading}
+            autoFocus
+          />
         </div>
 
-        {/* Tabs */}
+        {/* ── Tab Selector ── */}
         {searched && (
           <div className="flex items-center gap-1 glass rounded-xl p-1 w-fit mb-6">
-            {TABS.map(t => (
-              <button key={t.id} onClick={() => setActiveTab(t.id)}
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  activeTab === t.id ? 'bg-cv-red text-white' : 'text-white/60 hover:text-white'
-                }`}>
+                  activeTab === t.id
+                    ? 'bg-cv-red text-white'
+                    : 'text-white/60 hover:text-white'
+                }`}
+              >
                 {t.label}
               </button>
             ))}
           </div>
         )}
 
-        {/* Loading */}
+        {/* ── Loading skeletons ── */}
         {loading && (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {Array.from({ length: 12 }).map((_, i) => <MovieCardSkeleton key={i} />)}
+            {Array.from({ length: 12 }).map((_, i) => (
+              <MovieCardSkeleton key={i} />
+            ))}
           </div>
         )}
 
-        {/* Results */}
+        {/* ── Results ── */}
         <AnimatePresence mode="wait">
           {!loading && searched && (
             <motion.div
@@ -142,57 +223,75 @@ const SearchPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
             >
+              {/* People grid */}
               {activeTab === 'people' ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  {people.map(person => (
-                    <div key={person.id} className="glass rounded-xl overflow-hidden cursor-pointer hover:border-cv-red/30 transition-all group">
-                      <div className="aspect-square overflow-hidden">
-                        <img
-                          src={getProfileUrl(person.profile_path, 'w185')}
-                          alt={person.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://api.dicebear.com/7.x/personas/svg?seed=' + person.name;
-                          }}
-                        />
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    {people.map((person) => (
+                      <div
+                        key={person.id}
+                        className="glass rounded-xl overflow-hidden cursor-pointer hover:border-cv-red/30 transition-all group"
+                      >
+                        <div className="aspect-square overflow-hidden">
+                          <img
+                            src={getProfileUrl(person.profile_path, 'w185')}
+                            alt={person.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src =
+                                `https://api.dicebear.com/7.x/personas/svg?seed=${encodeURIComponent(person.name)}`;
+                            }}
+                          />
+                        </div>
+                        <div className="p-3">
+                          <p className="font-semibold text-sm truncate">{person.name}</p>
+                          <p className="text-white/50 text-xs mt-0.5">
+                            {person.known_for_department}
+                          </p>
+                        </div>
                       </div>
-                      <div className="p-3">
-                        <p className="font-semibold text-sm truncate">{person.name}</p>
-                        <p className="text-white/50 text-xs mt-0.5">{person.known_for_department}</p>
-                      </div>
+                    ))}
+                  </div>
+                  {people.length === 0 && (
+                    <div className="text-center py-16">
+                      <div className="text-4xl mb-4">👤</div>
+                      <p className="text-white/50">No people found for "{query}"</p>
                     </div>
-                  ))}
-                </div>
+                  )}
+                </>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-                  {currentResults.map((item) => (
-                    <MovieCard key={item.id} movie={item} mediaType={activeTab === 'movies' ? 'movie' : 'tv'} />
-                  ))}
-                </div>
-              )}
-
-              {currentResults.length === 0 && activeTab !== 'people' && (
-                <div className="text-center py-16">
-                  <div className="text-4xl mb-4">🔍</div>
-                  <p className="text-white/50">No {activeTab} found for "{query}"</p>
-                </div>
-              )}
-              {people.length === 0 && activeTab === 'people' && (
-                <div className="text-center py-16">
-                  <div className="text-4xl mb-4">👤</div>
-                  <p className="text-white/50">No people found for "{query}"</p>
-                </div>
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                    {currentResults.map((item) => (
+                      <MovieCard
+                        key={item.id}
+                        movie={item}
+                        mediaType={activeTab === 'movies' ? 'movie' : 'tv'}
+                      />
+                    ))}
+                  </div>
+                  {currentResults.length === 0 && (
+                    <div className="text-center py-16">
+                      <div className="text-4xl mb-4">🔍</div>
+                      <p className="text-white/50">
+                        No {activeTab} found for "{query}"
+                      </p>
+                    </div>
+                  )}
+                </>
               )}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Empty state */}
+        {/* ── Empty / Welcome state ── */}
         {!searched && !loading && (
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🎬</div>
             <h2 className="text-xl font-semibold mb-2">What are you in the mood for?</h2>
-            <p className="text-white/40 text-sm">Search for movies, TV shows, or your favorite actors</p>
+            <p className="text-white/40 text-sm">
+              Search for movies, TV shows, or your favourite actors
+            </p>
           </div>
         )}
       </div>

@@ -46,7 +46,7 @@ const ContinueWatchingPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-24 pb-16">
+      <div className="cv-container pt-8 pb-16">
         <div className="flex items-center gap-3 mb-8">
           <FiClock size={28} className="text-cv-red" />
           <h1 className="font-inter font-black text-2xl md:text-3xl">Continue Watching</h1>

@@ -81,24 +81,28 @@ export const getTVDetails = (id: number) =>
   }).then(r => r.data);
 
 // ===== Search =====
-export const searchMulti = (query: string, page = 1) =>
+export const searchMulti = (query: string, page = 1, signal?: AbortSignal) =>
   tmdb.get<TMDBResponse<Movie & { media_type: 'movie' | 'tv' | 'person' }>>('/search/multi', {
-    params: { query, page, include_adult: false }
+    params: { query, page, include_adult: false },
+    signal,
   }).then(r => r.data);
 
-export const searchMovies = (query: string, page = 1) =>
+export const searchMovies = (query: string, page = 1, signal?: AbortSignal) =>
   tmdb.get<TMDBResponse<Movie>>('/search/movie', {
-    params: { query, page }
+    params: { query, page },
+    signal,
   }).then(r => r.data);
 
-export const searchTV = (query: string, page = 1) =>
+export const searchTV = (query: string, page = 1, signal?: AbortSignal) =>
   tmdb.get<TMDBResponse<Movie>>('/search/tv', {
-    params: { query, page }
+    params: { query, page },
+    signal,
   }).then(r => r.data);
 
-export const searchPeople = (query: string, page = 1) =>
+export const searchPeople = (query: string, page = 1, signal?: AbortSignal) =>
   tmdb.get<TMDBResponse<Person>>('/search/person', {
-    params: { query, page }
+    params: { query, page },
+    signal,
   }).then(r => r.data);
 
 // ===== Genres =====
