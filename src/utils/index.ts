@@ -83,9 +83,22 @@ export const formatRuntime = (minutes: number): string => {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 };
 
-export const formatDate = (dateStr?: string): string => {
-  if (!dateStr) return 'N/A';
-  return new Date(dateStr).toLocaleDateString('en-US', {
+export const formatDate = (dateValue?: any): string => {
+  if (!dateValue) return 'Recently';
+  let date: Date;
+  if (dateValue instanceof Date) {
+    date = dateValue;
+  } else if (typeof dateValue === 'object' && 'toDate' in dateValue && typeof dateValue.toDate === 'function') {
+    date = dateValue.toDate();
+  } else if (typeof dateValue === 'object' && 'seconds' in dateValue) {
+    date = new Date(dateValue.seconds * 1000);
+  } else if (typeof dateValue === 'number') {
+    date = new Date(dateValue);
+  } else {
+    date = new Date(String(dateValue));
+  }
+  if (isNaN(date.getTime())) return 'Recently';
+  return date.toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric'
   });
 };

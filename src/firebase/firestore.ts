@@ -115,23 +115,24 @@ const mapDocToWatchHistory = (d: QueryDocumentSnapshot<DocumentData>): WatchHist
   const data = d.data();
   return {
     id: d.id,
-    uid: data.uid,
-    movieId: data.movieId,
-    mediaType: data.mediaType,
-    title: data.title,
-    poster_path: data.posterPath !== undefined ? data.posterPath : data.poster_path,
-    backdrop_path: data.backdropPath !== undefined ? data.backdropPath : data.backdrop_path,
+    uid: data.uid || data.userId || '',
+    movieId: Number(data.movieId),
+    mediaType: data.mediaType || 'movie',
+    title: data.title || 'Untitled',
+    poster_path: data.posterPath ?? data.poster_path ?? null,
+    backdrop_path: data.backdropPath ?? data.backdrop_path ?? null,
     progress: data.progress || 0,
-    watchedAt: data.watchedAt,
+    watchedAt: data.watchedAt || null,
   } as WatchHistoryItem;
 };
 
-/** Sorts watch history newest-first on the client to avoid requiring a composite Firestore index. */
+/** Sorts watch history newest-first on the client safely handling Timestamps & optimistic writes. */
 const sortByWatchedAt = (items: WatchHistoryItem[]): WatchHistoryItem[] =>
-  items.sort((a, b) => {
+  [...items].sort((a, b) => {
     const toMs = (v: WatchHistoryItem['watchedAt']): number => {
-      if (!v) return 0;
+      if (!v) return Date.now(); // Optimistic local writes (where serverTimestamp is temporarily null) stay at top
       if (v instanceof Timestamp) return v.toMillis();
+      if (typeof v === 'object' && v !== null && 'seconds' in v) return (v as any).seconds * 1000;
       if (typeof v === 'string' || typeof v === 'number') return new Date(v).getTime();
       if (v instanceof Date) return v.getTime();
       return 0;
@@ -143,19 +144,33 @@ export const addToWatchHistory = async (
   uid: string,
   item: Omit<WatchHistoryItem, 'id' | 'uid' | 'watchedAt'>
 ): Promise<void> => {
-  const id = `${uid}_${item.movieId}_${item.mediaType}`;
-  await setDoc(doc(db, 'watchHistory', id), {
-    ...item,
+  if (!uid || !item.movieId) return;
+  const id = `${uid}_${item.movieId}_${item.mediaType || 'movie'}`;
+
+  const posterPath = item.poster_path ?? null;
+  const backdropPath = item.backdrop_path ?? null;
+  const title = item.title || 'Untitled';
+  const progress = item.progress ?? 0;
+
+  const payload = {
     uid,
     userId: uid,
-    posterPath: item.poster_path || null,
-    backdropPath: item.backdrop_path || null,
+    movieId: Number(item.movieId),
+    mediaType: item.mediaType || 'movie',
+    title,
+    poster_path: posterPath,
+    posterPath,
+    backdrop_path: backdropPath,
+    backdropPath,
+    progress,
     watchedAt: serverTimestamp(),
-  });
+  };
+
+  await setDoc(doc(db, 'watchHistory', id), payload, { merge: true });
 };
 
 export const getWatchHistory = async (uid: string): Promise<WatchHistoryItem[]> => {
-  // No orderBy — avoids the composite index requirement; sorted client-side instead.
+  if (!uid) return [];
   const q = query(
     collection(db, 'watchHistory'),
     where('uid', '==', uid)
@@ -168,7 +183,10 @@ export const subscribeWatchHistory = (
   uid: string,
   callback: (items: WatchHistoryItem[]) => void
 ): Unsubscribe => {
-  // Real-time listener without requiring a composite index.
+  if (!uid) {
+    callback([]);
+    return () => {};
+  }
   const q = query(
     collection(db, 'watchHistory'),
     where('uid', '==', uid)

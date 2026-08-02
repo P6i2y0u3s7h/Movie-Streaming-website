@@ -74,7 +74,7 @@ const DetailsPage: React.FC = () => {
 
   // Open trailer: prefer inline video data, fall back to on-demand fetch
   const handleOpenTrailer = () => {
-    openTrailer(media.id, type as 'movie' | 'tv');
+    openTrailer(media.id, type as 'movie' | 'tv', media);
   };
 
   return (

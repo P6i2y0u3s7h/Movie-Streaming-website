@@ -51,7 +51,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
 
   const handlePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    openTrailer(movie.id, type);
+    openTrailer(movie.id, type, movie);
   };
 
   const handleInfo = (e: React.MouseEvent) => {

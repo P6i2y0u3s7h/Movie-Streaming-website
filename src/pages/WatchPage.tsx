@@ -51,15 +51,17 @@ const WatchPage: React.FC = () => {
 
   // Save watch history on mount
   useEffect(() => {
-    if (currentUser && media) {
+    if (currentUser && media && media.id) {
       addToWatchHistory(currentUser.uid, {
         movieId: media.id,
-        mediaType: type as 'movie' | 'tv',
-        title: media.title || media.name || '',
-        poster_path: media.poster_path,
-        backdrop_path: media.backdrop_path,
+        mediaType: (type as 'movie' | 'tv') || 'movie',
+        title: media.title || media.name || 'Untitled',
+        poster_path: media.poster_path ?? null,
+        backdrop_path: media.backdrop_path ?? null,
         progress: 0,
-      }).catch(() => {});
+      }).catch((err) => {
+        console.error('Failed to add to watch history:', err);
+      });
     }
   }, [currentUser, media, type]);
 
