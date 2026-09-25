@@ -175,41 +175,59 @@ const DetailsPage: React.FC = () => {
               )}
 
               {/* Action buttons */}
-              <div className="flex flex-wrap gap-3 mb-6">
+              <div className="flex flex-wrap items-center gap-3.5 mb-6">
                 <motion.button
                   onClick={() => navigate(`/watch/${type}/${media.id}`)}
-                  className="btn-primary"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
+                  className="btn-primary !px-7 !py-3.5 text-base flex items-center gap-2.5 whitespace-nowrap shadow-lg shadow-cv-red/25"
+                  whileHover={{ scale: 1.03, translateY: -2 }}
+                  whileTap={{ scale: 0.98, translateY: 0 }}
                   id="details-play-btn"
                 >
-                  <FiPlay size={18} fill="currentColor" />
-                  Play
+                  <FiPlay size={19} fill="currentColor" />
+                  <span>Play</span>
                 </motion.button>
+
                 <motion.button
                   onClick={handleOpenTrailer}
                   disabled={trailerLoading}
-                  className="btn-secondary flex items-center gap-2"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
+                  className="btn-secondary !px-6 !py-3.5 text-base flex items-center gap-2.5 whitespace-nowrap"
+                  whileHover={{ scale: 1.03, translateY: -2 }}
+                  whileTap={{ scale: 0.98, translateY: 0 }}
                   id="trailer-btn"
                 >
-                  {trailerLoading
-                    ? <><FiLoader size={18} className="animate-spin" /> Loading…</>
-                    : <><FiExternalLink size={18} /> Trailer</>
-                  }
+                  {trailerLoading ? (
+                    <>
+                      <FiLoader size={19} className="animate-spin" />
+                      <span>Loading…</span>
+                    </>
+                  ) : (
+                    <>
+                      <FiExternalLink size={19} />
+                      <span>Trailer</span>
+                    </>
+                  )}
                 </motion.button>
+
                 <motion.button
                   onClick={handleToggleList}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-lg font-semibold transition-all ${
-                    isInList
-                      ? 'bg-cv-red text-white'
-                      : 'glass text-white hover:bg-white/10'
+                  className={`btn-secondary !px-6 !py-3.5 text-base flex items-center gap-2.5 whitespace-nowrap cursor-pointer ${
+                    isInList ? '!bg-cv-red !border-cv-red text-white' : ''
                   }`}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={{ scale: 1.03, translateY: -2 }}
+                  whileTap={{ scale: 0.98, translateY: 0 }}
+                  id="details-my-list-btn"
                 >
-                  {isInList ? <FiCheck size={18} /> : <FiPlus size={18} />}
-                  {isInList ? 'In My List' : 'My List'}
+                  {isInList ? (
+                    <>
+                      <FiCheck size={19} />
+                      <span>In My List</span>
+                    </>
+                  ) : (
+                    <>
+                      <FiPlus size={19} />
+                      <span>My List</span>
+                    </>
+                  )}
                 </motion.button>
               </div>
 
