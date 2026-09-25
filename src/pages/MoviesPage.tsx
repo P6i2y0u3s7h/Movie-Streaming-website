@@ -112,10 +112,10 @@ const MoviesPage: React.FC = () => {
         <HeroBanner movies={heroMovies} mediaType="movie" />
       )}
 
-      <div className="cv-container py-8">
+      <div className="cv-container pt-5 sm:pt-6 pb-16">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-          <h1 className="font-inter font-black text-2xl md:text-3xl">Movies</h1>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+          <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl">Movies</h1>
 
           {/* Tabs */}
           <div className="flex items-center gap-1 glass rounded-xl p-1">
@@ -123,7 +123,7 @@ const MoviesPage: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id as typeof activeTab)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   activeTab === t.id ? 'bg-cv-red text-white' : 'text-white/60 hover:text-white'
                 }`}
               >
@@ -134,10 +134,10 @@ const MoviesPage: React.FC = () => {
         </div>
 
         {/* Filters */}
-        <div className="mb-6">
+        <div className="mb-4 sm:mb-5">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition-colors mb-4"
+            className="flex items-center gap-2 text-xs sm:text-sm text-white/70 hover:text-white transition-colors mb-3"
           >
             <FiFilter size={14} />
             Filters
@@ -148,12 +148,12 @@ const MoviesPage: React.FC = () => {
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
-              className="glass rounded-xl p-4 flex flex-wrap gap-4 mb-4"
+              className="glass rounded-xl p-3 sm:p-4 flex flex-wrap gap-3 sm:gap-4 mb-3"
             >
               {/* Genre filter */}
               <div>
-                <label className="text-xs text-white/50 block mb-2">Genre</label>
-                <div className="flex flex-wrap gap-2">
+                <label className="text-xs text-white/50 block mb-1.5">Genre</label>
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   <button
                     onClick={() => setSelectedGenre(undefined)}
                     className={`chip transition-all ${!selectedGenre ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}
@@ -172,11 +172,11 @@ const MoviesPage: React.FC = () => {
 
               {/* Sort */}
               <div>
-                <label className="text-xs text-white/50 block mb-2">Sort By</label>
+                <label className="text-xs text-white/50 block mb-1.5">Sort By</label>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="input-dark !py-2 !w-auto text-sm"
+                  className="input-dark !py-1.5 !w-auto text-xs sm:text-sm"
                 >
                   {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
@@ -184,11 +184,11 @@ const MoviesPage: React.FC = () => {
 
               {/* Year */}
               <div>
-                <label className="text-xs text-white/50 block mb-2">Year</label>
+                <label className="text-xs text-white/50 block mb-1.5">Year</label>
                 <select
                   value={selectedYear}
                   onChange={(e) => setSelectedYear(e.target.value)}
-                  className="input-dark !py-2 !w-auto text-sm"
+                  className="input-dark !py-1.5 !w-auto text-xs sm:text-sm"
                 >
                   <option value="">All Years</option>
                   {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
@@ -199,7 +199,7 @@ const MoviesPage: React.FC = () => {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
           {movies.map((movie) => (
             <MovieCard key={`${movie.id}-movie`} movie={movie} mediaType="movie" />
           ))}
@@ -210,7 +210,7 @@ const MoviesPage: React.FC = () => {
         <div ref={loaderRef} className="h-10" />
 
         {!hasMore && movies.length > 0 && (
-          <p className="text-center text-white/30 text-sm py-8">You've seen it all! 🎬</p>
+          <p className="text-center text-white/30 text-xs sm:text-sm py-6">You've seen it all! 🎬</p>
         )}
       </div>
     </MainLayout>

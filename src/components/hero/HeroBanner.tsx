@@ -46,7 +46,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
 
   return (
     <>
-      <div className="relative w-full h-[85vh] min-h-[500px] max-h-[900px] overflow-hidden bg-cv-dark">
+      <div className="relative w-full h-[75vh] sm:h-[80vh] min-h-[460px] max-h-[780px] overflow-hidden bg-cv-dark">
         {/* Backdrop Image */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -80,63 +80,63 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
         <AnimatePresence mode="wait">
           <motion.div
             key={`content-${currentIndex}`}
-            className="cv-container absolute bottom-20 md:bottom-28 left-0 right-0 max-w-[850px] z-10"
-            initial={{ opacity: 0, y: 40 }}
+            className="cv-container absolute bottom-12 sm:bottom-16 md:bottom-20 left-0 right-0 max-w-[780px] z-10"
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
           >
             {/* Meta */}
-            <div className="flex items-center gap-4 mb-6 flex-wrap">
-              <span className="flex items-center gap-1.5 bg-cv-gold/10 border border-cv-gold/30 text-cv-gold font-bold px-2.5 py-0.5 rounded text-sm shadow-sm">
-                <FiStar size={14} fill="currentColor" className="mb-0.5" />
+            <div className="flex items-center gap-2.5 sm:gap-3.5 mb-3 sm:mb-4 flex-wrap">
+              <span className="flex items-center gap-1 bg-cv-gold/10 border border-cv-gold/30 text-cv-gold font-bold px-2 py-0.5 rounded text-xs sm:text-sm shadow-sm">
+                <FiStar size={13} fill="currentColor" className="mb-0.5" />
                 {current.vote_average?.toFixed(1)}
               </span>
-              {year && <span className="text-white/80 text-sm font-semibold tracking-wide">{year}</span>}
+              {year && <span className="text-white/80 text-xs sm:text-sm font-semibold tracking-wide">{year}</span>}
               {current.runtime && (
-                <span className="flex items-center gap-1.5 text-white/80 text-sm font-semibold tracking-wide">
-                  <FiClock size={13} className="text-white/60" />
+                <span className="flex items-center gap-1.5 text-white/80 text-xs sm:text-sm font-semibold tracking-wide">
+                  <FiClock size={12} className="text-white/60" />
                   {formatRuntime(current.runtime)}
                 </span>
               )}
               {genres?.map((g) => (
-                <span key={g} className="chip bg-white/5 border-white/10 text-white/90 text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wider">{g}</span>
+                <span key={g} className="chip bg-white/5 border-white/10 text-white/90 text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider">{g}</span>
               ))}
             </div>
 
             {/* Title */}
-            <h1 className="font-inter font-black text-4xl md:text-7xl lg:text-8xl text-white text-shadow mb-6 tracking-tight leading-tight">
+            <h1 className="font-inter font-black text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white text-shadow mb-3 sm:mb-4 tracking-tight leading-tight">
               {title}
             </h1>
 
             {/* Overview */}
-            <p className="text-white/80 text-base md:text-lg leading-relaxed mb-10 line-clamp-3 max-w-[600px] text-shadow">
+            <p className="text-white/80 text-sm sm:text-base leading-relaxed mb-6 sm:mb-8 line-clamp-2 sm:line-clamp-3 max-w-[580px] text-shadow">
               {current.overview}
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-3 sm:gap-4">
               <motion.button
                 onClick={handlePlay}
                 disabled={trailerLoading}
-                className="btn-primary text-lg !px-10 !py-4 shadow-[0_4px_20px_rgba(229,9,20,0.4)] flex items-center gap-3"
+                className="btn-primary text-base sm:text-lg !px-8 !py-3 sm:!px-10 sm:!py-3.5 shadow-[0_4px_20px_rgba(229,9,20,0.4)] flex items-center gap-2.5"
                 whileHover={{ scale: 1.05, translateY: -2, boxShadow: '0 8px 25px rgba(229, 9, 20, 0.5)' }}
                 whileTap={{ scale: 0.98, translateY: 0 }}
                 id="hero-play-btn"
               >
                 {trailerLoading
-                  ? <FiLoader size={22} className="animate-spin" />
-                  : <FiPlay size={22} fill="currentColor" />
+                  ? <FiLoader size={20} className="animate-spin" />
+                  : <FiPlay size={20} fill="currentColor" />
                 }
                 {trailerLoading ? 'Loading…' : 'Play Now'}
               </motion.button>
               <motion.button
                 onClick={handleInfo}
-                className="btn-secondary text-lg !px-10 !py-4 shadow-[0_4px_20px_rgba(0,0,0,0.3)] bg-white/10 backdrop-blur-md border border-white/15"
+                className="btn-secondary text-base sm:text-lg !px-8 !py-3 sm:!px-10 sm:!py-3.5 shadow-[0_4px_20px_rgba(0,0,0,0.3)] bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-2.5"
                 whileHover={{ scale: 1.05, translateY: -2, backgroundColor: 'rgba(255, 255, 255, 0.22)', boxShadow: '0 8px 25px rgba(255, 255, 255, 0.1)' }}
                 whileTap={{ scale: 0.98, translateY: 0 }}
               >
-                <FiInfo size={22} />
+                <FiInfo size={20} />
                 More Info
               </motion.button>
             </div>

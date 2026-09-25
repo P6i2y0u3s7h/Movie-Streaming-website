@@ -21,15 +21,15 @@ export const MovieCardSkeleton: React.FC = () => (
 );
 
 export const HeroBannerSkeleton: React.FC = () => (
-  <div className="relative w-full h-[85vh] min-h-[500px] max-h-[900px] bg-cv-surface">
+  <div className="relative w-full h-[75vh] sm:h-[80vh] min-h-[460px] max-h-[780px] bg-cv-surface">
     <Skeleton className="absolute inset-0 rounded-none" />
-    <div className="absolute bottom-20 md:bottom-28 left-6 md:left-20 lg:left-28 space-y-6">
-      <Skeleton className="h-16 w-64 md:w-96" />
-      <Skeleton className="h-4 w-80 md:w-[500px]" />
-      <Skeleton className="h-4 w-64 md:w-96" />
-      <div className="flex gap-4 mt-4">
-        <Skeleton className="h-14 w-36 rounded-xl" />
-        <Skeleton className="h-14 w-40 rounded-xl" />
+    <div className="absolute bottom-12 sm:bottom-16 md:bottom-20 left-6 sm:left-10 lg:left-16 space-y-4 max-w-[780px]">
+      <Skeleton className="h-12 sm:h-16 w-64 md:w-96" />
+      <Skeleton className="h-4 w-72 md:w-[480px]" />
+      <Skeleton className="h-4 w-56 md:w-80" />
+      <div className="flex gap-3 sm:gap-4 mt-4">
+        <Skeleton className="h-12 sm:h-14 w-32 sm:w-36 rounded-xl" />
+        <Skeleton className="h-12 sm:h-14 w-36 sm:w-40 rounded-xl" />
       </div>
     </div>
   </div>

@@ -29,32 +29,32 @@ const MyListPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-8 pb-16">
-        <div className="flex items-center gap-3 mb-8">
-          <FiBookmark size={28} className="text-cv-red" />
-          <h1 className="font-inter font-black text-2xl md:text-3xl">My List</h1>
-          <span className="text-white/40 text-sm ml-2">({favorites.length} items)</span>
+      <div className="cv-container pt-5 sm:pt-6 pb-16">
+        <div className="flex items-center gap-2.5 sm:gap-3 mb-5 sm:mb-6">
+          <FiBookmark size={24} className="text-cv-red" />
+          <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl">My List</h1>
+          <span className="text-white/40 text-xs sm:text-sm ml-1">({favorites.length} items)</span>
         </div>
 
         {favorites.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-6">📌</div>
-            <h2 className="text-xl font-semibold mb-2">Your list is empty</h2>
-            <p className="text-white/40 text-sm mb-8">Add movies and shows by clicking the + button on any card</p>
+          <div className="text-center py-16">
+            <div className="text-5xl mb-4">📌</div>
+            <h2 className="text-lg sm:text-xl font-semibold mb-2">Your list is empty</h2>
+            <p className="text-white/40 text-xs sm:text-sm mb-6">Add movies and shows by clicking the + button on any card</p>
             <button onClick={() => navigate('/home')} className="btn-primary">Browse Content</button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
             {favorites.map((item, i) => (
               <motion.div
                 key={item.id}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.05 }}
+                transition={{ delay: i * 0.04 }}
                 className="relative group cursor-pointer"
               >
                 <div
-                  className="aspect-poster rounded-lg overflow-hidden bg-cv-card"
+                  className="aspect-poster rounded-lg overflow-hidden bg-cv-card border border-white/5 shadow-md"
                   onClick={() => navigate(`/${item.mediaType}/${item.movieId}`)}
                 >
                   <img
@@ -67,20 +67,22 @@ const MyListPage: React.FC = () => {
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <button
                       onClick={(e) => { e.stopPropagation(); navigate(`/watch/${item.mediaType}/${item.movieId}`); }}
-                      className="w-10 h-10 bg-white rounded-full flex items-center justify-center hover:bg-cv-red transition-colors"
+                      className="w-9 h-9 bg-white rounded-full flex items-center justify-center hover:bg-cv-red transition-colors"
+                      aria-label="Play"
                     >
-                      <FiPlay size={16} fill="currentColor" className="text-black ml-0.5" />
+                      <FiPlay size={15} fill="currentColor" className="text-black ml-0.5" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); setPendingRemove(item); }}
-                      className="w-10 h-10 bg-cv-red/80 rounded-full flex items-center justify-center hover:bg-cv-red transition-colors cursor-pointer"
+                      className="w-9 h-9 bg-cv-red/80 rounded-full flex items-center justify-center hover:bg-cv-red transition-colors cursor-pointer"
+                      aria-label="Remove"
                     >
                       <FiTrash2 size={14} />
                     </button>
                   </div>
                 </div>
-                <p className="mt-2 text-sm font-medium truncate">{item.title}</p>
-                <p className="text-xs text-white/40">{formatYear(item.release_date)}</p>
+                <p className="mt-1.5 text-xs sm:text-sm font-medium truncate">{item.title}</p>
+                <p className="text-[11px] text-white/40">{formatYear(item.release_date)}</p>
               </motion.div>
             ))}
           </div>

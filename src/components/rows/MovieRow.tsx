@@ -10,6 +10,7 @@ interface MovieRowProps {
   movies: Movie[];
   loading?: boolean;
   mediaType?: 'movie' | 'tv';
+  contained?: boolean;
 }
 
 const MovieRow: React.FC<MovieRowProps> = ({
@@ -17,6 +18,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
   movies,
   loading = false,
   mediaType = 'movie',
+  contained = true,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeft, setShowLeft] = useState(false);
@@ -27,15 +29,14 @@ const MovieRow: React.FC<MovieRowProps> = ({
     const el = scrollRef.current;
     if (!el) return;
     const { scrollLeft, scrollWidth, clientWidth } = el;
-    setShowLeft(scrollLeft > 8);
-    setShowRight(scrollLeft < scrollWidth - clientWidth - 8);
+    setShowLeft(scrollLeft > 10);
+    setShowRight(scrollLeft < scrollWidth - clientWidth - 10);
   }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    // Initial check after content renders
-    const timer = setTimeout(checkScroll, 100);
+    const timer = setTimeout(checkScroll, 150);
     el.addEventListener('scroll', checkScroll, { passive: true });
     window.addEventListener('resize', checkScroll);
     return () => {
@@ -43,114 +44,103 @@ const MovieRow: React.FC<MovieRowProps> = ({
       el.removeEventListener('scroll', checkScroll);
       window.removeEventListener('resize', checkScroll);
     };
-  }, [checkScroll, movies]);
+  }, [checkScroll, movies, loading]);
 
   const scroll = (direction: 'left' | 'right') => {
     const el = scrollRef.current;
     if (!el) return;
-    const cardWidth = el.querySelector('.movie-card-wrapper')?.clientWidth ?? 250;
-    const gap = 16;
-    // Scroll by ~4 cards at a time
-    const scrollAmount = (cardWidth + gap) * 4;
-    el.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
+    // Scroll by ~75% of visible container width for smooth pagination
+    const scrollAmount = Math.max(el.clientWidth * 0.75, 200);
+    el.scrollBy({
+      left: direction === 'left' ? -scrollAmount : scrollAmount,
+      behavior: 'smooth',
+    });
   };
 
-  return (
-    <motion.section
-      className="mb-10 md:mb-12"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.45 }}
-    >
-      {/* Section Title */}
-      <div className="cv-container mb-3 md:mb-4">
-        <h2 className="font-inter font-bold text-xl md:text-2xl text-white tracking-tight">
+  const content = (
+    <div className="relative w-full">
+      {/* Section Header */}
+      <div className="mb-2 sm:mb-2.5 flex items-center justify-between">
+        <h2 className="font-inter font-bold text-base sm:text-lg md:text-xl text-white tracking-tight flex items-center gap-2">
           {title}
         </h2>
       </div>
 
-      {/* Scrollable Carousel Container */}
+      {/* Carousel Track & Arrow Navigation Wrapper */}
       <div
-        className="relative"
+        className="relative group/row"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Left Fade Gradient */}
         <div
-          className="absolute left-0 top-0 bottom-6 w-16 md:w-20 pointer-events-none z-10 transition-opacity duration-300"
+          className="absolute left-0 top-0 bottom-3 w-8 sm:w-12 md:w-16 pointer-events-none z-10 transition-opacity duration-300 rounded-l-xl"
           style={{
-            background: 'linear-gradient(to right, #0A0A0F 0%, transparent 100%)',
+            background: 'linear-gradient(to right, rgba(10,10,15,0.9) 0%, transparent 100%)',
             opacity: showLeft ? 1 : 0,
           }}
         />
+
         {/* Right Fade Gradient */}
         <div
-          className="absolute right-0 top-0 bottom-6 w-16 md:w-20 pointer-events-none z-10 transition-opacity duration-300"
+          className="absolute right-0 top-0 bottom-3 w-8 sm:w-12 md:w-16 pointer-events-none z-10 transition-opacity duration-300 rounded-r-xl"
           style={{
-            background: 'linear-gradient(to left, #0A0A0F 0%, transparent 100%)',
+            background: 'linear-gradient(to left, rgba(10,10,15,0.9) 0%, transparent 100%)',
             opacity: showRight ? 1 : 0,
           }}
         />
 
-        {/* Left Arrow */}
+        {/* Left Navigation Arrow */}
         <AnimatePresence>
-          {isHovered && showLeft && (
+          {showLeft && (
             <motion.button
-              key="left-arrow"
-              initial={{ opacity: 0, x: -4 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -4 }}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('left')}
-              className="absolute left-0 top-0 bottom-6 w-12 md:w-14 z-20 flex items-center justify-center bg-gradient-to-r from-black/70 to-transparent hover:from-black/90 text-white cursor-pointer rounded-r-2xl"
-              aria-label="Scroll left"
+              className={`absolute left-1 sm:left-2 top-[38%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
+                isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
+              }`}
+              aria-label={`Scroll ${title} left`}
             >
-              <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors">
-                <FiChevronLeft size={20} />
-              </div>
+              <FiChevronLeft size={20} className="-translate-x-0.5" />
             </motion.button>
           )}
         </AnimatePresence>
 
-        {/* Right Arrow */}
+        {/* Right Navigation Arrow */}
         <AnimatePresence>
-          {isHovered && showRight && (
+          {showRight && (
             <motion.button
-              key="right-arrow"
-              initial={{ opacity: 0, x: 4 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 4 }}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('right')}
-              className="absolute right-0 top-0 bottom-6 w-12 md:w-14 z-20 flex items-center justify-center bg-gradient-to-l from-black/70 to-transparent hover:from-black/90 text-white cursor-pointer rounded-l-2xl"
-              aria-label="Scroll right"
+              className={`absolute right-1 sm:right-2 top-[38%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
+                isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
+              }`}
+              aria-label={`Scroll ${title} right`}
             >
-              <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors">
-                <FiChevronRight size={20} />
-              </div>
+              <FiChevronRight size={20} className="translate-x-0.5" />
             </motion.button>
           )}
         </AnimatePresence>
 
-        {/* The actual scrollable track */}
+        {/* Scrollable Track */}
         <div
           ref={scrollRef}
-          className="flex flex-row gap-4 overflow-x-auto overflow-y-visible pb-6 scroll-smooth"
+          className="flex flex-row gap-2.5 sm:gap-3.5 md:gap-4 overflow-x-auto overflow-y-visible pt-1 pb-3 scroll-smooth no-scrollbar"
           style={{
-            paddingLeft: 'clamp(1.5rem, 4vw, 4rem)',
-            paddingRight: 'clamp(1.5rem, 4vw, 4rem)',
-            msOverflowStyle: 'none',
-            scrollbarWidth: 'none',
             WebkitOverflowScrolling: 'touch',
           }}
         >
           {loading ? (
-            Array.from({ length: 10 }).map((_, i) => (
+            Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="movie-card-wrapper flex-shrink-0"
-                style={{ width: '160px' }}
+                className="movie-card-wrapper flex-shrink-0 w-[135px] xs:w-[150px] sm:w-[165px] md:w-[180px] lg:w-[190px] xl:w-[205px]"
               >
                 <MovieCardSkeleton />
               </div>
@@ -159,8 +149,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
             movies.map((movie) => (
               <div
                 key={movie.id}
-                className="movie-card-wrapper flex-shrink-0"
-                style={{ width: 'clamp(140px, 15vw, 240px)' }}
+                className="movie-card-wrapper flex-shrink-0 w-[135px] xs:w-[150px] sm:w-[165px] md:w-[180px] lg:w-[190px] xl:w-[205px]"
               >
                 <MovieCard movie={movie} mediaType={mediaType} />
               </div>
@@ -168,6 +157,18 @@ const MovieRow: React.FC<MovieRowProps> = ({
           )}
         </div>
       </div>
+    </div>
+  );
+
+  return (
+    <motion.section
+      className="mb-5 sm:mb-6 md:mb-7 relative w-full overflow-hidden"
+      initial={{ opacity: 0, y: 15 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-20px' }}
+      transition={{ duration: 0.35 }}
+    >
+      {contained ? <div className="cv-container">{content}</div> : content}
     </motion.section>
   );
 };

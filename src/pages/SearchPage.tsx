@@ -179,11 +179,11 @@ const SearchPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-8 pb-16 flex-1">
+      <div className="cv-container pt-5 sm:pt-6 pb-16 flex-1">
 
         {/* ── Search Header ── */}
-        <div className="mb-8 max-w-2xl mx-auto">
-          <h1 className="font-inter font-black text-2xl md:text-3xl mb-5 text-center">
+        <div className="mb-6 max-w-2xl mx-auto">
+          <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl mb-4 text-center">
             {searched && query ? (
               <>Results for <span className="text-cv-red">"{query}"</span></>
             ) : (
@@ -202,12 +202,12 @@ const SearchPage: React.FC = () => {
 
         {/* ── Tab Selector ── */}
         {searched && (
-          <div className="flex items-center gap-1 glass rounded-xl p-1 w-fit mb-6">
+          <div className="flex items-center gap-1 glass rounded-xl p-1 w-fit mb-5">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   activeTab === t.id
                     ? 'bg-cv-red text-white'
                     : 'text-white/60 hover:text-white'
@@ -221,7 +221,7 @@ const SearchPage: React.FC = () => {
 
         {/* ── Loading skeletons ── */}
         {loading && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
             {Array.from({ length: 12 }).map((_, i) => (
               <MovieCardSkeleton key={i} />
             ))}
@@ -240,7 +240,7 @@ const SearchPage: React.FC = () => {
               {/* People grid */}
               {activeTab === 'people' ? (
                 <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
                     {people.map((person) => (
                       <div
                         key={person.id}
@@ -257,9 +257,9 @@ const SearchPage: React.FC = () => {
                             }}
                           />
                         </div>
-                        <div className="p-3">
-                          <p className="font-semibold text-sm truncate">{person.name}</p>
-                          <p className="text-white/50 text-xs mt-0.5">
+                        <div className="p-2.5 sm:p-3">
+                          <p className="font-semibold text-xs sm:text-sm truncate">{person.name}</p>
+                          <p className="text-white/50 text-[11px] mt-0.5">
                             {person.known_for_department}
                           </p>
                         </div>
@@ -267,15 +267,15 @@ const SearchPage: React.FC = () => {
                     ))}
                   </div>
                   {people.length === 0 && (
-                    <div className="text-center py-16">
-                      <div className="text-4xl mb-4">👤</div>
-                      <p className="text-white/50">No people found for "{query}"</p>
+                    <div className="text-center py-14">
+                      <div className="text-4xl mb-3">👤</div>
+                      <p className="text-white/50 text-sm">No people found for "{query}"</p>
                     </div>
                   )}
                 </>
               ) : (
                 <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                  <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
                     {currentResults.map((item) => (
                       <MovieCard
                         key={item.id}

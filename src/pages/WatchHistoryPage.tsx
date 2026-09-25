@@ -50,12 +50,12 @@ const WatchHistoryPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-8 pb-20">
+      <div className="cv-container pt-5 sm:pt-6 pb-16">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-cv-red/10 border border-cv-red/20 flex items-center justify-center text-cv-red shadow-lg shadow-cv-red/10">
-              <FiClock size={24} />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cv-red/10 border border-cv-red/20 flex items-center justify-center text-cv-red shadow-lg shadow-cv-red/10">
+              <FiClock size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2.5">

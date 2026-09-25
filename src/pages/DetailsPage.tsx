@@ -235,12 +235,12 @@ const DetailsPage: React.FC = () => {
 
           {/* Cast */}
           {cast.length > 0 && (
-            <section className="mt-12">
-              <h2 className="font-inter font-bold text-xl mb-4">Cast</h2>
+            <section className="mt-8 sm:mt-10">
+              <h2 className="font-inter font-bold text-lg sm:text-xl mb-3">Cast</h2>
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
                 {cast.map(actor => (
-                  <div key={actor.credit_id} className="flex-shrink-0 w-24 text-center">
-                    <div className="w-24 h-24 rounded-full overflow-hidden mx-auto mb-2 bg-cv-card border-2 border-white/10">
+                  <div key={actor.credit_id} className="flex-shrink-0 w-20 sm:w-24 text-center">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden mx-auto mb-1.5 bg-cv-card border-2 border-white/10">
                       <img
                         src={getProfileUrl(actor.profile_path, 'w185')}
                         alt={actor.name}
@@ -249,7 +249,7 @@ const DetailsPage: React.FC = () => {
                       />
                     </div>
                     <p className="text-xs font-medium truncate">{actor.name}</p>
-                    <p className="text-xs text-white/40 truncate">{actor.character}</p>
+                    <p className="text-[11px] text-white/40 truncate">{actor.character}</p>
                   </div>
                 ))}
               </div>
@@ -258,15 +258,15 @@ const DetailsPage: React.FC = () => {
 
           {/* Similar */}
           {similarMovies.length > 0 && (
-            <div className="mt-12">
-              <MovieRow title="Similar" movies={similarMovies} mediaType={type as 'movie' | 'tv'} />
+            <div className="mt-6 sm:mt-8">
+              <MovieRow title="Similar" movies={similarMovies} mediaType={type as 'movie' | 'tv'} contained={false} />
             </div>
           )}
 
           {/* Recommendations */}
           {recommendations.length > 0 && (
-            <div className="mt-4">
-              <MovieRow title="Recommended" movies={recommendations} mediaType={type as 'movie' | 'tv'} />
+            <div className="mt-2">
+              <MovieRow title="Recommended" movies={recommendations} mediaType={type as 'movie' | 'tv'} contained={false} />
             </div>
           )}
         </div>

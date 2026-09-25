@@ -93,7 +93,8 @@ const HomePage: React.FC = () => {
       // Build row structure including personalized recommendations
       const initialRows: RowData[] = [
         { title: `✨ Recommended for ${profileName}`, movies: [], loading: true },
-        { title: '🔥 Trending Now', movies: [], loading: true },
+        { title: '🔥 Trending Today', movies: [], loading: true },
+        { title: '📈 Trending Week', movies: [], loading: true },
         { title: '🎬 Popular Movies', movies: [], loading: true },
         { title: '⭐ Top Rated', movies: [], loading: true },
         { title: '🆕 Upcoming Releases', movies: [], loading: true },
@@ -122,20 +123,21 @@ const HomePage: React.FC = () => {
 
       const fetches: Array<[number, Promise<{ results: Movie[] }>]> = [
         [0, recPromise],
-        [1, getTrending('all', 'week')],
-        [2, getPopularMovies()],
-        [3, getTopRatedMovies()],
-        [4, getUpcomingMovies()],
-        [5, getPopularTV()],
-        [6, getMoviesByGenre(28)],
-        [7, getMoviesByGenre(12)],
-        [8, getMoviesByGenre(878)],
-        [9, getMoviesByGenre(35)],
-        [10, getMoviesByGenre(18)],
-        [11, getMoviesByGenre(27)],
-        [12, getMoviesByGenre(10749)],
-        [13, getMoviesByGenre(16)],
-        [14, getTopRatedTV()],
+        [1, getTrending('all', 'day')],
+        [2, getTrending('all', 'week')],
+        [3, getPopularMovies()],
+        [4, getTopRatedMovies()],
+        [5, getUpcomingMovies()],
+        [6, getPopularTV()],
+        [7, getMoviesByGenre(28)],
+        [8, getMoviesByGenre(12)],
+        [9, getMoviesByGenre(878)],
+        [10, getMoviesByGenre(35)],
+        [11, getMoviesByGenre(18)],
+        [12, getMoviesByGenre(27)],
+        [13, getMoviesByGenre(10749)],
+        [14, getMoviesByGenre(16)],
+        [15, getTopRatedTV()],
       ];
 
       fetches.forEach(([index, promise]) => {
@@ -167,7 +169,7 @@ const HomePage: React.FC = () => {
         )}
 
         {/* Movie Row Sections */}
-        <div className="relative z-10 pt-6 pb-24">
+        <div className="relative z-10 -mt-8 sm:-mt-12 md:-mt-16 pb-16">
           {rows.map((row, i) => (
             <MovieRow
               key={`${row.title}-${i}-${activeProfile?.profileId}`}

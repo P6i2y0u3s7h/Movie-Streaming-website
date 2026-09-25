@@ -52,28 +52,28 @@ const ContinueWatchingPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-8 pb-16">
-        <div className="flex items-center gap-3 mb-8">
-          <FiClock size={28} className="text-cv-red" />
-          <h1 className="font-inter font-black text-2xl md:text-3xl">Continue Watching</h1>
-          <span className="text-white/40 text-sm ml-2">({items.length} items)</span>
+      <div className="cv-container pt-5 sm:pt-6 pb-16">
+        <div className="flex items-center gap-2.5 sm:gap-3 mb-5 sm:mb-6">
+          <FiClock size={24} className="text-cv-red" />
+          <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl">Continue Watching</h1>
+          <span className="text-white/40 text-xs sm:text-sm ml-1">({items.length} items)</span>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="aspect-backdrop bg-cv-card rounded-lg animate-pulse" />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-6">📺</div>
-            <h2 className="text-xl font-semibold mb-2">No videos to resume</h2>
-            <p className="text-white/40 text-sm mb-8">When you stop watching any video halfway, it will appear here</p>
+          <div className="text-center py-16">
+            <div className="text-5xl mb-4">📺</div>
+            <h2 className="text-lg sm:text-xl font-semibold mb-2">No videos to resume</h2>
+            <p className="text-white/40 text-xs sm:text-sm mb-6">When you stop watching any video halfway, it will appear here</p>
             <button onClick={() => navigate('/home')} className="btn-primary">Start Streaming</button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {items.map((item, i) => {
               const progressPercent = item.duration > 0 ? (item.currentTime / item.duration) * 100 : 0;
               return (

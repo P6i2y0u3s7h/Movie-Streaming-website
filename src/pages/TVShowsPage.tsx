@@ -78,9 +78,9 @@ const TVShowsPage: React.FC = () => {
     <MainLayout hero>
       {heroShows.length > 0 && <HeroBanner movies={heroShows} mediaType="tv" />}
 
-      <div className="cv-container py-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-          <h1 className="font-inter font-black text-2xl md:text-3xl">TV Shows</h1>
+      <div className="cv-container pt-5 sm:pt-6 pb-16">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+          <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl">TV Shows</h1>
           <div className="flex items-center gap-1 glass rounded-xl p-1">
             {[
               { id: 'popular', label: 'Popular' },
@@ -88,7 +88,7 @@ const TVShowsPage: React.FC = () => {
               { id: 'airing_today', label: 'Airing Today' },
             ].map(t => (
               <button key={t.id} onClick={() => setActiveTab(t.id as typeof activeTab)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   activeTab === t.id ? 'bg-cv-red text-white' : 'text-white/60 hover:text-white'
                 }`}>
                 {t.label}
@@ -98,7 +98,7 @@ const TVShowsPage: React.FC = () => {
         </div>
 
         {/* Genre filter chips */}
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-5">
           <button onClick={() => setSelectedGenre(undefined)}
             className={`chip ${!selectedGenre ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}>
             All
@@ -111,7 +111,7 @@ const TVShowsPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
           {shows.map((show) => (
             <MovieCard key={`${show.id}-tv`} movie={show} mediaType="tv" />
           ))}
@@ -119,7 +119,7 @@ const TVShowsPage: React.FC = () => {
         </div>
         <div ref={loaderRef} className="h-10" />
         {!hasMore && shows.length > 0 && (
-          <p className="text-center text-white/30 text-sm py-8">You've seen it all! 📺</p>
+          <p className="text-center text-white/30 text-xs sm:text-sm py-6">You've seen it all! 📺</p>
         )}
       </div>
     </MainLayout>

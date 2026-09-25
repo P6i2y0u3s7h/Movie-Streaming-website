@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import {
   FiPlay, FiShield, FiDownload, FiSmartphone,
-  FiStar, FiTv, FiFilm, FiUsers, FiArrowRight
+  FiStar, FiTv, FiFilm, FiUsers, FiArrowRight,
+  FiGithub, FiLinkedin
 } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
 import Header from '../components/layout/Header';
@@ -300,8 +301,30 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="text-center py-8 text-white/30 text-sm border-t border-white/5">
-        <p>© 2024 CineVault. Powered by TMDB. For educational purposes only.</p>
+      <footer className="py-8 text-white/30 text-sm border-t border-white/5">
+        <div className="cv-container flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p>© 2024 CineVault. Powered by TMDB. For educational purposes only.</p>
+          <div className="flex items-center gap-3">
+            <a
+              href="https://github.com/P6i2y0u3s7h"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub Profile"
+              className="w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white hover:border-cv-red/50 transition-all cursor-pointer"
+            >
+              <FiGithub size={16} />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/piyush-kumar-b3a79a3bb"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn Profile"
+              className="w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white hover:border-cv-red/50 transition-all cursor-pointer"
+            >
+              <FiLinkedin size={16} />
+            </a>
+          </div>
+        </div>
       </footer>
     </div>
   );
