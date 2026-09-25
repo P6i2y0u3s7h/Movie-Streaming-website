@@ -78,25 +78,25 @@ export const getAuthErrorMessage = (error: unknown): string => {
   const message = (error as { message?: string })?.message;
 
   switch (code) {
-    case 'auth/unauthorized-domain':
-      return `Domain not authorized for Google Sign-In (${window.location.hostname}). Please add this domain in Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/popup-blocked':
-      return 'Sign-in popup was blocked by your browser. Please allow popups for this site.';
+      return 'Your browser blocked the Google sign-in window. Please allow pop-ups for this site and try again.';
     case 'auth/popup-closed-by-user':
-      return 'Sign-in popup was closed before completing.';
+      return 'Google sign-in was cancelled.';
     case 'auth/cancelled-popup-request':
-      return 'Another sign-in request is already in progress.';
+      return 'A Google sign-in request is already in progress.';
+    case 'auth/unauthorized-domain':
+      return `This website domain (${window.location.hostname}) is not authorized for Google Sign-In. Please add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
-      return 'Google Sign-In is disabled in Firebase Console. Enable it in Authentication → Sign-in method.';
+      return 'Google Sign-In is currently disabled in Firebase Console. Enable it in Authentication → Sign-in method.';
     case 'auth/invalid-api-key':
     case 'auth/api-key-not-valid':
       return 'Invalid Firebase API Key. Please verify your production environment variables.';
     case 'auth/network-request-failed':
       return 'Network connection error. Please check your internet connection.';
     case 'auth/account-exists-with-different-credential':
-      return 'An account already exists with the same email using a different sign-in method.';
+      return 'An account already exists with the same email address using a different sign-in method.';
     default:
-      return message || 'Google sign-in failed. Please try again.';
+      return message || 'Unable to sign in with Google. Please try again.';
   }
 };
 

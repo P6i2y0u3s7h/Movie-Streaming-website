@@ -44,7 +44,11 @@ const SignupPage: React.FC = () => {
     }
   };
 
-  const handleGoogle = async () => {
+  const handleGoogle = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    if (googleLoading || loading) return;
+
     setGoogleLoading(true);
     try {
       const res = await loginWithGoogle();
@@ -120,11 +124,17 @@ const SignupPage: React.FC = () => {
           <div className="flex-1 h-px bg-white/10" />
         </div>
 
-        <motion.button type="button" onClick={handleGoogle}
+        <motion.button type="button" onClick={handleGoogle} disabled={googleLoading}
           className="w-full flex items-center justify-center gap-3 py-3 rounded-lg border border-white/10 hover:bg-white/5 transition-all text-white/80 hover:text-white"
           whileTap={{ scale: 0.98 }} id="google-signup-btn">
-          <FcGoogle size={20} />
-          <span className="text-sm font-medium">Continue with Google</span>
+          {googleLoading ? (
+            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          ) : (
+            <>
+              <FcGoogle size={20} />
+              <span className="text-sm font-medium">Continue with Google</span>
+            </>
+          )}
         </motion.button>
       </form>
 

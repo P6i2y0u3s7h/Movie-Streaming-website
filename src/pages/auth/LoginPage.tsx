@@ -36,7 +36,11 @@ const LoginPage: React.FC = () => {
     }
   };
 
-  const handleGoogle = async () => {
+  const handleGoogle = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    if (googleLoading || loading) return;
+
     setGoogleLoading(true);
     try {
       const res = await loginWithGoogle();
