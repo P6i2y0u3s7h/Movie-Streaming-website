@@ -6,8 +6,6 @@ import {
   updateProfile,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   User,
   UserCredential,
 } from 'firebase/auth';
@@ -15,7 +13,7 @@ import { doc, setDoc, getDoc, collection, getDocs, serverTimestamp } from 'fireb
 import { auth, db } from './config';
 
 const googleProvider = new GoogleAuthProvider();
-// Force Google to prompt account selection every time and prevent silent failures
+// Force Google to prompt account selection every time
 googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
@@ -60,47 +58,18 @@ export const loginWithEmail = async (
   return await signInWithEmailAndPassword(auth, email, password);
 };
 
-// ─── Google Sign In (with automatic fallback to redirect on popup failure) ───
-export const loginWithGoogle = async (): Promise<UserCredential | null> => {
-  try {
-    const result = await signInWithPopup(auth, googleProvider);
+// ─── Google Sign In (Pure Popup-Based Flow for Vercel/Production) ───
+export const loginWithGoogle = async (): Promise<UserCredential> => {
+  const result = await signInWithPopup(auth, googleProvider);
 
-    // Ensure the token is ready before writing to Firestore.
-    await ensureToken(result.user);
+  // Ensure the token is ready before writing to Firestore.
+  await ensureToken(result.user);
 
-    const displayName = result.user.displayName || 'User';
-    await createUserDocument(result.user, displayName);
-    await createDefaultProfile(result.user, displayName);
+  const displayName = result.user.displayName || 'User';
+  await createUserDocument(result.user, displayName);
+  await createDefaultProfile(result.user, displayName);
 
-    return result;
-  } catch (err: unknown) {
-    const code = (err as { code?: string })?.code;
-    // If popup is blocked by browser or mobile WebViews, fallback to redirect flow
-    if (code === 'auth/popup-blocked') {
-      console.warn('[Auth] Popup blocked by browser. Falling back to signInWithRedirect...');
-      await signInWithRedirect(auth, googleProvider);
-      return null;
-    }
-    throw err;
-  }
-};
-
-// ─── Handle incoming redirect result from Google Sign In ───
-export const handleRedirectResult = async (): Promise<UserCredential | null> => {
-  try {
-    const result = await getRedirectResult(auth);
-    if (result && result.user) {
-      await ensureToken(result.user);
-      const displayName = result.user.displayName || 'User';
-      await createUserDocument(result.user, displayName);
-      await createDefaultProfile(result.user, displayName);
-      return result;
-    }
-    return null;
-  } catch (err) {
-    console.error('[Auth] getRedirectResult error:', err);
-    throw err;
-  }
+  return result;
 };
 
 // ─── Map Firebase Auth error codes to user-friendly messages ───
@@ -112,7 +81,7 @@ export const getAuthErrorMessage = (error: unknown): string => {
     case 'auth/unauthorized-domain':
       return `Domain not authorized for Google Sign-In (${window.location.hostname}). Please add this domain in Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/popup-blocked':
-      return 'Sign-in popup was blocked by your browser. Retrying with redirect...';
+      return 'Sign-in popup was blocked by your browser. Please allow popups for this site.';
     case 'auth/popup-closed-by-user':
       return 'Sign-in popup was closed before completing.';
     case 'auth/cancelled-popup-request':
