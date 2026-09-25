@@ -136,4 +136,21 @@ export const getTrailer = (videos: Video[]): Video | undefined => {
   );
 };
 
+// ===== Recommendations & Kids =====
+export const getMovieRecommendations = (id: number, page = 1) =>
+  tmdb.get<TMDBResponse<Movie>>(`/movie/${id}/recommendations`, { params: { page } }).then(r => r.data);
+
+export const getKidsMovies = (page = 1) =>
+  tmdb.get<TMDBResponse<Movie>>('/discover/movie', {
+    params: {
+      with_genres: '16,10751',
+      certification_country: 'US',
+      'certification.lte': 'PG',
+      sort_by: 'popularity.desc',
+      include_adult: false,
+      page,
+    }
+  }).then(r => r.data);
+
 export default tmdb;
+

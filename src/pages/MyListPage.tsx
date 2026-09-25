@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiBookmark, FiTrash2, FiPlay } from 'react-icons/fi';
 import MainLayout from '../layouts/MainLayout';
 import { useFavorites } from '../contexts/FavoritesContext';
-import { useAuth } from '../contexts/AuthContext';
+
 import { getPosterUrl } from '../services/tmdb';
 import { formatYear } from '../utils';
 import type { FavoriteItem } from '../types';
@@ -12,7 +12,6 @@ import ConfirmModal from '../components/common/ConfirmModal';
 
 const MyListPage: React.FC = () => {
   const { favorites, toggleFavorite } = useFavorites();
-  const { currentUser } = useAuth();
   const navigate = useNavigate();
   const [pendingRemove, setPendingRemove] = useState<FavoriteItem | null>(null);
 

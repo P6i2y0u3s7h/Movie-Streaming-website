@@ -10,7 +10,7 @@ import MovieRow from '../components/rows/MovieRow';
 import { DetailsSkeleton } from '../components/common/Skeleton';
 import {
   getMovieDetails, getTVDetails, getBackdropUrl, getPosterUrl,
-  getProfileUrl, getTrailer
+  getProfileUrl,
 } from '../services/tmdb';
 import { useFavorites } from '../contexts/FavoritesContext';
 import { formatRuntime, formatDate, formatCurrency } from '../utils';
@@ -54,7 +54,7 @@ const DetailsPage: React.FC = () => {
   const title = media.title || media.name || '';
   const releaseDate = media.release_date || media.first_air_date;
   const isInList = isFavorite(media.id, type as 'movie' | 'tv');
-  const trailer = media.videos?.results ? getTrailer(media.videos.results) : undefined;
+  // Trailer is fetched on-demand by the useTrailer hook when the user clicks the trailer button.
   const director = media.credits?.crew?.find(c => c.job === 'Director');
   const cast = media.credits?.cast?.slice(0, 8) || [];
   const similarMovies = media.similar?.results?.slice(0, 12) || [];

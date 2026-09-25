@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiPlay, FiTrash2, FiClock } from 'react-icons/fi';
 import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../contexts/AuthContext';
+import { useProfile } from '../contexts/ProfileContext';
 import { getContinueWatching, removeFromContinueWatching } from '../firebase/firestore';
 import { getBackdropUrl } from '../services/tmdb';
 import type { ContinueWatchingItem } from '../types';
@@ -12,31 +13,36 @@ import ConfirmModal from '../components/common/ConfirmModal';
 
 const ContinueWatchingPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { activeProfile } = useProfile();
   const navigate = useNavigate();
   const [items, setItems] = useState<ContinueWatchingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [pendingRemove, setPendingRemove] = useState<ContinueWatchingItem | null>(null);
 
-  const fetchItems = async () => {
-    if (!currentUser) return;
+  const fetchItems = useCallback(async () => {
+    if (!currentUser || !activeProfile) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
     try {
-      const data = await getContinueWatching(currentUser.uid);
+      const data = await getContinueWatching(currentUser.uid, activeProfile.profileId);
       setItems(data);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser, activeProfile]);
 
   useEffect(() => {
     fetchItems();
-  }, [currentUser]);
+  }, [fetchItems]);
 
   const handleRemove = async (movieId: number, mediaType: string) => {
-    if (!currentUser) return;
+    if (!currentUser || !activeProfile) return;
     try {
-      await removeFromContinueWatching(currentUser.uid, movieId, mediaType);
+      await removeFromContinueWatching(currentUser.uid, activeProfile.profileId, movieId, mediaType);
       setItems(prev => prev.filter(item => !(item.movieId === movieId && item.mediaType === mediaType)));
       toast.success('Removed from Continue Watching');
     } catch {

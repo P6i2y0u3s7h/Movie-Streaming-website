@@ -9,27 +9,44 @@ import {
   User,
   UserCredential,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './config';
 
 const googleProvider = new GoogleAuthProvider();
 
-// Register with email & password
+// ─── Helper: wait until Firebase Auth token is ready ───
+// After createUserWithEmailAndPassword the auth state is set synchronously,
+// but the ID-token that Firestore security rules inspect may not be hydrated
+// yet.  Calling getIdToken(true) forces a token refresh so subsequent
+// Firestore writes carry a valid `request.auth.uid`.
+const ensureToken = async (user: User): Promise<void> => {
+  await user.getIdToken(true);
+};
+
+// ─── Register with email & password ───
 export const registerWithEmail = async (
   name: string,
   email: string,
   password: string
 ): Promise<UserCredential> => {
   const result = await createUserWithEmailAndPassword(auth, email, password);
+
+  // Force-refresh the auth token so Firestore rules see the new UID.
+  await ensureToken(result.user);
+
   await updateProfile(result.user, {
     displayName: name,
     photoURL: `https://api.dicebear.com/7.x/initials/svg?seed=${name}`,
   });
+
+  // Create the user document and the default profile.
   await createUserDocument(result.user, name);
+  await createDefaultProfile(result.user, name);
+
   return result;
 };
 
-// Login with email & password
+// ─── Login with email & password ───
 export const loginWithEmail = async (
   email: string,
   password: string
@@ -37,24 +54,31 @@ export const loginWithEmail = async (
   return await signInWithEmailAndPassword(auth, email, password);
 };
 
-// Google Sign In
+// ─── Google Sign In ───
 export const loginWithGoogle = async (): Promise<UserCredential> => {
   const result = await signInWithPopup(auth, googleProvider);
-  await createUserDocument(result.user, result.user.displayName || 'User');
+
+  // Ensure the token is ready before writing to Firestore.
+  await ensureToken(result.user);
+
+  const displayName = result.user.displayName || 'User';
+  await createUserDocument(result.user, displayName);
+  await createDefaultProfile(result.user, displayName);
+
   return result;
 };
 
-// Logout
+// ─── Logout ───
 export const logout = async (): Promise<void> => {
   return await signOut(auth);
 };
 
-// Password reset
+// ─── Password reset ───
 export const resetPassword = async (email: string): Promise<void> => {
   return await sendPasswordResetEmail(auth, email);
 };
 
-// Create user document in Firestore
+// ─── Create user document in Firestore: users/{uid} ───
 export const createUserDocument = async (
   user: User,
   name: string
@@ -73,7 +97,32 @@ export const createUserDocument = async (
   }
 };
 
-// Get user document
+// ─── Create default profile: users/{uid}/profiles/{profileId} ───
+export const createDefaultProfile = async (
+  user: User,
+  name: string
+): Promise<void> => {
+  const profilesRef = collection(db, 'users', user.uid, 'profiles');
+  const snap = await getDocs(profilesRef);
+
+  // Only create if no profiles exist yet (idempotent for Google re-sign-in).
+  if (snap.empty) {
+    const profileRef = doc(profilesRef);          // auto-generated ID
+    await setDoc(profileRef, {
+      uid: user.uid,
+      profileId: profileRef.id,
+      name,
+      profileName: name,
+      avatar: user.photoURL || `https://api.dicebear.com/7.x/adventurer/svg?seed=${name}`,
+      isKidsProfile: false,
+      isKids: false,
+      language: 'English',
+      createdAt: serverTimestamp(),
+    });
+  }
+};
+
+// ─── Get user document ───
 export const getUserDocument = async (uid: string) => {
   const userRef = doc(db, 'users', uid);
   const userSnap = await getDoc(userRef);

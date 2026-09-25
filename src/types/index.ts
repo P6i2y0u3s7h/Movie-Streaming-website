@@ -192,9 +192,20 @@ export interface UserProfile {
   subscription?: 'free' | 'basic' | 'standard' | 'premium';
 }
 
+// Multiple Profiles System
+export interface Profile {
+  profileId: string;
+  name: string;
+  avatar: string;
+  isKidsProfile: boolean;
+  language: string;
+  createdAt: any;
+}
+
 export interface FavoriteItem {
   id: string;
   uid: string;
+  profileId?: string;
   movieId: number;
   mediaType: 'movie' | 'tv';
   title: string;
@@ -208,6 +219,7 @@ export interface FavoriteItem {
 export interface WatchHistoryItem {
   id: string;
   uid: string;
+  profileId?: string;
   movieId: number;
   mediaType: 'movie' | 'tv';
   title: string;
@@ -220,6 +232,7 @@ export interface WatchHistoryItem {
 export interface ContinueWatchingItem {
   id: string;
   uid: string;
+  profileId?: string;
   movieId: number;
   mediaType: 'movie' | 'tv';
   title: string;

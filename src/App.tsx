@@ -4,7 +4,9 @@ import { Toaster } from 'react-hot-toast';
 
 // Contexts
 import { AuthProvider } from './contexts/AuthContext';
+import { ProfileProvider } from './contexts/ProfileContext';
 import { FavoritesProvider } from './contexts/FavoritesContext';
+import { WatchHistoryProvider } from './contexts/WatchHistoryContext';
 
 // Protected Route Wrapper
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -20,8 +22,7 @@ import WatchPage from './pages/WatchPage';
 import MyListPage from './pages/MyListPage';
 import ContinueWatchingPage from './pages/ContinueWatchingPage';
 import WatchHistoryPage from './pages/WatchHistoryPage';
-import ProfilePage from './pages/ProfilePage';
-import SettingsPage from './pages/SettingsPage';
+import ProfilesPage from './pages/ProfilesPage';
 import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
@@ -31,7 +32,9 @@ const App: React.FC = () => {
   return (
     <Router>
       <AuthProvider>
-        <FavoritesProvider>
+        <ProfileProvider>
+          <FavoritesProvider>
+            <WatchHistoryProvider>
           {/* Global Toast Notifications */}
           <Toaster
             position="bottom-right"
@@ -59,6 +62,16 @@ const App: React.FC = () => {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+
+            {/* Profile selection (post-signup / post-login) */}
+            <Route
+              path="/profiles"
+              element={
+                <ProtectedRoute>
+                  <ProfilesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Protected Routes */}
             <Route
@@ -126,38 +139,29 @@ const App: React.FC = () => {
               }
             />
             <Route
-              path="/history"
+              path="/watch-history"
               element={
                 <ProtectedRoute>
                   <WatchHistoryPage />
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <ProtectedRoute>
-                  <SettingsPage />
-                </ProtectedRoute>
-              }
-            />
+            {/* Backward-compatible alias /history -> /watch-history */}
+            <Route path="/history" element={<Navigate to="/watch-history" replace />} />
+            {/* Legacy Profile & Settings Redirects to /profiles */}
+            <Route path="/profile" element={<Navigate to="/profiles" replace />} />
+            <Route path="/settings" element={<Navigate to="/profiles" replace />} />
 
             {/* 404 Route */}
             <Route path="/404" element={<NotFoundPage />} />
             <Route path="*" element={<Navigate to="/404" replace />} />
           </Routes>
+            </WatchHistoryProvider>
         </FavoritesProvider>
-      </AuthProvider>
-    </Router>
-  );
+      </ProfileProvider>
+    </AuthProvider>
+  </Router>
+);
 };
 
 export default App;

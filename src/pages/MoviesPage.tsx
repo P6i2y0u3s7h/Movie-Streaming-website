@@ -5,6 +5,7 @@ import MainLayout from '../layouts/MainLayout';
 import MovieCard from '../components/cards/MovieCard';
 import { MovieCardSkeleton } from '../components/common/Skeleton';
 import HeroBanner from '../components/hero/HeroBanner';
+import { useProfile } from '../contexts/ProfileContext';
 import {
   getPopularMovies,
   getTopRatedMovies,
@@ -19,6 +20,7 @@ const FILTER_GENRES = Object.entries(MOVIE_GENRES).slice(0, 10);
 const YEARS = Array.from({ length: 20 }, (_, i) => (2024 - i).toString());
 
 const MoviesPage: React.FC = () => {
+  const { isKidsActive } = useProfile();
   const [activeTab, setActiveTab] = useState<'popular' | 'top_rated' | 'upcoming' | 'now_playing'>('popular');
   const [movies, setMovies] = useState<Movie[]>([]);
   const [heroMovies, setHeroMovies] = useState<Movie[]>([]);
@@ -52,11 +54,19 @@ const MoviesPage: React.FC = () => {
         };
         data = await fns[activeTab](p);
       }
+
+      // Filter out mature content for Kids profile
+      const filtered = isKidsActive
+        ? data.results.filter(
+            (m: Movie) => !m.adult && !m.genre_ids?.includes(27) && !m.genre_ids?.includes(53)
+          )
+        : data.results;
+
       if (reset) {
-        setMovies(data.results);
-        setHeroMovies(data.results.slice(0, 5));
+        setMovies(filtered);
+        setHeroMovies(filtered.slice(0, 5));
       } else {
-        setMovies(prev => [...prev, ...data.results]);
+        setMovies(prev => [...prev, ...filtered]);
       }
       setHasMore(p < data.total_pages && p < 15);
     } catch (e) {
@@ -64,13 +74,13 @@ const MoviesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, selectedGenre, selectedYear, sortBy]);
+  }, [activeTab, selectedGenre, selectedYear, sortBy, isKidsActive]);
 
   // Reset on filter change
   useEffect(() => {
     setPage(1);
     fetchMovies(1, true);
-  }, [activeTab, selectedGenre, selectedYear, sortBy]);
+  }, [fetchMovies]);
 
   // Infinite scroll
   useEffect(() => {

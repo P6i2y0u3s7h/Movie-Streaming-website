@@ -3,9 +3,10 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiSearch, FiX, FiBell, FiChevronDown, FiLogOut,
-  FiUser, FiSettings, FiBookmark, FiClock, FiMenu, FiHome,
+  FiMenu, FiEdit2
 } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
+import { useProfile } from '../../contexts/ProfileContext';
 import { logout } from '../../firebase/auth';
 import toast from 'react-hot-toast';
 
@@ -14,6 +15,7 @@ const NAV_LINKS = [
   { label: 'Movies', path: '/movies' },
   { label: 'TV Shows', path: '/tv' },
   { label: 'My List', path: '/my-list' },
+  { label: 'Watch History', path: '/watch-history' },
 ];
 
 const Header: React.FC = () => {
@@ -22,7 +24,8 @@ const Header: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { currentUser, userProfile } = useAuth();
+  const { currentUser } = useAuth();
+  const { activeProfile } = useProfile();
   const navigate = useNavigate();
   const location = useLocation();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -205,22 +208,38 @@ const Header: React.FC = () => {
                   <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-cv-red rounded-full shadow-[0_0_6px_rgba(229,9,20,0.8)]" />
                 </button>
 
-                {/* Profile Dropdown */}
+                {/* Profile Switcher Dropdown */}
                 <div ref={profileRef} className="relative">
                   <button
                     onClick={() => setProfileOpen(!profileOpen)}
-                    className="flex items-center gap-1.5 p-1 rounded-lg hover:bg-white/10 transition-all duration-200"
+                    className="flex items-center gap-2 p-1 rounded-lg hover:bg-white/10 transition-all duration-200 group"
                     aria-label="Profile menu"
                     aria-expanded={profileOpen}
                   >
-                    <img
-                      src={userProfile?.avatar || currentUser.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(currentUser.email || 'User')}`}
-                      alt="User avatar"
-                      className="w-8 h-8 rounded-full object-cover border border-white/20"
-                    />
+                    <div className="relative">
+                      <img
+                        src={
+                          activeProfile?.avatar ||
+                          currentUser.photoURL ||
+                          `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(currentUser.email || 'User')}`
+                        }
+                        alt={activeProfile?.name || 'User avatar'}
+                        className="w-8 h-8 rounded-lg object-cover border border-white/20 group-hover:border-cv-red transition-colors"
+                      />
+                      {activeProfile?.isKidsProfile && (
+                        <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] font-black px-1 rounded-full border border-cv-dark shadow">
+                          K
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs font-medium text-white/80 group-hover:text-white hidden lg:inline-block max-w-[90px] truncate">
+                      {activeProfile?.name || 'Profile'}
+                    </span>
                     <FiChevronDown
                       size={14}
-                      className={`text-white/60 transition-transform duration-300 hidden sm:block ${profileOpen ? 'rotate-180' : ''}`}
+                      className={`text-white/60 transition-transform duration-300 hidden sm:block ${
+                        profileOpen ? 'rotate-180' : ''
+                      }`}
                     />
                   </button>
 
@@ -231,43 +250,57 @@ const Header: React.FC = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.95 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 top-12 w-52 glass-dark rounded-xl overflow-hidden shadow-2xl border border-white/10"
+                        className="absolute right-0 top-12 w-64 glass-dark rounded-2xl overflow-hidden shadow-2xl border border-white/10 z-50 divide-y divide-white/10"
                         role="menu"
                       >
-                        {/* User info */}
-                        <div className="p-4 border-b border-white/10">
-                          <p className="font-semibold text-sm truncate">
-                            {userProfile?.name || currentUser.displayName || 'User'}
-                          </p>
-                          <p className="text-white/50 text-xs truncate">{currentUser.email}</p>
+                        {/* Current Profile Card */}
+                        <div className="p-3.5 flex items-center gap-3 bg-white/[0.02]">
+                          <img
+                            src={
+                              activeProfile?.avatar ||
+                              `https://api.dicebear.com/7.x/adventurer/svg?seed=User`
+                            }
+                            alt="Active profile"
+                            className="w-10 h-10 rounded-xl object-cover border border-white/20"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <p className="font-bold text-sm text-white truncate">
+                                {activeProfile?.name || 'Profile'}
+                              </p>
+                              {activeProfile?.isKidsProfile && (
+                                <span className="bg-blue-600/80 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                                  Kids
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-white/40 text-xs truncate">{currentUser.email}</p>
+                          </div>
                         </div>
 
-                        {/* Menu items */}
+                        {/* Profile Management Actions */}
+                        <div className="p-2 space-y-0.5">
+                          <button
+                            onClick={() => {
+                              setProfileOpen(false);
+                              navigate('/profiles');
+                            }}
+                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors text-left cursor-pointer"
+                          >
+                            <FiEdit2 size={15} className="text-white/60" />
+                            <span>Manage Profiles</span>
+                          </button>
+                        </div>
+
+                        {/* Sign Out */}
                         <div className="p-2">
-                          {[
-                            { icon: FiUser, label: 'Profile', path: '/profile' },
-                            { icon: FiBookmark, label: 'My List', path: '/my-list' },
-                            { icon: FiClock, label: 'Watch History', path: '/history' },
-                            { icon: FiSettings, label: 'Settings', path: '/settings' },
-                          ].map(({ icon: Icon, label, path }) => (
-                            <Link
-                              key={path}
-                              to={path}
-                              onClick={() => setProfileOpen(false)}
-                              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:text-white hover:bg-white/10 transition-all"
-                              role="menuitem"
-                            >
-                              <Icon size={15} />
-                              {label}
-                            </Link>
-                          ))}
                           <button
                             onClick={handleLogout}
-                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all mt-1"
+                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
                             role="menuitem"
                           >
-                            <FiLogOut size={15} />
-                            Sign Out
+                            <FiLogOut size={16} />
+                            <span>Sign Out</span>
                           </button>
                         </div>
                       </motion.div>

@@ -3,6 +3,7 @@ import MainLayout from '../layouts/MainLayout';
 import MovieCard from '../components/cards/MovieCard';
 import { MovieCardSkeleton } from '../components/common/Skeleton';
 import HeroBanner from '../components/hero/HeroBanner';
+import { useProfile } from '../contexts/ProfileContext';
 import { getPopularTV, getTopRatedTV, getAiringToday, getTVsByGenre } from '../services/tmdb';
 import { TV_GENRES } from '../utils';
 import type { Movie } from '../types';
@@ -10,6 +11,7 @@ import type { Movie } from '../types';
 const TV_FILTER_GENRES = Object.entries(TV_GENRES).slice(0, 8);
 
 const TVShowsPage: React.FC = () => {
+  const { isKidsActive } = useProfile();
   const [activeTab, setActiveTab] = useState<'popular' | 'top_rated' | 'airing_today'>('popular');
   const [shows, setShows] = useState<Movie[]>([]);
   const [heroShows, setHeroShows] = useState<Movie[]>([]);
@@ -33,21 +35,29 @@ const TVShowsPage: React.FC = () => {
         };
         data = await fns[activeTab](p);
       }
+
+      // Filter mature content for Kids profile
+      const filtered = isKidsActive
+        ? data.results.filter(
+            (m: Movie) => !m.adult && !m.genre_ids?.includes(27) && !m.genre_ids?.includes(80)
+          )
+        : data.results;
+
       if (reset) {
-        setShows(data.results);
-        setHeroShows(data.results.slice(0, 5));
+        setShows(filtered);
+        setHeroShows(filtered.slice(0, 5));
       } else {
-        setShows(prev => [...prev, ...data.results]);
+        setShows(prev => [...prev, ...filtered]);
       }
       setHasMore(p < data.total_pages && p < 15);
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
-  }, [activeTab, selectedGenre]);
+  }, [activeTab, selectedGenre, isKidsActive]);
 
   useEffect(() => {
     setPage(1);
     fetchShows(1, true);
-  }, [activeTab, selectedGenre]);
+  }, [fetchShows]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(

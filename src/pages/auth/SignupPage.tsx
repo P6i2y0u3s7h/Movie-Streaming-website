@@ -25,7 +25,7 @@ const SignupPage: React.FC = () => {
     try {
       await registerWithEmail(name, email, password);
       toast.success('Account created! Welcome to CineVault 🎬');
-      navigate('/home');
+      navigate('/profiles');
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
       const message = (err as { message?: string })?.message;
@@ -35,7 +35,8 @@ const SignupPage: React.FC = () => {
       else if (code === 'auth/invalid-email') toast.error('Invalid email address.');
       else if (code === 'auth/operation-not-allowed') toast.error('Email sign-up is not enabled. Please contact support.');
       else if (code === 'auth/network-request-failed') toast.error('Network error. Check your internet connection.');
-      else if (code === 'permission-denied') toast.error('Database permission denied. Check Firestore rules.');
+      else if (code === 'permission-denied' || message?.includes('Missing or insufficient permissions'))
+        toast.error('Database permission denied. Please update your Firestore security rules.');
       else toast.error(`Error: ${code || message || 'Unknown error. Check console.'}`);
     } finally {
       setLoading(false);
@@ -46,7 +47,7 @@ const SignupPage: React.FC = () => {
     try {
       await loginWithGoogle();
       toast.success('Welcome to CineVault! 🎬');
-      navigate('/home');
+      navigate('/profiles');
     } catch {
       toast.error('Google sign-in failed');
     }

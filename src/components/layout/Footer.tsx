@@ -43,10 +43,9 @@ const Footer: React.FC = () => {
             {
               title: 'Account',
               links: [
-                { label: 'Profile', path: '/profile' },
+                { label: 'Manage Profiles', path: '/profiles' },
                 { label: 'My List', path: '/my-list' },
-                { label: 'Watch History', path: '/history' },
-                { label: 'Settings', path: '/settings' },
+                { label: 'Watch History', path: '/watch-history' },
               ],
             },
             {

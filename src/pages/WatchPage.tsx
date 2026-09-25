@@ -8,15 +8,18 @@ import {
 } from 'react-icons/fi';
 import ReactPlayer from 'react-player';
 import { getMovieDetails, getTVDetails, getTrailer } from '../services/tmdb';
-import { addToWatchHistory, updateContinueWatching } from '../firebase/firestore';
+import { updateContinueWatching } from '../firebase/firestore';
 import { useAuth } from '../contexts/AuthContext';
+import { useProfile } from '../contexts/ProfileContext';
+import { useWatchHistory } from '../contexts/WatchHistoryContext';
 import type { Movie, Video } from '../types';
-import { Skeleton } from '../components/common/Skeleton';
 
 const WatchPage: React.FC = () => {
   const { type = 'movie', id } = useParams<{ type: string; id: string }>();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
+  const { activeProfile } = useProfile();
+  const { addToHistory } = useWatchHistory();
   const [media, setMedia] = useState<Movie | null>(null);
   const [trailer, setTrailer] = useState<Video | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,10 +35,11 @@ const WatchPage: React.FC = () => {
   // react-player v3 renders a native media element — ref points to it directly
   const playerRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
+  const hasSavedHistoryRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (!id) return;
+    hasSavedHistoryRef.current = false;
     const fetch = type === 'tv' ? getTVDetails : getMovieDetails;
     fetch(Number(id))
       .then((data: Movie) => {
@@ -49,10 +53,11 @@ const WatchPage: React.FC = () => {
       .finally(() => setLoading(false));
   }, [id, type]);
 
-  // Save watch history on mount
+  // Save watch history when movie is loaded / begins playback
   useEffect(() => {
-    if (currentUser && media && media.id) {
-      addToWatchHistory(currentUser.uid, {
+    if (media && media.id && !hasSavedHistoryRef.current) {
+      hasSavedHistoryRef.current = true;
+      addToHistory({
         movieId: media.id,
         mediaType: (type as 'movie' | 'tv') || 'movie',
         title: media.title || media.name || 'Untitled',
@@ -60,10 +65,10 @@ const WatchPage: React.FC = () => {
         backdrop_path: media.backdrop_path ?? null,
         progress: 0,
       }).catch((err) => {
-        console.error('Failed to add to watch history:', err);
+        console.warn('Failed to add to watch history:', err);
       });
     }
-  }, [currentUser, media, type]);
+  }, [media, type, addToHistory]);
 
   useEffect(() => {
     if (!playerRef.current) return;
@@ -173,6 +178,19 @@ const WatchPage: React.FC = () => {
               autoPlay: true,
               muted,
               controls: false,
+              onPlay: () => {
+                if (media && media.id && !hasSavedHistoryRef.current) {
+                  hasSavedHistoryRef.current = true;
+                  addToHistory({
+                    movieId: media.id,
+                    mediaType: (type as 'movie' | 'tv') || 'movie',
+                    title: media.title || media.name || 'Untitled',
+                    poster_path: media.poster_path ?? null,
+                    backdrop_path: media.backdrop_path ?? null,
+                    progress: 0,
+                  }).catch(() => {});
+                }
+              },
               onTimeUpdate: (e: React.SyntheticEvent<HTMLVideoElement>) => {
                 const target = e.currentTarget;
                 if (target) {
@@ -180,16 +198,32 @@ const WatchPage: React.FC = () => {
                   if (target.buffered && target.buffered.length > 0) {
                     setBuffered(target.buffered.end(target.buffered.length - 1) || 0);
                   }
-                  if (currentUser && media && Math.floor(target.currentTime) > 0 && Math.floor(target.currentTime) % 30 === 0) {
-                    updateContinueWatching(currentUser.uid, {
+                  if (media && Math.floor(target.currentTime) > 0 && Math.floor(target.currentTime) % 30 === 0) {
+                    const currentDuration = target.duration || duration;
+                    const calculatedProgress = currentDuration > 0
+                      ? Math.min(100, Math.round((target.currentTime / currentDuration) * 100))
+                      : 0;
+
+                    addToHistory({
                       movieId: media.id,
-                      mediaType: type as 'movie' | 'tv',
+                      mediaType: (type as 'movie' | 'tv') || 'movie',
                       title: media.title || media.name || '',
-                      poster_path: media.poster_path,
-                      backdrop_path: media.backdrop_path,
-                      currentTime: target.currentTime,
-                      duration: target.duration || duration,
+                      poster_path: media.poster_path ?? null,
+                      backdrop_path: media.backdrop_path ?? null,
+                      progress: calculatedProgress,
                     }).catch(() => {});
+
+                    if (currentUser) {
+                      updateContinueWatching(currentUser.uid, {
+                        movieId: media.id,
+                        mediaType: type as 'movie' | 'tv',
+                        title: media.title || media.name || '',
+                        poster_path: media.poster_path,
+                        backdrop_path: media.backdrop_path,
+                        currentTime: target.currentTime,
+                        duration: currentDuration,
+                      }).catch(() => {});
+                    }
                   }
                 }
               },

@@ -7,6 +7,7 @@ import MovieCard from '../components/cards/MovieCard';
 import { MovieCardSkeleton } from '../components/common/Skeleton';
 import { getProfileUrl } from '../services/tmdb';
 import { searchMovies, searchTV, searchPeople } from '../services/tmdb';
+import { useProfile } from '../contexts/ProfileContext';
 import type { Movie, Person } from '../types';
 
 type SearchTab = 'movies' | 'tv' | 'people';
@@ -14,6 +15,7 @@ type SearchTab = 'movies' | 'tv' | 'people';
 const DEBOUNCE_MS = 400;
 
 const SearchPage: React.FC = () => {
+  const { isKidsActive } = useProfile();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -71,8 +73,20 @@ const SearchPage: React.FC = () => {
       // Guard: if this request was already aborted, don't update state
       if (controller.signal.aborted) return;
 
-      setMovies(moviesRes.results);
-      setTvShows(tvRes.results);
+      const filteredMovies = isKidsActive
+        ? moviesRes.results.filter(
+            (m) => !m.adult && !m.genre_ids?.includes(27) && !m.genre_ids?.includes(53)
+          )
+        : moviesRes.results;
+
+      const filteredTv = isKidsActive
+        ? tvRes.results.filter(
+            (m) => !m.adult && !m.genre_ids?.includes(27) && !m.genre_ids?.includes(80)
+          )
+        : tvRes.results;
+
+      setMovies(filteredMovies);
+      setTvShows(filteredTv);
       setPeople(peopleRes.results);
     } catch (err: unknown) {
       // Axios wraps DOMException AbortError — ignore it silently
@@ -88,7 +102,7 @@ const SearchPage: React.FC = () => {
         setLoading(false);
       }
     }
-  }, []);
+  }, [isKidsActive]);
 
   // ── Debounced handler — stable across renders via refs ─────────────────────
   const handleQueryChange = useCallback(
