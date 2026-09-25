@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { FiUser, FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { FcGoogle } from 'react-icons/fc';
 import AuthLayout from '../../layouts/AuthLayout';
-import { registerWithEmail, loginWithGoogle } from '../../firebase/auth';
+import { registerWithEmail, loginWithGoogle, getAuthErrorMessage } from '../../firebase/auth';
 import toast from 'react-hot-toast';
 
 const SignupPage: React.FC = () => {
@@ -14,6 +14,7 @@ const SignupPage: React.FC = () => {
   const [confirmPass, setConfirmPass] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,12 +45,21 @@ const SignupPage: React.FC = () => {
   };
 
   const handleGoogle = async () => {
+    setGoogleLoading(true);
     try {
-      await loginWithGoogle();
-      toast.success('Welcome to CineVault! 🎬');
-      navigate('/profiles');
-    } catch {
-      toast.error('Google sign-in failed');
+      const res = await loginWithGoogle();
+      if (res) {
+        toast.success('Welcome to CineVault! 🎬');
+        navigate('/profiles');
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code !== 'auth/popup-closed-by-user') {
+        console.error('[SignupPage] Google sign-in error:', err);
+        toast.error(getAuthErrorMessage(err));
+      }
+    } finally {
+      setGoogleLoading(false);
     }
   };
 

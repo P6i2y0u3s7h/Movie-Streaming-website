@@ -270,36 +270,6 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 text-center">
-        <div className="cv-container">
-        <div className="max-w-2xl mx-auto">
-          <div
-            className="rounded-3xl p-12"
-            style={{ background: 'linear-gradient(135deg, rgba(229,9,20,0.2), rgba(26,26,62,0.5))' }}
-          >
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="font-inter font-black text-3xl md:text-4xl mb-4"
-            >
-              Ready to watch?
-            </motion.h2>
-            <p className="text-white/60 mb-8">
-              Join millions of viewers streaming their favorite content every day.
-            </p>
-            <button
-              onClick={() => navigate('/signup')}
-              className="btn-primary text-lg !px-10 !py-4 shadow-xl shadow-cv-red/30 mx-auto"
-            >
-              Get Started Free
-            </button>
-          </div>
-        </div>
-        </div>
-      </section>
-
       {/* Footer */}
       <footer className="py-8 text-white/30 text-sm border-t border-white/5">
         <div className="cv-container flex flex-col sm:flex-row items-center justify-between gap-4">

@@ -6,6 +6,8 @@ import {
   updateProfile,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   User,
   UserCredential,
 } from 'firebase/auth';
@@ -13,11 +15,15 @@ import { doc, setDoc, getDoc, collection, getDocs, serverTimestamp } from 'fireb
 import { auth, db } from './config';
 
 const googleProvider = new GoogleAuthProvider();
+// Force Google to prompt account selection every time and prevent silent failures
+googleProvider.setCustomParameters({
+  prompt: 'select_account',
+});
 
 // ─── Helper: wait until Firebase Auth token is ready ───
 // After createUserWithEmailAndPassword the auth state is set synchronously,
 // but the ID-token that Firestore security rules inspect may not be hydrated
-// yet.  Calling getIdToken(true) forces a token refresh so subsequent
+// yet. Calling getIdToken(true) forces a token refresh so subsequent
 // Firestore writes carry a valid `request.auth.uid`.
 const ensureToken = async (user: User): Promise<void> => {
   await user.getIdToken(true);
@@ -54,18 +60,75 @@ export const loginWithEmail = async (
   return await signInWithEmailAndPassword(auth, email, password);
 };
 
-// ─── Google Sign In ───
-export const loginWithGoogle = async (): Promise<UserCredential> => {
-  const result = await signInWithPopup(auth, googleProvider);
+// ─── Google Sign In (with automatic fallback to redirect on popup failure) ───
+export const loginWithGoogle = async (): Promise<UserCredential | null> => {
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
 
-  // Ensure the token is ready before writing to Firestore.
-  await ensureToken(result.user);
+    // Ensure the token is ready before writing to Firestore.
+    await ensureToken(result.user);
 
-  const displayName = result.user.displayName || 'User';
-  await createUserDocument(result.user, displayName);
-  await createDefaultProfile(result.user, displayName);
+    const displayName = result.user.displayName || 'User';
+    await createUserDocument(result.user, displayName);
+    await createDefaultProfile(result.user, displayName);
 
-  return result;
+    return result;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code;
+    // If popup is blocked by browser or mobile WebViews, fallback to redirect flow
+    if (code === 'auth/popup-blocked') {
+      console.warn('[Auth] Popup blocked by browser. Falling back to signInWithRedirect...');
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw err;
+  }
+};
+
+// ─── Handle incoming redirect result from Google Sign In ───
+export const handleRedirectResult = async (): Promise<UserCredential | null> => {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result && result.user) {
+      await ensureToken(result.user);
+      const displayName = result.user.displayName || 'User';
+      await createUserDocument(result.user, displayName);
+      await createDefaultProfile(result.user, displayName);
+      return result;
+    }
+    return null;
+  } catch (err) {
+    console.error('[Auth] getRedirectResult error:', err);
+    throw err;
+  }
+};
+
+// ─── Map Firebase Auth error codes to user-friendly messages ───
+export const getAuthErrorMessage = (error: unknown): string => {
+  const code = (error as { code?: string })?.code;
+  const message = (error as { message?: string })?.message;
+
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return `Domain not authorized for Google Sign-In (${window.location.hostname}). Please add this domain in Firebase Console → Authentication → Settings → Authorized domains.`;
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by your browser. Retrying with redirect...';
+    case 'auth/popup-closed-by-user':
+      return 'Sign-in popup was closed before completing.';
+    case 'auth/cancelled-popup-request':
+      return 'Another sign-in request is already in progress.';
+    case 'auth/operation-not-allowed':
+      return 'Google Sign-In is disabled in Firebase Console. Enable it in Authentication → Sign-in method.';
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid':
+      return 'Invalid Firebase API Key. Please verify your production environment variables.';
+    case 'auth/network-request-failed':
+      return 'Network connection error. Please check your internet connection.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with the same email using a different sign-in method.';
+    default:
+      return message || 'Google sign-in failed. Please try again.';
+  }
 };
 
 // ─── Logout ───

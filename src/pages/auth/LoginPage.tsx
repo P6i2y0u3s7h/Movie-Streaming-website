@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { FcGoogle } from 'react-icons/fc';
 import AuthLayout from '../../layouts/AuthLayout';
-import { loginWithEmail, loginWithGoogle } from '../../firebase/auth';
+import { loginWithEmail, loginWithGoogle, getAuthErrorMessage } from '../../firebase/auth';
 import toast from 'react-hot-toast';
 
 const LoginPage: React.FC = () => {
@@ -39,11 +39,17 @@ const LoginPage: React.FC = () => {
   const handleGoogle = async () => {
     setGoogleLoading(true);
     try {
-      await loginWithGoogle();
-      toast.success('Welcome to CineVault! 🎬');
-      navigate(from, { replace: true });
-    } catch {
-      toast.error('Google sign-in failed. Please try again.');
+      const res = await loginWithGoogle();
+      if (res) {
+        toast.success('Welcome to CineVault! 🎬');
+        navigate(from, { replace: true });
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code !== 'auth/popup-closed-by-user') {
+        console.error('[LoginPage] Google sign-in error:', err);
+        toast.error(getAuthErrorMessage(err));
+      }
     } finally {
       setGoogleLoading(false);
     }
