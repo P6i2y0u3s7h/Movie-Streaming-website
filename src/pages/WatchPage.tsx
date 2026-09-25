@@ -6,7 +6,7 @@ import {
   FiMaximize, FiMinimize, FiSkipForward, FiSkipBack,
   FiSettings, FiList
 } from 'react-icons/fi';
-import ReactPlayer from 'react-player';
+import YouTubeVideo from 'youtube-video-element/react';
 import { getMovieDetails, getTVDetails, getTrailer } from '../services/tmdb';
 import { updateContinueWatching } from '../firebase/firestore';
 import { useAuth } from '../contexts/AuthContext';
@@ -32,8 +32,8 @@ const WatchPage: React.FC = () => {
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
   const controlsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // react-player v3 renders a native media element — ref points to it directly
-  const playerRef = useRef<HTMLVideoElement | null>(null);
+  // youtube-video-element ref
+  const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hasSavedHistoryRef = useRef<boolean>(false);
 
@@ -169,73 +169,67 @@ const WatchPage: React.FC = () => {
       {/* Video Player */}
       <div className="flex-1 flex items-center justify-center">
         <div className="w-full h-screen">
-          <ReactPlayer
-            {...({
-              ref: playerRef,
-              src: `https://www.youtube.com/watch?v=${trailer.key}`,
-              width: '100%',
-              height: '100%',
-              autoPlay: true,
-              muted,
-              controls: false,
-              onPlay: () => {
-                if (media && media.id && !hasSavedHistoryRef.current) {
-                  hasSavedHistoryRef.current = true;
+          <YouTubeVideo
+            ref={playerRef}
+            src={`https://www.youtube.com/watch?v=${trailer.key}`}
+            autoplay={playing}
+            muted={muted}
+            controls={false}
+            style={{ width: '100%', height: '100%', border: 'none' }}
+            onPlay={() => {
+              if (media && media.id && !hasSavedHistoryRef.current) {
+                hasSavedHistoryRef.current = true;
+                addToHistory({
+                  movieId: media.id,
+                  mediaType: (type as 'movie' | 'tv') || 'movie',
+                  title: media.title || media.name || 'Untitled',
+                  poster_path: media.poster_path ?? null,
+                  backdrop_path: media.backdrop_path ?? null,
+                  progress: 0,
+                }).catch(() => {});
+              }
+            }}
+            onTimeUpdate={(e: React.SyntheticEvent<HTMLVideoElement>) => {
+              const target = e.currentTarget;
+              if (target) {
+                setProgress(target.currentTime || 0);
+                if (target.buffered && target.buffered.length > 0) {
+                  setBuffered(target.buffered.end(target.buffered.length - 1) || 0);
+                }
+                if (media && Math.floor(target.currentTime) > 0 && Math.floor(target.currentTime) % 30 === 0) {
+                  const currentDuration = target.duration || duration;
+                  const calculatedProgress = currentDuration > 0
+                    ? Math.min(100, Math.round((target.currentTime / currentDuration) * 100))
+                    : 0;
+
                   addToHistory({
                     movieId: media.id,
                     mediaType: (type as 'movie' | 'tv') || 'movie',
-                    title: media.title || media.name || 'Untitled',
+                    title: media.title || media.name || '',
                     poster_path: media.poster_path ?? null,
                     backdrop_path: media.backdrop_path ?? null,
-                    progress: 0,
+                    progress: calculatedProgress,
                   }).catch(() => {});
-                }
-              },
-              onTimeUpdate: (e: React.SyntheticEvent<HTMLVideoElement>) => {
-                const target = e.currentTarget;
-                if (target) {
-                  setProgress(target.currentTime || 0);
-                  if (target.buffered && target.buffered.length > 0) {
-                    setBuffered(target.buffered.end(target.buffered.length - 1) || 0);
-                  }
-                  if (media && Math.floor(target.currentTime) > 0 && Math.floor(target.currentTime) % 30 === 0) {
-                    const currentDuration = target.duration || duration;
-                    const calculatedProgress = currentDuration > 0
-                      ? Math.min(100, Math.round((target.currentTime / currentDuration) * 100))
-                      : 0;
 
-                    addToHistory({
+                  if (currentUser) {
+                    updateContinueWatching(currentUser.uid, {
                       movieId: media.id,
-                      mediaType: (type as 'movie' | 'tv') || 'movie',
+                      mediaType: type as 'movie' | 'tv',
                       title: media.title || media.name || '',
-                      poster_path: media.poster_path ?? null,
-                      backdrop_path: media.backdrop_path ?? null,
-                      progress: calculatedProgress,
+                      poster_path: media.poster_path,
+                      backdrop_path: media.backdrop_path,
+                      currentTime: target.currentTime,
+                      duration: currentDuration,
                     }).catch(() => {});
-
-                    if (currentUser) {
-                      updateContinueWatching(currentUser.uid, {
-                        movieId: media.id,
-                        mediaType: type as 'movie' | 'tv',
-                        title: media.title || media.name || '',
-                        poster_path: media.poster_path,
-                        backdrop_path: media.backdrop_path,
-                        currentTime: target.currentTime,
-                        duration: currentDuration,
-                      }).catch(() => {});
-                    }
                   }
                 }
-              },
-              onLoadedMetadata: (e: React.SyntheticEvent<HTMLVideoElement>) => {
-                if (e.currentTarget?.duration) {
-                  setDuration(e.currentTarget.duration);
-                }
-              },
-              config: {
-                youtube: { rel: 0, modestbranding: 1, fs: 1 },
-              },
-            } as any)}
+              }
+            }}
+            onLoadedMetadata={(e: React.SyntheticEvent<HTMLVideoElement>) => {
+              if (e.currentTarget?.duration) {
+                setDuration(e.currentTarget.duration);
+              }
+            }}
           />
         </div>
       </div>

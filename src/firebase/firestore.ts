@@ -8,6 +8,8 @@ import {
   deleteDoc,
   serverTimestamp,
   onSnapshot,
+  query,
+  where,
   Unsubscribe,
   DocumentData,
   QueryDocumentSnapshot,
@@ -407,8 +409,8 @@ export const getWatchHistory = async (
     const rootQ = query(collection(db, 'watchHistory'), where('userId', '==', uid));
     const snap = await getDocs(rootQ);
     const filtered = snap.docs
-      .filter(d => (d.data().profileId || 'default') === profileId)
-      .map(d => mapDocToWatchHistory(d, uid, profileId));
+      .filter((d: QueryDocumentSnapshot<DocumentData>) => (d.data().profileId || 'default') === profileId)
+      .map((d: QueryDocumentSnapshot<DocumentData>) => mapDocToWatchHistory(d, uid, profileId));
     return sortByWatchedAt(filtered);
   } catch (err) {
     console.warn('Root getDocs failed:', err);
@@ -465,11 +467,11 @@ export const subscribeWatchHistory = (
         const rootQ = query(collection(db, 'watchHistory'), where('userId', '==', uid));
         rootUnsub = onSnapshot(
           rootQ,
-          (rootSnap) => {
+          (rootSnap: QuerySnapshot<DocumentData>) => {
             const items = sortByWatchedAt(
               rootSnap.docs
-                .filter(d => (d.data().profileId || 'default') === profileId)
-                .map(d => mapDocToWatchHistory(d, uid, profileId))
+                .filter((d: QueryDocumentSnapshot<DocumentData>) => (d.data().profileId || 'default') === profileId)
+                .map((d: QueryDocumentSnapshot<DocumentData>) => mapDocToWatchHistory(d, uid, profileId))
             );
             callback(items);
             if (typeof window !== 'undefined') {
@@ -521,8 +523,8 @@ export const clearWatchHistory = async (
   try {
     const rootQ = query(collection(db, 'watchHistory'), where('userId', '==', uid));
     const rootSnap = await getDocs(rootQ);
-    const profileDocs = rootSnap.docs.filter(d => (d.data().profileId || 'default') === profileId);
-    await Promise.allSettled(profileDocs.map(d => deleteDoc(d.ref)));
+    const profileDocs = rootSnap.docs.filter((d: QueryDocumentSnapshot<DocumentData>) => (d.data().profileId || 'default') === profileId);
+    await Promise.allSettled(profileDocs.map((d: QueryDocumentSnapshot<DocumentData>) => deleteDoc(d.ref)));
   } catch (err) {
     console.warn('clearWatchHistory root warning:', err);
   }

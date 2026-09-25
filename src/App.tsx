@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -11,22 +11,28 @@ import { WatchHistoryProvider } from './contexts/WatchHistoryContext';
 // Protected Route Wrapper
 import ProtectedRoute from './components/common/ProtectedRoute';
 
-// Pages
-import LandingPage from './pages/LandingPage';
-import HomePage from './pages/HomePage';
-import MoviesPage from './pages/MoviesPage';
-import TVShowsPage from './pages/TVShowsPage';
-import SearchPage from './pages/SearchPage';
-import DetailsPage from './pages/DetailsPage';
-import WatchPage from './pages/WatchPage';
-import MyListPage from './pages/MyListPage';
-import ContinueWatchingPage from './pages/ContinueWatchingPage';
-import WatchHistoryPage from './pages/WatchHistoryPage';
-import ProfilesPage from './pages/ProfilesPage';
-import LoginPage from './pages/auth/LoginPage';
-import SignupPage from './pages/auth/SignupPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import NotFoundPage from './pages/NotFoundPage';
+// Lazy-loaded Pages for Route Code-Splitting
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const HomePage = lazy(() => import('./pages/HomePage'));
+const MoviesPage = lazy(() => import('./pages/MoviesPage'));
+const TVShowsPage = lazy(() => import('./pages/TVShowsPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const DetailsPage = lazy(() => import('./pages/DetailsPage'));
+const WatchPage = lazy(() => import('./pages/WatchPage'));
+const MyListPage = lazy(() => import('./pages/MyListPage'));
+const ContinueWatchingPage = lazy(() => import('./pages/ContinueWatchingPage'));
+const WatchHistoryPage = lazy(() => import('./pages/WatchHistoryPage'));
+const ProfilesPage = lazy(() => import('./pages/ProfilesPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const SignupPage = lazy(() => import('./pages/auth/SignupPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+const PageFallback: React.FC = () => (
+  <div className="min-h-screen bg-cv-dark flex items-center justify-center">
+    <div className="w-10 h-10 border-4 border-cv-red border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 const App: React.FC = () => {
   return (
@@ -56,12 +62,13 @@ const App: React.FC = () => {
             }}
           />
 
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
             {/* Profile selection (post-signup / post-login) */}
             <Route
@@ -156,6 +163,7 @@ const App: React.FC = () => {
             <Route path="/404" element={<NotFoundPage />} />
             <Route path="*" element={<Navigate to="/404" replace />} />
           </Routes>
+          </Suspense>
             </WatchHistoryProvider>
         </FavoritesProvider>
       </ProfileProvider>
