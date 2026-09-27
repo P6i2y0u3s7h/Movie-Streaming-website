@@ -1,0 +1,89 @@
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '../firebase/config';
+import { getUserDocument } from '../firebase/auth';
+import type { UserProfile } from '../types';
+
+interface AuthContextType {
+  currentUser: User | null;
+  userProfile: UserProfile | null;
+  loading: boolean;
+  isAuthenticated: boolean;
+  refreshProfile: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType>({
+  currentUser: null,
+  userProfile: null,
+  loading: true,
+  isAuthenticated: false,
+  refreshProfile: async () => {},
+});
+
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
+};
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const fetchProfile = useCallback(async (user: User) => {
+    try {
+      const profile = await getUserDocument(user.uid);
+      if (profile) {
+        setUserProfile(profile as UserProfile);
+      } else {
+        setUserProfile({
+          uid: user.uid,
+          name: user.displayName || 'User',
+          email: user.email || '',
+          avatar: user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${user.displayName || 'User'}`,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    } catch {
+      setUserProfile(null);
+    }
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (currentUser) await fetchProfile(currentUser);
+  }, [currentUser, fetchProfile]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
+      setCurrentUser(user);
+      if (user) {
+        await fetchProfile(user);
+      } else {
+        setUserProfile(null);
+      }
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, [fetchProfile]);
+
+  return (
+    <AuthContext.Provider value={{
+      currentUser,
+      userProfile,
+      loading,
+      isAuthenticated: !!currentUser,
+      refreshProfile,
+    }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export default AuthContext;
