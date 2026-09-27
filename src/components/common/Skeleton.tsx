@@ -12,8 +12,8 @@ export const Skeleton: React.FC<SkeletonProps> = ({ className = '', rounded = 'r
 
 export const MovieCardSkeleton: React.FC = () => (
   <div className="w-full">
-    <div className="w-full skeleton rounded-xl" style={{ aspectRatio: '2/3' }} />
-    <div className="mt-2.5 space-y-1.5 px-0.5">
+    <div className="w-full skeleton rounded-[14px]" style={{ aspectRatio: '2/3' }} />
+    <div className="mt-2.5 space-y-1.5 px-2.5 py-1">
       <Skeleton className="h-3 w-4/5 rounded" />
       <Skeleton className="h-3 w-1/2 rounded" />
     </div>
@@ -21,15 +21,24 @@ export const MovieCardSkeleton: React.FC = () => (
 );
 
 export const HeroBannerSkeleton: React.FC = () => (
-  <div className="relative w-full h-[75vh] sm:h-[80vh] min-h-[460px] max-h-[780px] bg-cv-surface">
+  <div className="relative w-full h-[68vh] sm:h-[72vh] md:h-[76vh] min-h-[480px] max-h-[680px] bg-cv-surface">
     <Skeleton className="absolute inset-0 rounded-none" />
-    <div className="absolute bottom-12 sm:bottom-16 md:bottom-20 left-6 sm:left-10 lg:left-16 space-y-4 max-w-[780px]">
-      <Skeleton className="h-12 sm:h-16 w-64 md:w-96" />
-      <Skeleton className="h-4 w-72 md:w-[480px]" />
-      <Skeleton className="h-4 w-56 md:w-80" />
-      <div className="flex gap-3 sm:gap-4 mt-4">
-        <Skeleton className="h-12 sm:h-14 w-32 sm:w-36 rounded-xl" />
-        <Skeleton className="h-12 sm:h-14 w-36 sm:w-40 rounded-xl" />
+    <div className="absolute inset-x-0 bottom-0 pb-9 sm:pb-11 lg:pb-12">
+      <div className="cv-container">
+        <div className="space-y-4 max-w-[700px]">
+          <div className="flex gap-3">
+            <Skeleton className="h-[34px] w-20 rounded-full" />
+            <Skeleton className="h-[34px] w-16 rounded-full" />
+            <Skeleton className="h-[34px] w-24 rounded-full" />
+          </div>
+          <Skeleton className="h-12 sm:h-16 w-64 md:w-96" />
+          <Skeleton className="h-4 w-72 md:w-[540px]" />
+          <Skeleton className="h-4 w-56 md:w-80" />
+          <div className="flex gap-4 mt-6">
+            <Skeleton className="h-[58px] w-[215px] rounded-[14px]" />
+            <Skeleton className="h-[58px] w-[215px] rounded-[14px]" />
+          </div>
+        </div>
       </div>
     </div>
   </div>

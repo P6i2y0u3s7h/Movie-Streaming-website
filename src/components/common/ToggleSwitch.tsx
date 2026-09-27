@@ -25,12 +25,12 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       aria-label={ariaLabel}
       disabled={disabled}
       onClick={onToggle}
-      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-cv-red focus-visible:ring-offset-2 focus-visible:ring-offset-cv-dark ${
+      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-cv-dark ${
         disabled
           ? 'opacity-40 cursor-not-allowed bg-white/10'
           : active
-          ? 'bg-cv-red shadow-[0_0_12px_rgba(229,9,20,0.4)]'
-          : 'bg-white/20 hover:bg-white/30'
+          ? 'bg-[#22C1E8] shadow-[0_0_14px_rgba(34,193,232,0.50)] focus-visible:ring-[#22C1E8]'
+          : 'bg-white/20 hover:bg-white/30 focus-visible:ring-white'
       }`}
     >
       <motion.span

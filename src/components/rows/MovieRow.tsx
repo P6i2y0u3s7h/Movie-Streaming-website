@@ -60,8 +60,8 @@ const MovieRow: React.FC<MovieRowProps> = ({
   const content = (
     <div className="relative w-full">
       {/* Section Header */}
-      <div className="mb-2 sm:mb-2.5 flex items-center justify-between">
-        <h2 className="font-inter font-bold text-base sm:text-lg md:text-xl text-white tracking-tight flex items-center gap-2">
+      <div className="mb-3 sm:mb-3.5 flex items-center justify-between">
+        <h2 className="font-inter font-bold text-xl sm:text-[23px] md:text-[25px] text-white tracking-tight flex items-center gap-2">
           {title}
         </h2>
       </div>
@@ -99,7 +99,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('left')}
-              className={`absolute left-1 sm:left-2 top-[38%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
+              className={`absolute left-1 sm:left-2 top-[42%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
                 isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
               }`}
               aria-label={`Scroll ${title} left`}
@@ -118,7 +118,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('right')}
-              className={`absolute right-1 sm:right-2 top-[38%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
+              className={`absolute right-1 sm:right-2 top-[42%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
                 isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
               }`}
               aria-label={`Scroll ${title} right`}
@@ -131,7 +131,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
         {/* Scrollable Track */}
         <div
           ref={scrollRef}
-          className="flex flex-row gap-2.5 sm:gap-3.5 md:gap-4 overflow-x-auto overflow-y-visible pt-1 pb-3 scroll-smooth no-scrollbar"
+          className="flex flex-row gap-3.5 sm:gap-4 md:gap-[18px] overflow-x-auto overflow-y-visible pt-1 pb-3 scroll-smooth no-scrollbar"
           style={{
             WebkitOverflowScrolling: 'touch',
           }}
@@ -140,7 +140,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
             Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="movie-card-wrapper flex-shrink-0 w-[135px] xs:w-[150px] sm:w-[165px] md:w-[180px] lg:w-[190px] xl:w-[205px]"
+                className="movie-card-wrapper flex-shrink-0 w-[165px] xs:w-[175px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[235px]"
               >
                 <MovieCardSkeleton />
               </div>
@@ -149,7 +149,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
             movies.map((movie) => (
               <div
                 key={movie.id}
-                className="movie-card-wrapper flex-shrink-0 w-[135px] xs:w-[150px] sm:w-[165px] md:w-[180px] lg:w-[190px] xl:w-[205px]"
+                className="movie-card-wrapper flex-shrink-0 w-[165px] xs:w-[175px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[235px]"
               >
                 <MovieCard movie={movie} mediaType={mediaType} />
               </div>
@@ -162,7 +162,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
 
   return (
     <motion.section
-      className="mb-5 sm:mb-6 md:mb-7 relative w-full overflow-hidden"
+      className="movie-section-row relative w-full overflow-hidden"
       initial={{ opacity: 0, y: 15 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-20px' }}

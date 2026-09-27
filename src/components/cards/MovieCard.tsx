@@ -71,11 +71,11 @@ const MovieCard: React.FC<MovieCardProps> = ({
         style={{ width: '100%' }}
       >
         {/* Poster Image Container — 2:3 ratio */}
-        <div className="relative w-full rounded-xl overflow-hidden bg-cv-card border border-white/5 shadow-md group-hover:shadow-2xl group-hover:border-white/15 transition-shadow duration-300" style={{ aspectRatio: '2/3' }}>
+        <div className="relative w-full rounded-[14px] overflow-hidden bg-cv-card border border-white/5 shadow-md group-hover:shadow-2xl group-hover:border-white/15 transition-shadow duration-300" style={{ aspectRatio: '2/3' }}>
 
           {/* Loading Skeleton */}
           {imageLoading && (
-            <div className="absolute inset-0 skeleton rounded-xl z-10" />
+            <div className="absolute inset-0 skeleton rounded-[14px] z-10" />
           )}
 
           {/* Poster Image */}
@@ -93,7 +93,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
 
           {/* Rating badge — shown when NOT hovered */}
           {!hovered && !imageLoading && (
-            <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/75 backdrop-blur-sm rounded-md px-1.5 py-0.5 border border-white/5">
+            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex items-center gap-1 bg-black/75 backdrop-blur-sm rounded-md px-2 py-0.5 border border-white/10 shadow-sm">
               <FiStar size={10} className="text-cv-gold fill-current" />
               <span className="text-xs font-bold text-cv-gold">{rating}</span>
             </div>
@@ -111,13 +111,13 @@ const MovieCard: React.FC<MovieCardProps> = ({
                 transition={{ duration: 0.2 }}
               >
                 {/* Rating Badge on hover */}
-                <div className="absolute top-2.5 left-2.5 flex items-center gap-1 bg-black/60 backdrop-blur-md rounded-full px-2 py-0.5 border border-white/10">
+                <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md rounded-full px-2 py-0.5 border border-white/10">
                   <FiStar size={10} className="text-cv-gold fill-current" />
                   <span className="text-[11px] font-bold text-cv-gold">{rating}</span>
                 </div>
 
                 {/* Media type badge */}
-                <div className="absolute top-2.5 right-2.5">
+                <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3">
                   <span className={`text-[9px] uppercase tracking-widest font-extrabold px-1.5 py-0.5 rounded ${type === 'tv' ? 'bg-blue-500/30 text-blue-300' : 'bg-cv-red/30 text-red-300'}`}>
                     {type === 'tv' ? 'TV' : 'Film'}
                   </span>
@@ -175,7 +175,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
         </div>
 
         {/* Info below card */}
-        <div className="mt-2 px-0.5">
+        <div className="mt-2.5 px-2.5 py-1">
           <p className="text-[13px] font-semibold text-white truncate leading-snug">{title}</p>
           <div className="flex items-center gap-1.5 mt-0.5">
             {year && <span className="text-[11px] text-cv-muted">{year}</span>}

@@ -43,17 +43,17 @@ const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <div className={`relative ${className}`}>
-      {/* Leading icon */}
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none">
+    <div className={`cinevault-search-box ${className}`}>
+      {/* Dedicated fixed icon container — 24px wide, 100% height, flex centered */}
+      <div className="cinevault-search-box__icon-wrapper" aria-hidden="true">
         {loading ? (
-          <FiLoader size={20} className="animate-spin text-cv-red" />
+          <FiLoader size={21} className="animate-spin text-cv-red" />
         ) : (
-          <FiSearch size={20} />
+          <FiSearch size={21} />
         )}
       </div>
 
-      {/* Input */}
+      {/* Input — flex: 1, height: 100%, 14-16px left gap after icon, vertically centered */}
       <input
         ref={inputRef}
         id={id}
@@ -64,21 +64,22 @@ const SearchBar: React.FC<SearchBarProps> = ({
           if (e.key === 'Escape') handleClear();
         }}
         placeholder={placeholder}
-        className="input-dark !pl-12 !pr-12 !py-4 text-base w-full"
+        className="cinevault-search-box__input"
         autoComplete="off"
         spellCheck={false}
         aria-label="Search"
       />
 
-      {/* Trailing clear button */}
+      {/* Trailing clear button — 40x40px, vertically centered, 8-12px right spacing */}
       {value && (
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
+          className="cinevault-search-box__clear-btn"
           aria-label="Clear search"
+          title="Clear search (Esc)"
         >
-          <FiX size={18} />
+          <FiX size={19} />
         </button>
       )}
     </div>

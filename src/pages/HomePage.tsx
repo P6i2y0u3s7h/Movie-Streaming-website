@@ -169,7 +169,7 @@ const HomePage: React.FC = () => {
         )}
 
         {/* Movie Row Sections */}
-        <div className="relative z-10 -mt-8 sm:-mt-12 md:-mt-16 pb-16">
+        <div className="relative z-10 mt-3 sm:mt-4 flex flex-col gap-7 sm:gap-9 pb-16">
           {rows.map((row, i) => (
             <MovieRow
               key={`${row.title}-${i}-${activeProfile?.profileId}`}

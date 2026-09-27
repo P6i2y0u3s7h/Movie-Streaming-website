@@ -22,7 +22,9 @@ const WatchPage = lazy(() => import('./pages/WatchPage'));
 const MyListPage = lazy(() => import('./pages/MyListPage'));
 const ContinueWatchingPage = lazy(() => import('./pages/ContinueWatchingPage'));
 const WatchHistoryPage = lazy(() => import('./pages/WatchHistoryPage'));
+const InsightsPage = lazy(() => import('./pages/InsightsPage'));
 const ProfilesPage = lazy(() => import('./pages/ProfilesPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('./pages/auth/SignupPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
@@ -153,6 +155,23 @@ const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/insights"
+              element={
+                <ProtectedRoute>
+                  <InsightsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <ProtectedRoute>
+                  <AboutPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/about-verse" element={<Navigate to="/about" replace />} />
             {/* Backward-compatible alias /history -> /watch-history */}
             <Route path="/history" element={<Navigate to="/watch-history" replace />} />
             {/* Legacy Profile & Settings Redirects to /profiles */}
