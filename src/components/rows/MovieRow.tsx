@@ -11,6 +11,7 @@ interface MovieRowProps {
   loading?: boolean;
   mediaType?: 'movie' | 'tv';
   contained?: boolean;
+  isRecommended?: boolean;
 }
 
 const MovieRow: React.FC<MovieRowProps> = ({
@@ -19,11 +20,15 @@ const MovieRow: React.FC<MovieRowProps> = ({
   loading = false,
   mediaType = 'movie',
   contained = true,
+  isRecommended = false,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+
+  const isRec = isRecommended || title.toLowerCase().includes('recommended');
+  const headerGapClass = isRec ? 'gap-4 md:gap-5' : 'gap-3 sm:gap-3.5 md:gap-4';
 
   const checkScroll = useCallback(() => {
     const el = scrollRef.current;
@@ -58,9 +63,9 @@ const MovieRow: React.FC<MovieRowProps> = ({
   };
 
   const content = (
-    <div className="relative w-full">
+    <div className={`relative w-full flex flex-col ${headerGapClass}`}>
       {/* Section Header */}
-      <div className="mb-3 sm:mb-3.5 flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <h2 className="font-inter font-bold text-xl sm:text-[23px] md:text-[25px] text-white tracking-tight flex items-center gap-2">
           {title}
         </h2>
@@ -90,7 +95,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
           }}
         />
 
-        {/* Left Navigation Arrow */}
+        {/* Left Navigation Arrow — 40-44px square, 12-16px inside edge */}
         <AnimatePresence>
           {showLeft && (
             <motion.button
@@ -99,17 +104,17 @@ const MovieRow: React.FC<MovieRowProps> = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('left')}
-              className={`absolute left-1 sm:left-2 top-[42%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
+              className={`absolute left-3 sm:left-3.5 md:left-4 top-[42%] -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
                 isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
               }`}
               aria-label={`Scroll ${title} left`}
             >
-              <FiChevronLeft size={20} className="-translate-x-0.5" />
+              <FiChevronLeft size={22} className="-translate-x-0.5" />
             </motion.button>
           )}
         </AnimatePresence>
 
-        {/* Right Navigation Arrow */}
+        {/* Right Navigation Arrow — 40-44px square, 12-16px inside edge */}
         <AnimatePresence>
           {showRight && (
             <motion.button
@@ -118,12 +123,12 @@ const MovieRow: React.FC<MovieRowProps> = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('right')}
-              className={`absolute right-1 sm:right-2 top-[42%] -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
+              className={`absolute right-3 sm:right-3.5 md:right-4 top-[42%] -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
                 isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
               }`}
               aria-label={`Scroll ${title} right`}
             >
-              <FiChevronRight size={20} className="translate-x-0.5" />
+              <FiChevronRight size={22} className="translate-x-0.5" />
             </motion.button>
           )}
         </AnimatePresence>
@@ -131,16 +136,13 @@ const MovieRow: React.FC<MovieRowProps> = ({
         {/* Scrollable Track */}
         <div
           ref={scrollRef}
-          className="flex flex-row gap-3.5 sm:gap-4 md:gap-[18px] overflow-x-auto overflow-y-visible pt-1 pb-3 scroll-smooth no-scrollbar"
-          style={{
-            WebkitOverflowScrolling: 'touch',
-          }}
+          className="movie-row-track no-scrollbar"
         >
           {loading ? (
             Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="movie-card-wrapper flex-shrink-0 w-[165px] xs:w-[175px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[235px]"
+                className="movie-card-wrapper flex-shrink-0 w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px]"
               >
                 <MovieCardSkeleton />
               </div>
@@ -149,7 +151,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
             movies.map((movie) => (
               <div
                 key={movie.id}
-                className="movie-card-wrapper flex-shrink-0 w-[165px] xs:w-[175px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[235px]"
+                className="movie-card-wrapper flex-shrink-0 w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px]"
               >
                 <MovieCard movie={movie} mediaType={mediaType} />
               </div>
@@ -162,10 +164,10 @@ const MovieRow: React.FC<MovieRowProps> = ({
 
   return (
     <motion.section
-      className="movie-section-row relative w-full overflow-hidden"
-      initial={{ opacity: 0, y: 15 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-20px' }}
+      className="movie-section-row relative w-full"
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true }}
       transition={{ duration: 0.35 }}
     >
       {contained ? <div className="cv-container">{content}</div> : content}

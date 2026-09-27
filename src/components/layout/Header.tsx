@@ -111,11 +111,11 @@ const Header: React.FC = () => {
           {/* ── Brand Logo ── */}
           <Link
             to={currentUser ? '/home' : '/'}
-            className="flex items-center gap-2 flex-shrink-0 transition-transform duration-300 hover:scale-105"
+            className="flex items-center gap-2.5 flex-shrink-0 transition-transform duration-300 hover:scale-105"
             aria-label="CineVault home"
           >
-            <div className="w-9 h-9 bg-cv-red rounded-lg flex items-center justify-center shadow-[0_0_14px_rgba(229,9,20,0.5)]">
-              <span className="text-white font-black text-lg leading-none">C</span>
+            <div className="w-[42px] h-[42px] bg-cv-red rounded-xl flex items-center justify-center shadow-[0_0_14px_rgba(229,9,20,0.5)]">
+              <span className="text-white font-black text-xl leading-none">C</span>
             </div>
             <span className="font-inter font-black text-xl tracking-wide hidden sm:block">
               Cine<span className="text-cv-red">Vault</span>
@@ -124,7 +124,7 @@ const Header: React.FC = () => {
 
           {/* ── Desktop Nav Links (authenticated only) ── */}
           {currentUser && (
-            <nav className="hidden md:flex items-center gap-8 lg:gap-10">
+            <nav className="hidden md:flex items-center gap-6 lg:gap-8">
               {NAV_LINKS.map((link) => (
                 <NavLink
                   key={link.path}
@@ -155,13 +155,13 @@ const Header: React.FC = () => {
           )}
 
           {/* ── Right Side: Search / Bell / Profile / Mobile Toggle ── */}
-          <div className="flex items-center gap-5 sm:gap-6 ml-auto">
+          <div className="flex items-center gap-7 sm:gap-8 ml-auto">
 
             {/* ── Animated Expanding Navbar Search ── */}
             <NavbarSearch />
 
             {currentUser ? (
-              <div className="flex items-center gap-4 sm:gap-5">
+              <div className="flex items-center gap-6 sm:gap-7">
                 {/* Notification Dropdown */}
                 <NotificationDropdown />
 
@@ -169,14 +169,14 @@ const Header: React.FC = () => {
                 <div ref={profileRef} className="relative flex items-center">
                   <button
                     onClick={() => setProfileOpen(!profileOpen)}
-                    className="w-[52px] h-[52px] flex items-center justify-center rounded-[14px] transition-transform hover:scale-105 active:scale-95 duration-200 cursor-pointer select-none flex-shrink-0"
+                    className="w-[50px] h-[50px] flex items-center justify-center rounded-[14px] transition-transform hover:scale-105 active:scale-95 duration-200 cursor-pointer select-none flex-shrink-0"
                     aria-label="Profile menu"
                     aria-expanded={profileOpen}
                   >
                     <img
                       src={displayAvatar}
                       alt={displayName}
-                      className="w-[52px] h-[52px] rounded-[14px] object-cover bg-emerald-600 border border-white/10 shadow-sm"
+                      className="w-[50px] h-[50px] rounded-[14px] object-cover bg-emerald-600 border border-white/10 shadow-sm"
                     />
                   </button>
 
@@ -198,7 +198,7 @@ const Header: React.FC = () => {
                           <img
                             src={displayAvatar}
                             alt={displayName}
-                            className="w-[52px] h-[52px] rounded-[14px] object-cover bg-emerald-600 flex-shrink-0 border border-white/10 shadow-sm"
+                            className="w-[50px] h-[50px] rounded-[14px] object-cover bg-emerald-600 flex-shrink-0 border border-white/10 shadow-sm"
                           />
                           <div className="min-w-0 flex-1 flex flex-col justify-center">
                             <p className="font-bold text-[17px] text-white truncate leading-[1.2]">

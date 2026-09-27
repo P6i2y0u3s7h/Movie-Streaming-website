@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import BackToTop from '../components/common/BackToTop';
@@ -17,6 +18,13 @@ interface MainLayoutProps {
 }
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children, hideFooter, hero }) => {
+  const location = useLocation();
+
+  // Reset scroll to top on route navigation
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   return (
     <div className="min-h-screen bg-cv-dark flex flex-col">
       {/* Fixed header — same height, styling, and z-index on every page */}

@@ -26,10 +26,10 @@ export const HeroBannerSkeleton: React.FC = () => (
     <div className="absolute inset-x-0 bottom-0 pb-9 sm:pb-11 lg:pb-12">
       <div className="cv-container">
         <div className="space-y-4 max-w-[700px]">
-          <div className="flex gap-3">
-            <Skeleton className="h-[34px] w-20 rounded-full" />
-            <Skeleton className="h-[34px] w-16 rounded-full" />
-            <Skeleton className="h-[34px] w-24 rounded-full" />
+          <div className="hero-badges-row">
+            <Skeleton className="h-[37px] lg:h-[39px] w-20 rounded-full" />
+            <Skeleton className="h-[35px] lg:h-[37px] w-16 rounded-full" />
+            <Skeleton className="h-[35px] lg:h-[37px] w-24 rounded-full" />
           </div>
           <Skeleton className="h-12 sm:h-16 w-64 md:w-96" />
           <Skeleton className="h-4 w-72 md:w-[540px]" />

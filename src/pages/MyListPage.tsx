@@ -29,8 +29,8 @@ const MyListPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="cv-container pt-5 sm:pt-6 pb-16">
-        <div className="flex items-center gap-2.5 sm:gap-3 mb-5 sm:mb-6">
+      <div className="cv-container page-content-padding pb-16">
+        <div className="page-heading-row flex items-center gap-2.5 sm:gap-3">
           <FiBookmark size={24} className="text-cv-red" />
           <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl">My List</h1>
           <span className="text-white/40 text-xs sm:text-sm ml-1">({favorites.length} items)</span>
@@ -44,17 +44,18 @@ const MyListPage: React.FC = () => {
             <button onClick={() => navigate('/home')} className="btn-primary">Browse Content</button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
+          <div className="flex flex-wrap gap-4 sm:gap-5 md:gap-6">
             {favorites.map((item, i) => (
               <motion.div
                 key={item.id}
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.04 }}
-                className="relative group cursor-pointer"
+                transition={{ delay: i * 0.03 }}
+                className="relative group cursor-pointer w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px] flex-shrink-0"
               >
                 <div
-                  className="aspect-poster rounded-lg overflow-hidden bg-cv-card border border-white/5 shadow-md"
+                  className="w-full rounded-[14px] overflow-hidden bg-cv-card border border-white/5 shadow-md group-hover:shadow-2xl group-hover:border-white/15 transition-shadow duration-300 relative"
+                  style={{ aspectRatio: '2/3' }}
                   onClick={() => navigate(`/${item.mediaType}/${item.movieId}`)}
                 >
                   <img
@@ -81,8 +82,17 @@ const MyListPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
-                <p className="mt-1.5 text-xs sm:text-sm font-medium truncate">{item.title}</p>
-                <p className="text-[11px] text-white/40">{formatYear(item.release_date)}</p>
+
+                {/* Info below card */}
+                <div className="mt-2 sm:mt-2.5 px-0.5">
+                  <p className="text-[14px] sm:text-[16px] font-semibold text-white truncate leading-snug">{item.title}</p>
+                  <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5">
+                    {item.release_date && <span className="text-[13px] sm:text-[14px] text-cv-muted font-normal">{formatYear(item.release_date)}</span>}
+                    <span className={`text-[11px] sm:text-[12px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded ${item.mediaType === 'tv' ? 'bg-blue-500/20 text-blue-400' : 'bg-cv-red/20 text-cv-red'}`}>
+                      {item.mediaType === 'tv' ? 'TV' : 'Movie'}
+                    </span>
+                  </div>
+                </div>
               </motion.div>
             ))}
           </div>

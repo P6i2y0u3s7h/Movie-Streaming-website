@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import MainLayout from '../layouts/MainLayout';
 import MovieCard from '../components/cards/MovieCard';
-import { MovieCardSkeleton } from '../components/common/Skeleton';
+import { MovieCardSkeleton, HeroBannerSkeleton } from '../components/common/Skeleton';
 import HeroBanner from '../components/hero/HeroBanner';
 import { useProfile } from '../contexts/ProfileContext';
 import { getPopularTV, getTopRatedTV, getAiringToday, getTVsByGenre } from '../services/tmdb';
@@ -76,10 +76,14 @@ const TVShowsPage: React.FC = () => {
 
   return (
     <MainLayout hero>
-      {heroShows.length > 0 && <HeroBanner movies={heroShows} mediaType="tv" />}
+      {loading && heroShows.length === 0 ? (
+        <HeroBannerSkeleton />
+      ) : heroShows.length > 0 ? (
+        <HeroBanner movies={heroShows} mediaType="tv" />
+      ) : null}
 
-      <div className="cv-container pt-5 sm:pt-6 pb-16">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+      <div className="cv-container pt-6 sm:pt-8 pb-4 sm:pb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-3.5 sm:mb-4">
           <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl">TV Shows</h1>
           <div className="flex items-center gap-1 glass rounded-xl p-1">
             {[
@@ -88,7 +92,7 @@ const TVShowsPage: React.FC = () => {
               { id: 'airing_today', label: 'Airing Today' },
             ].map(t => (
               <button key={t.id} onClick={() => setActiveTab(t.id as typeof activeTab)}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   activeTab === t.id ? 'bg-cv-red text-white' : 'text-white/60 hover:text-white'
                 }`}>
                 {t.label}
@@ -98,28 +102,28 @@ const TVShowsPage: React.FC = () => {
         </div>
 
         {/* Genre filter chips */}
-        <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-5">
+        <div className="flex flex-wrap gap-2 mb-4 sm:mb-5">
           <button onClick={() => setSelectedGenre(undefined)}
-            className={`chip ${!selectedGenre ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}>
+            className={`chip cursor-pointer ${!selectedGenre ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}>
             All
           </button>
           {TV_FILTER_GENRES.map(([id, name]) => (
             <button key={id} onClick={() => setSelectedGenre(Number(id))}
-              className={`chip ${selectedGenre === Number(id) ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}>
+              className={`chip cursor-pointer ${selectedGenre === Number(id) ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''}`}>
               {name}
             </button>
           ))}
         </div>
 
-        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
+        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5 md:gap-6">
           {shows.map((show) => (
             <MovieCard key={`${show.id}-tv`} movie={show} mediaType="tv" />
           ))}
           {loading && Array.from({ length: 12 }).map((_, i) => <MovieCardSkeleton key={i} />)}
         </div>
-        <div ref={loaderRef} className="h-10" />
+        <div ref={loaderRef} className="h-8" />
         {!hasMore && shows.length > 0 && (
-          <p className="text-center text-white/30 text-xs sm:text-sm py-6">You've seen it all! 📺</p>
+          <p className="text-center text-white/30 text-xs sm:text-sm py-4">You've seen it all! 📺</p>
         )}
       </div>
     </MainLayout>

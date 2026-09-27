@@ -168,8 +168,8 @@ const HomePage: React.FC = () => {
           <HeroBanner movies={heroMovies} mediaType="movie" />
         )}
 
-        {/* Movie Row Sections */}
-        <div className="relative z-10 mt-3 sm:mt-4 flex flex-col gap-7 sm:gap-9 pb-16">
+        {/* Movie Row Sections: 44px gap desktop (40-48px), 32px gap mobile (28-36px) */}
+        <div className="relative z-10 mt-3 sm:mt-4 flex flex-col gap-8 md:gap-11 pb-16">
           {rows.map((row, i) => (
             <MovieRow
               key={`${row.title}-${i}-${activeProfile?.profileId}`}
@@ -177,6 +177,7 @@ const HomePage: React.FC = () => {
               movies={row.movies}
               loading={row.loading}
               mediaType={(row.mediaType as 'movie' | 'tv') || 'movie'}
+              isRecommended={i === 0 || row.title.includes('Recommended')}
             />
           ))}
         </div>

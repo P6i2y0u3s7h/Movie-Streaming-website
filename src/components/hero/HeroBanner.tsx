@@ -89,27 +89,24 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
                 transition={{ duration: 0.5, ease: 'easeOut' }}
               >
                 {/* Meta Badges */}
-                <div className="flex items-center gap-3 sm:gap-3.5 mb-3 sm:mb-4 flex-wrap">
-                  <span className="h-[34px] px-3.5 rounded-full inline-flex items-center gap-1.5 bg-cv-gold/15 border border-cv-gold/35 text-cv-gold font-bold text-xs sm:text-sm shadow-sm select-none">
-                    <FiStar size={13} fill="currentColor" className="mb-0.5" />
-                    {current.vote_average?.toFixed(1)}
+                <div className="hero-badges-row">
+                  <span className="hero-badge-rating">
+                    <FiStar size={14} fill="currentColor" className="text-cv-gold flex-shrink-0" />
+                    <span>{current.vote_average?.toFixed(1)}</span>
                   </span>
                   {year && (
-                    <span className="h-[34px] px-3.5 rounded-full inline-flex items-center bg-white/10 border border-white/15 text-white/90 font-semibold text-xs sm:text-sm backdrop-blur-sm select-none">
+                    <span className="hero-badge-year">
                       {year}
                     </span>
                   )}
                   {current.runtime && (
-                    <span className="h-[34px] px-3.5 rounded-full inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-white/80 font-medium text-xs sm:text-sm backdrop-blur-sm select-none">
-                      <FiClock size={12} className="text-white/60" />
-                      {formatRuntime(current.runtime)}
+                    <span className="hero-badge-runtime">
+                      <FiClock size={13} className="text-white/60 flex-shrink-0" />
+                      <span>{formatRuntime(current.runtime)}</span>
                     </span>
                   )}
                   {genres?.map((g) => (
-                    <span
-                      key={g}
-                      className="h-[34px] px-3.5 rounded-full inline-flex items-center bg-white/10 border border-white/15 text-white/90 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-sm select-none"
-                    >
+                    <span key={g} className="hero-badge-genre">
                       {g}
                     </span>
                   ))}

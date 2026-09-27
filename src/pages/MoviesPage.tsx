@@ -112,9 +112,9 @@ const MoviesPage: React.FC = () => {
         <HeroBanner movies={heroMovies} mediaType="movie" />
       )}
 
-      <div className="cv-container pt-5 sm:pt-6 pb-16">
+      <div className="cv-container pt-6 sm:pt-8 pb-16">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-3.5 sm:mb-4">
           <h1 className="font-inter font-black text-xl sm:text-2xl md:text-3xl">Movies</h1>
 
           {/* Tabs */}
@@ -198,8 +198,8 @@ const MoviesPage: React.FC = () => {
           )}
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
+        {/* Grid: 24px gap desktop (20-24px), 20px tablet (16-20px), 16px mobile (12-16px) */}
+        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5 md:gap-6">
           {movies.map((movie) => (
             <MovieCard key={`${movie.id}-movie`} movie={movie} mediaType="movie" />
           ))}

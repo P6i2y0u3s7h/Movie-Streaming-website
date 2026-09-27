@@ -62,12 +62,12 @@ const FOOTER_SECTIONS = [
 
 const Footer: React.FC = () => {
   return (
-    <footer className="w-full bg-[#11111a] border-t border-white/[0.08] mt-12 sm:mt-16 text-white/60">
+    <footer className="w-full bg-[#11111a] border-t border-white/[0.08] mt-10 sm:mt-12 text-white/60">
       {/* ── Centered Responsive Footer Container ── */}
       <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-16">
         
-        {/* ── Main Footer Grid ── */}
-        <div className="pt-8 sm:pt-9 pb-7 sm:pb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 md:gap-10 lg:gap-12 xl:gap-16">
+        {/* ── Main Footer Grid: 32-40px vertical padding, 48-64px desktop gap ── */}
+        <div className="py-8 sm:py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 md:gap-10 lg:gap-12 xl:gap-16">
           
           {/* ── 1. Brand Section ── */}
           <div className="flex flex-col">

@@ -54,6 +54,21 @@
   --breakpoint-xs: 475px;
 }
 
+/* Responsive Header Height Scale */
+:root {
+  --header-height: 66px; /* Mobile: 64-68px */
+}
+@media (min-width: 640px) {
+  :root {
+    --header-height: 70px; /* Tablet: 68-72px */
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 74px; /* Desktop: 72-76px */
+  }
+}
+
 /* =====================================================
    Base Styles
    ===================================================== */
@@ -648,14 +663,14 @@ button {
   background: linear-gradient(to bottom, rgba(10, 10, 15, 0.8) 0%, rgba(10, 10, 15, 0.4) 50%, transparent 100%);
 }
 
-/* CineVault Header Container — max-width: 1480px, horizontal padding: Desktop 36-40px, Tablet 32px, Mobile 20px */
+/* CineVault Header Container — max-width: 1480px, horizontal padding: Desktop 44-48px, Tablet 28px, Mobile 18px */
 .header-container {
   width: 100%;
   max-width: 1480px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 20px;
-  padding-right: 20px;
+  padding-left: 18px;
+  padding-right: 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -663,22 +678,22 @@ button {
 
 @media (min-width: 640px) {
   .header-container {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: 28px;
+    padding-right: 28px;
   }
 }
 
 @media (min-width: 1024px) {
   .header-container {
-    padding-left: 36px;
-    padding-right: 36px;
+    padding-left: 44px;
+    padding-right: 44px;
   }
 }
 
 @media (min-width: 1280px) {
   .header-container {
-    padding-left: 40px;
-    padding-right: 40px;
+    padding-left: 48px;
+    padding-right: 48px;
   }
 }
 
@@ -850,9 +865,86 @@ button {
   flex: 1;
 }
 
-/* Movie Section Row Spacing (Movie row → moderate vertical space → next section heading) */
+/* Standard Header → Page Content Offset (Desktop: 32-40px, Tablet: 24-32px, Mobile: 20-24px) */
+.page-content-padding {
+  padding-top: 22px;
+}
+@media (min-width: 640px) {
+  .page-content-padding {
+    padding-top: 28px;
+  }
+}
+@media (min-width: 1024px) {
+  .page-content-padding {
+    padding-top: 36px;
+  }
+}
+
+/* Page Heading Row → Content Cards Gap (12-16px scale) */
+.page-heading-row {
+  margin-bottom: 12px;
+}
+@media (min-width: 640px) {
+  .page-heading-row {
+    margin-bottom: 14px;
+  }
+}
+@media (min-width: 1024px) {
+  .page-heading-row {
+    margin-bottom: 16px;
+  }
+}
+
+/* Movie Section Row Spacing (Controlled by parent flex gap) */
 .movie-section-row {
-  margin-bottom: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 0;
+}
+
+/* Detail Page Section Rhythms (8px scale)
+   Detail → Cast: 24-32px
+   Cast → Similar: 24-32px
+   Similar → Recommended: 40-48px (mobile 28-36px)
+*/
+.detail-section-cast {
+  margin-top: 24px;
+}
+@media (min-width: 640px) {
+  .detail-section-cast {
+    margin-top: 28px;
+  }
+}
+@media (min-width: 1024px) {
+  .detail-section-cast {
+    margin-top: 32px;
+  }
+}
+
+.detail-section-similar {
+  margin-top: 24px;
+}
+@media (min-width: 640px) {
+  .detail-section-similar {
+    margin-top: 28px;
+  }
+}
+@media (min-width: 1024px) {
+  .detail-section-similar {
+    margin-top: 32px;
+  }
+}
+
+.detail-section-recommended {
+  margin-top: 32px;
+}
+@media (min-width: 640px) {
+  .detail-section-recommended {
+    margin-top: 40px;
+  }
+}
+@media (min-width: 1024px) {
+  .detail-section-recommended {
+    margin-top: 48px;
+  }
 }
 
 /* Page fade */
@@ -956,37 +1048,129 @@ button {
 /**
  * .cv-container
  * The single source of truth for horizontal page gutters.
- * Desktop: max-width 1480px, centered, padding 36-40px (consistent with navbar)
- * Tablet: 32px
- * Mobile: 20px
+ * Desktop: max-width 1480px, centered, padding 44-48px (consistent with navbar)
+ * Tablet: 28px
+ * Mobile: 18px
  */
 .cv-container {
   width: 100%;
   max-width: 1480px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 20px;
-  padding-right: 20px;
+  padding-left: 18px;
+  padding-right: 18px;
 }
 
 @media (min-width: 640px) {
   .cv-container {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: 28px;
+    padding-right: 28px;
   }
 }
 
 @media (min-width: 1024px) {
   .cv-container {
-    padding-left: 36px;
-    padding-right: 36px;
+    padding-left: 44px;
+    padding-right: 44px;
   }
 }
 
 @media (min-width: 1280px) {
   .cv-container {
-    padding-left: 40px;
-    padding-right: 40px;
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+/* =====================================================
+   Page Content Padding (below fixed header)
+   ===================================================== */
+
+/**
+ * .page-content-padding
+ * Top padding to push page content below the fixed header.
+ * Mobile: 24px  Tablet: 32px  Desktop: 40px
+ */
+.page-content-padding {
+  padding-top: 24px;
+}
+
+@media (min-width: 640px) {
+  .page-content-padding {
+    padding-top: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-content-padding {
+    padding-top: 40px;
+  }
+}
+
+/* =====================================================
+   Detail Page Section Rhythm Classes
+   ===================================================== */
+
+/**
+ * .detail-section-cast
+ * Space above the Cast section on the Detail page.
+ * Mobile: 32px  Tablet: 40px  Desktop: 48px
+ */
+.detail-section-cast {
+  margin-top: 32px;
+}
+
+@media (min-width: 640px) {
+  .detail-section-cast {
+    margin-top: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .detail-section-cast {
+    margin-top: 48px;
+  }
+}
+
+/**
+ * .detail-section-similar
+ * Space above the Similar section on the Detail page.
+ * Mobile: 32px  Tablet: 40px  Desktop: 48px
+ */
+.detail-section-similar {
+  margin-top: 32px;
+}
+
+@media (min-width: 640px) {
+  .detail-section-similar {
+    margin-top: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .detail-section-similar {
+    margin-top: 48px;
+  }
+}
+
+/**
+ * .detail-section-recommended
+ * Space above the Recommended section on the Detail page.
+ * Mobile: 28px  Tablet: 36px  Desktop: 48px
+ */
+.detail-section-recommended {
+  margin-top: 28px;
+}
+
+@media (min-width: 640px) {
+  .detail-section-recommended {
+    margin-top: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .detail-section-recommended {
+    margin-top: 48px;
   }
 }
 
@@ -1025,6 +1209,179 @@ button {
   gap: 8px;
   z-index: 10;
   user-select: none;
+}
+
+/* =====================================================
+   Hero Metadata Badge Section (8px scale, translucent contrast)
+   ===================================================== */
+.hero-badges-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px; /* Mobile: 8px */
+  margin-bottom: 20px; /* Mobile: 20-24px bottom breathing room */
+}
+
+@media (min-width: 640px) {
+  .hero-badges-row {
+    gap: 10px; /* Tablet: 8-10px */
+    margin-bottom: 24px; /* Tablet: 24-28px */
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-badges-row {
+    gap: 11px; /* Desktop: 10-12px */
+    margin-bottom: 28px; /* Desktop: 24-32px */
+  }
+}
+
+/* 1. Rating Badge: 38-40px desktop, 34-38px tablet, 32-36px mobile.
+   Horizontal padding: 12-14px. Subtle translucent dark bg: rgba(30,30,35,0.80).
+   Visually more prominent with gold accent border and text. */
+.hero-badge-rating {
+  height: 35px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: rgba(30, 30, 35, 0.80);
+  border: 1px solid rgba(245, 197, 24, 0.42);
+  color: #F5C518;
+  font-weight: 700;
+  font-size: 13px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  user-select: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .hero-badge-rating {
+    height: 37px;
+    padding: 0 13px;
+    font-size: 13.5px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-badge-rating {
+    height: 39px; /* Desktop target: 38-40px */
+    padding: 0 14px; /* Desktop target: 12-14px */
+    font-size: 14px;
+  }
+}
+
+/* 2. Year Badge: 36-38px desktop, 34-38px tablet, 32-36px mobile.
+   Horizontal padding: 12-14px. Subtle translucent dark bg: rgba(30,30,35,0.76). */
+.hero-badge-year {
+  height: 33px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  background-color: rgba(30, 30, 35, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.90);
+  font-weight: 600;
+  font-size: 13px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  user-select: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .hero-badge-year {
+    height: 35px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-badge-year {
+    height: 37px; /* Desktop target: 36-38px */
+    padding: 0 13.5px; /* Desktop target: 12-14px */
+    font-size: 13.5px;
+  }
+}
+
+/* Runtime Badge (if present) */
+.hero-badge-runtime {
+  height: 33px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: rgba(30, 30, 35, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+  font-size: 12.5px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  user-select: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .hero-badge-runtime {
+    height: 35px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-badge-runtime {
+    height: 37px;
+    padding: 0 13.5px;
+    font-size: 13px;
+  }
+}
+
+/* 3. Genre Badge: 36-38px desktop, 34-38px tablet, 32-36px mobile.
+   Horizontal padding: 14-16px. Subtle translucent dark bg: rgba(30,30,35,0.76). */
+.hero-badge-genre {
+  height: 33px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  background-color: rgba(30, 30, 35, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.90);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  user-select: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .hero-badge-genre {
+    height: 35px;
+    padding: 0 14.5px;
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-badge-genre {
+    height: 37px; /* Desktop target: 36-38px */
+    padding: 0 15.5px; /* Desktop target: 14-16px */
+    font-size: 11.5px;
+  }
 }
 
 .hero-title {
@@ -1149,6 +1506,47 @@ button {
 }
 
 /* =====================================================
+   Movie Row Carousel Track — Consistent Spacing
+   ===================================================== */
+.movie-row-track {
+  display: flex;
+  flex-direction: row;
+  gap: 16px; /* Mobile: 12-16px */
+  overflow-x: auto;
+  /*
+   * overflow-y: visible allows scaled cards to visually overflow
+   * above and below the track without being clipped.
+   * The track only clips horizontally (for the scroll behavior).
+   */
+  overflow-y: visible;
+  /*
+   * Vertical padding gives the scale(1.06) hover enough room
+   * to breathe above and below without hitting the track edge.
+   * 8px top + 12px bottom (accounts for shadow + info text below).
+   */
+  padding-top: 8px;
+  padding-bottom: 12px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) {
+  .movie-row-track {
+    gap: 20px; /* Tablet: 16-20px */
+    padding-top: 10px;
+    padding-bottom: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .movie-row-track {
+    gap: 24px; /* Desktop: 20-24px */
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+}
+
+/* =====================================================
    Utilities
    ===================================================== */
 .text-shadow {
@@ -1205,15 +1603,72 @@ button {
   display: block;
 }
 
+/* =====================================================
+   Netflix-Style Movie Card Hover Animation
+   Hover scales the entire card as one unit.
+   Pure CSS transitions — no JS mouse tracking.
+   GPU-accelerated: transform + box-shadow only.
+   ===================================================== */
+
+/*
+ * .movie-card-hover
+ * Applied to every MovieCard wrapper.
+ * Handles:
+ *   - scale on hover (ease-out, no bounce)
+ *   - cinematic drop shadow
+ *   - z-index elevation above siblings
+ *   - smooth return on cursor leave
+ *   - touch device guard (hover: hover and pointer: fine)
+ *
+ * CRITICAL: transform: scale() does NOT affect document flow,
+ * so no layout shift, no gap changes, no carousel disruption.
+ */
+.movie-card-hover {
+  /* Ensure will-change is set for GPU compositing */
+  will-change: transform;
+  /* Base transition — applies on BOTH enter and leave */
+  transition:
+    transform 300ms ease-out,
+    box-shadow 300ms ease-out;
+  /* Establish own stacking context so z-index works vs siblings */
+  position: relative;
+  z-index: 1;
+}
+
+/* Only activate on real pointer devices (mouse) — not touch/mobile */
+@media (hover: hover) and (pointer: fine) {
+  .movie-card-hover:hover {
+    transform: scale(1.06);
+    /* Rise above neighboring cards */
+    z-index: 20;
+    /* Cinematic drop shadow — subtle, no neon */
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+}
+
 /* Ensure card wrapper children don't shrink unexpectedly */
 .movie-card-wrapper {
   flex-shrink: 0;
   min-width: 0;
+  /*
+   * isolation: isolate creates a new stacking context so the
+   * hovered card's z-index:20 works correctly against siblings.
+   * Without this, all card wrappers would share the same stacking
+   * context and the z-index might not propagate correctly.
+   */
+  isolation: isolate;
 }
 
-/* Movie section-to-section vertical gap (32px / 2rem standard) */
+/* Movie section-to-section vertical gap (controlled by parent container) */
 .movie-section-row {
-  margin-bottom: var(--movie-section-gap, 2rem);
+  margin-bottom: 0;
+  /*
+   * CRITICAL FIX: The previous overflow-hidden was clipping scaled cards.
+   * We must NOT use overflow-hidden here. The track itself handles
+   * horizontal scroll, and vertical overflow must be visible so the
+   * scale(1.06) hover can breathe above/below the track.
+   */
+  overflow: visible;
 }
 
 /* =====================================================
@@ -2135,9 +2590,9 @@ button {
   max-width: 1440px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 32px;
-  padding-right: 32px;
-  padding-top: 24px;
+  padding-left: 28px;
+  padding-right: 28px;
+  padding-top: 28px;
   padding-bottom: 80px;
   box-sizing: border-box;
 }
@@ -2146,14 +2601,15 @@ button {
   .insights-page-container {
     padding-left: 48px;
     padding-right: 48px;
+    padding-top: 32px;
   }
 }
 
 @media (max-width: 640px) {
   .insights-page-container {
-    padding-left: 20px;
-    padding-right: 20px;
-    padding-top: 16px;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 24px;
     padding-bottom: 60px;
   }
 }

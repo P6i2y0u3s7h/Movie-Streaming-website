@@ -62,12 +62,10 @@ const MovieCard: React.FC<MovieCardProps> = ({
   return (
     <>
       <motion.div
-        className="movie-card flex-shrink-0 cursor-pointer group relative select-none"
+        className="movie-card movie-card-hover flex-shrink-0 cursor-pointer group relative select-none"
         onHoverStart={() => setHovered(true)}
         onHoverEnd={() => setHovered(false)}
         onClick={handleClick}
-        whileHover={{ scale: 1.06, zIndex: 30 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 28 }}
         style={{ width: '100%' }}
       >
         {/* Poster Image Container — 2:3 ratio */}
@@ -93,9 +91,9 @@ const MovieCard: React.FC<MovieCardProps> = ({
 
           {/* Rating badge — shown when NOT hovered */}
           {!hovered && !imageLoading && (
-            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex items-center gap-1 bg-black/75 backdrop-blur-sm rounded-md px-2 py-0.5 border border-white/10 shadow-sm">
-              <FiStar size={10} className="text-cv-gold fill-current" />
-              <span className="text-xs font-bold text-cv-gold">{rating}</span>
+            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 h-[26px] px-2 flex items-center gap-1 bg-black/75 backdrop-blur-sm rounded-lg border border-white/10 shadow-sm">
+              <FiStar size={11} className="text-cv-gold fill-current" />
+              <span className="text-[12px] sm:text-[13px] font-bold text-cv-gold leading-none">{rating}</span>
             </div>
           )}
 
@@ -111,14 +109,14 @@ const MovieCard: React.FC<MovieCardProps> = ({
                 transition={{ duration: 0.2 }}
               >
                 {/* Rating Badge on hover */}
-                <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md rounded-full px-2 py-0.5 border border-white/10">
-                  <FiStar size={10} className="text-cv-gold fill-current" />
-                  <span className="text-[11px] font-bold text-cv-gold">{rating}</span>
+                <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 h-[26px] px-2 flex items-center gap-1 bg-black/75 backdrop-blur-md rounded-lg border border-white/10">
+                  <FiStar size={11} className="text-cv-gold fill-current" />
+                  <span className="text-[12px] sm:text-[13px] font-bold text-cv-gold leading-none">{rating}</span>
                 </div>
 
                 {/* Media type badge */}
                 <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3">
-                  <span className={`text-[9px] uppercase tracking-widest font-extrabold px-1.5 py-0.5 rounded ${type === 'tv' ? 'bg-blue-500/30 text-blue-300' : 'bg-cv-red/30 text-red-300'}`}>
+                  <span className={`text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded ${type === 'tv' ? 'bg-blue-500/30 text-blue-300' : 'bg-cv-red/30 text-red-300'}`}>
                     {type === 'tv' ? 'TV' : 'Film'}
                   </span>
                 </div>
@@ -175,11 +173,11 @@ const MovieCard: React.FC<MovieCardProps> = ({
         </div>
 
         {/* Info below card */}
-        <div className="mt-2.5 px-2.5 py-1">
-          <p className="text-[13px] font-semibold text-white truncate leading-snug">{title}</p>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            {year && <span className="text-[11px] text-cv-muted">{year}</span>}
-            <span className={`text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded ${type === 'tv' ? 'bg-blue-500/20 text-blue-400' : 'bg-cv-red/20 text-cv-red'}`}>
+        <div className="mt-2 sm:mt-2.5 px-0.5">
+          <p className="text-[14px] sm:text-[16px] font-semibold text-white truncate leading-snug">{title}</p>
+          <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5">
+            {year && <span className="text-[13px] sm:text-[14px] text-cv-muted font-normal">{year}</span>}
+            <span className={`text-[11px] sm:text-[12px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded ${type === 'tv' ? 'bg-blue-500/20 text-blue-400' : 'bg-cv-red/20 text-cv-red'}`}>
               {type === 'tv' ? 'TV' : 'Movie'}
             </span>
           </div>
