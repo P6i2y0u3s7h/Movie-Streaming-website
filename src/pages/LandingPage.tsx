@@ -24,7 +24,7 @@ const FeatureCard: React.FC<{
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      className="glass rounded-[20px] p-6 border border-white/5 hover:border-cv-red/30 transition-all group flex flex-col justify-start min-h-[240px] sm:min-h-[250px] lg:h-[260px] h-full"
+      className="glass rounded-[20px] p-6 border border-white/5 hover:border-cv-red/30 transition-all group flex flex-col justify-start min-h-[245px] sm:min-h-[250px] lg:h-[260px] h-full"
     >
       <div className="w-12 h-12 bg-cv-red/10 rounded-xl flex items-center justify-center mb-[18px] text-cv-red border border-cv-red/20 group-hover:bg-cv-red group-hover:text-white transition-all flex-shrink-0">
         {icon}
@@ -239,7 +239,7 @@ const LandingPage: React.FC = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="glass rounded-[18px] border border-white/5 hover:border-cv-red/30 transition-all p-5 sm:p-6 min-h-[120px] sm:min-h-[125px] lg:h-[130px] flex flex-col items-center justify-center relative text-center group"
+              className="glass rounded-[18px] border border-white/5 hover:border-cv-red/30 transition-all p-5 sm:p-6 min-h-[115px] lg:h-[120px] flex flex-col items-center justify-center relative text-center group"
             >
               <Icon size={22} className="text-cv-red absolute top-4 left-4" />
               <div className="font-inter font-black text-3xl sm:text-[32px] text-white tracking-tight leading-none">{value}</div>
@@ -251,13 +251,13 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Features */}
-      <section className="pt-11 md:pt-12 pb-11 sm:pb-12">
+      <section className="pt-8 md:pt-[32px] pb-9 md:pb-10">
         <div className="cv-container">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-8"
+            className="text-center mb-7"
           >
             <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-[48px] lg:text-[52px] text-white tracking-tight leading-[1.1] mb-2.5">
               Everything you <span className="text-cv-red">love</span>
@@ -275,7 +275,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="py-5 sm:py-6 text-white/40 text-sm border-t border-white/5">
+      <footer className="py-5 text-white/40 text-sm border-t border-white/5">
         <div className="cv-container flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>© 2024 CineVault. Powered by TMDB. For educational purposes only.</p>
           <div className="flex items-center gap-3">
