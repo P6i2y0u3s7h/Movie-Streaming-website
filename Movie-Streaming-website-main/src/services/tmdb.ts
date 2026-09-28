@@ -140,6 +140,15 @@ export const getTrailer = (videos: Video[]): Video | undefined => {
 export const getMovieRecommendations = (id: number, page = 1) =>
   tmdb.get<TMDBResponse<Movie>>(`/movie/${id}/recommendations`, { params: { page } }).then(r => r.data);
 
+export const getTVRecommendations = (id: number, page = 1) =>
+  tmdb.get<TMDBResponse<Movie>>(`/tv/${id}/recommendations`, { params: { page } }).then(r => r.data);
+
+export const getMovieSimilar = (id: number, page = 1) =>
+  tmdb.get<TMDBResponse<Movie>>(`/movie/${id}/similar`, { params: { page } }).then(r => r.data);
+
+export const getTVSimilar = (id: number, page = 1) =>
+  tmdb.get<TMDBResponse<Movie>>(`/tv/${id}/similar`, { params: { page } }).then(r => r.data);
+
 export const getKidsMovies = (page = 1) =>
   tmdb.get<TMDBResponse<Movie>>('/discover/movie', {
     params: {
