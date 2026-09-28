@@ -24,15 +24,15 @@ const FeatureCard: React.FC<{
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      className="glass rounded-[20px] p-6 border border-white/5 hover:border-cv-red/30 transition-all group flex flex-col justify-start min-h-[240px] sm:min-h-[250px] h-full"
+      className="glass rounded-[18px] p-6 border border-white/5 hover:border-cv-red/30 transition-all group flex flex-col justify-start min-h-[210px] lg:h-[220px] h-full"
     >
-      <div className="w-12 h-12 bg-cv-red/10 rounded-xl flex items-center justify-center mb-5 text-cv-red border border-cv-red/20 group-hover:bg-cv-red group-hover:text-white transition-all flex-shrink-0">
+      <div className="w-11 h-11 bg-cv-red/10 rounded-xl flex items-center justify-center mb-4 text-cv-red border border-cv-red/20 group-hover:bg-cv-red group-hover:text-white transition-all flex-shrink-0">
         {icon}
       </div>
-      <h3 className="font-inter font-bold text-[22px] sm:text-[23px] text-white tracking-tight leading-snug mb-2.5">
+      <h3 className="font-inter font-bold text-[20px] sm:text-[21px] text-white tracking-tight leading-snug mb-2">
         {title}
       </h3>
-      <p className="text-white/60 text-[16px] sm:text-[17px] leading-[1.55]">
+      <p className="text-white/60 text-[15px] sm:text-[15.5px] leading-[1.5]">
         {desc}
       </p>
     </motion.div>
@@ -229,9 +229,9 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Stats */}
-      <section className="pt-12 sm:pt-16 pb-0">
+      <section className="pt-10 sm:pt-14 pb-0">
         <div className="cv-container">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
           {STATS.map(({ label, value, icon: Icon }, i) => (
             <motion.div
               key={label}
@@ -239,11 +239,11 @@ const LandingPage: React.FC = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="glass rounded-[18px] border border-white/5 hover:border-cv-red/30 transition-all p-5 sm:p-6 min-h-[125px] sm:min-h-[130px] flex flex-col items-center justify-center relative text-center group"
+              className="glass rounded-[16px] border border-white/5 hover:border-cv-red/30 transition-all py-4 px-5 min-h-[105px] lg:h-[110px] flex flex-col items-center justify-center relative text-center group"
             >
-              <Icon size={22} className="text-cv-red absolute top-4 left-4" />
-              <div className="font-inter font-black text-3xl sm:text-[32px] text-white tracking-tight leading-none">{value}</div>
-              <div className="text-white/60 text-xs sm:text-sm mt-2 font-medium">{label}</div>
+              <Icon size={20} className="text-cv-red absolute top-3.5 left-4" />
+              <div className="font-inter font-black text-2xl sm:text-[28px] text-white tracking-tight leading-none">{value}</div>
+              <div className="text-white/60 text-xs sm:text-sm mt-1.5 font-medium">{label}</div>
             </motion.div>
           ))}
           </div>
@@ -251,7 +251,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Features */}
-      <section className="pt-10 pb-10 sm:pb-12">
+      <section className="pt-9 md:pt-10 pb-9 md:pb-10">
         <div className="cv-container">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -259,10 +259,10 @@ const LandingPage: React.FC = () => {
             viewport={{ once: true }}
             className="text-center mb-7 sm:mb-8"
           >
-            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-[48px] lg:text-[52px] text-white tracking-tight leading-[1.1] mb-2.5">
+            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-[44px] lg:text-[48px] text-white tracking-tight leading-[1.1] mb-2.5">
               Everything you <span className="text-cv-red">love</span>
             </h2>
-            <p className="text-white/60 max-w-xl mx-auto text-base sm:text-[18px] md:text-[19px] leading-[1.5]">
+            <p className="text-white/60 max-w-xl mx-auto text-base sm:text-[18px] leading-[1.5]">
               CineVault brings together the best content with the best technology.
             </p>
           </motion.div>
