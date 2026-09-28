@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '../firebase/config';
-import { getUserDocument } from '../firebase/auth';
+import { getUserDocument, handleRedirectResult } from '../firebase/auth';
 import type { UserProfile } from '../types';
 
 interface AuthContextType {
@@ -61,6 +61,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [currentUser, fetchProfile]);
 
   useEffect(() => {
+    // Process any Google redirect sign-in in the background
+    handleRedirectResult().catch((err) => {
+      const code = (err as { code?: string })?.code;
+      if (code !== 'auth/popup-closed-by-user') {
+        console.error('[AuthContext] Error processing redirect result:', err);
+      }
+    });
+
     const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
       setCurrentUser(user);
       if (user) {

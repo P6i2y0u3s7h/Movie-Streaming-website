@@ -6,6 +6,8 @@ import {
   updateProfile,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   User,
   UserCredential,
 } from 'firebase/auth';
@@ -58,18 +60,55 @@ export const loginWithEmail = async (
   return await signInWithEmailAndPassword(auth, email, password);
 };
 
-// ─── Google Sign In (Pure Popup-Based Flow for Vercel/Production) ───
-export const loginWithGoogle = async (): Promise<UserCredential> => {
-  const result = await signInWithPopup(auth, googleProvider);
+// ─── Google Sign In (Popup with Automatic Redirect Fallback) ───
+export const loginWithGoogle = async (): Promise<UserCredential | null> => {
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    await ensureToken(result.user);
 
-  // Ensure the token is ready before writing to Firestore.
-  await ensureToken(result.user);
+    const displayName = result.user.displayName || 'User';
+    await createUserDocument(result.user, displayName);
+    await createDefaultProfile(result.user, displayName);
 
-  const displayName = result.user.displayName || 'User';
-  await createUserDocument(result.user, displayName);
-  await createDefaultProfile(result.user, displayName);
+    return result;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code;
+    // When popup is blocked by the browser, security policy, or partitioned storage,
+    // seamlessly fall back to the robust redirect flow.
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/cancelled-popup-request' ||
+      code === 'auth/internal-error'
+    ) {
+      console.warn(`[auth] Google popup unavailable or blocked (${code}); falling back to redirect flow...`);
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw err;
+  }
+};
 
-  return result;
+// ─── Direct Google Redirect Sign-In ───
+export const loginWithGoogleRedirect = async (): Promise<void> => {
+  await signInWithRedirect(auth, googleProvider);
+};
+
+// ─── Handle Redirect Result (Executed on App/Page mount) ───
+export const handleRedirectResult = async (): Promise<UserCredential | null> => {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result && result.user) {
+      await ensureToken(result.user);
+      const displayName = result.user.displayName || 'User';
+      await createUserDocument(result.user, displayName);
+      await createDefaultProfile(result.user, displayName);
+      return result;
+    }
+    return null;
+  } catch (error) {
+    console.error('[auth] Error handling Google redirect result:', error);
+    throw error;
+  }
 };
 
 // ─── Map Firebase Auth error codes to user-friendly messages ───
@@ -79,13 +118,13 @@ export const getAuthErrorMessage = (error: unknown): string => {
 
   switch (code) {
     case 'auth/popup-blocked':
-      return 'Your browser blocked the Google sign-in window. Please allow pop-ups for this site and try again.';
+      return 'Google sign-in popup was blocked. Redirecting to Google Sign-In...';
     case 'auth/popup-closed-by-user':
       return 'Google sign-in was cancelled.';
     case 'auth/cancelled-popup-request':
       return 'A Google sign-in request is already in progress.';
     case 'auth/unauthorized-domain':
-      return `This website domain (${window.location.hostname}) is not authorized for Google Sign-In. Please add it in Firebase Console → Authentication → Settings → Authorized domains.`;
+      return `This website domain (${typeof window !== 'undefined' ? window.location.hostname : 'current domain'}) is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
       return 'Google Sign-In is currently disabled in Firebase Console. Enable it in Authentication → Sign-in method.';
     case 'auth/invalid-api-key':
@@ -96,7 +135,7 @@ export const getAuthErrorMessage = (error: unknown): string => {
     case 'auth/account-exists-with-different-credential':
       return 'An account already exists with the same email address using a different sign-in method.';
     default:
-      return message || 'Unable to sign in with Google. Please try again.';
+      return message || 'Google sign-in could not be completed. Please try again.';
   }
 };
 

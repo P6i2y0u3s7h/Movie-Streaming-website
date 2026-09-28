@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { FcGoogle } from 'react-icons/fc';
 import AuthLayout from '../../layouts/AuthLayout';
+import { useAuth } from '../../contexts/AuthContext';
 import { loginWithEmail, loginWithGoogle, getAuthErrorMessage } from '../../firebase/auth';
 import toast from 'react-hot-toast';
 
@@ -15,7 +16,14 @@ const LoginPage: React.FC = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
   const from = (location.state as { from?: Location })?.from?.pathname || '/home';
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, navigate, from]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,6 +56,7 @@ const LoginPage: React.FC = () => {
         toast.success('Welcome to CineVault! 🎬');
         navigate(from, { replace: true });
       }
+      // If res is null, loginWithGoogle initiated redirect to Google
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
       if (code !== 'auth/popup-closed-by-user') {
