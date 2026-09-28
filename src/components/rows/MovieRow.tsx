@@ -147,7 +147,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
                 <MovieCardSkeleton />
               </div>
             ))
-          ) : (
+          ) : movies && movies.length > 0 ? (
             movies.map((movie) => (
               <div
                 key={movie.id}
@@ -156,6 +156,10 @@ const MovieRow: React.FC<MovieRowProps> = ({
                 <MovieCard movie={movie} mediaType={mediaType} />
               </div>
             ))
+          ) : (
+            <div className="py-6 px-4 text-white/50 text-sm italic">
+              No titles available right now.
+            </div>
           )}
         </div>
       </div>

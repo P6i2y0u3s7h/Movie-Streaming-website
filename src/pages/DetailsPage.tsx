@@ -81,14 +81,13 @@ const DetailsPage: React.FC = () => {
     <MainLayout>
       <div className="relative w-full overflow-hidden">
         {/* Ambient Backdrop — bleeds under fixed header */}
-        <div className="absolute -top-[var(--header-height)] left-0 right-0 h-[480px] sm:h-[560px] md:h-[640px] overflow-hidden pointer-events-none z-0">
+        <div className="details-hero-backdrop">
           <img
             src={getBackdropUrl(media.backdrop_path, 'original')}
             alt={title}
-            className="w-full h-full object-cover opacity-40"
+            className="w-full h-full object-cover opacity-60"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-cv-dark via-cv-dark/80 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-cv-dark/90 via-cv-dark/60 to-transparent" />
+          <div className="details-hero-overlay" />
         </div>
 
         {/* Details Content Container: page-content-padding (Desktop: 32-40px, Tablet: 24-32px, Mobile: 20-24px) */}
@@ -108,7 +107,7 @@ const DetailsPage: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4 }}
-            className="flex flex-col md:flex-row gap-6 md:gap-8 lg:gap-10"
+            className="details-hero-content flex flex-col md:flex-row gap-6 md:gap-8 lg:gap-10"
           >
             {/* Poster: 2:3 aspect ratio, Desktop width 260-280px */}
             <div className="flex-shrink-0 w-44 sm:w-56 md:w-64 lg:w-[270px]">
@@ -124,66 +123,69 @@ const DetailsPage: React.FC = () => {
 
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <h1 className="font-inter font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-2.5 sm:mb-3 text-shadow leading-tight">{title}</h1>
+              <h1 className="details-hero-title">{title}</h1>
 
-              {/* Meta row: 8-12px vertical spacing */}
-              <div className="flex flex-wrap items-center gap-3 mb-2.5 sm:mb-3">
-                <span className="flex items-center gap-1 text-cv-gold font-bold text-sm sm:text-base">
-                  <FiStar size={16} fill="currentColor" />
-                  {media.vote_average?.toFixed(1)} / 10
+              {/* Meta row: 8-10px from title, 8px before genres */}
+              <div className="details-hero-meta">
+                <span className="details-meta-item text-cv-gold font-bold text-sm sm:text-base">
+                  <FiStar size={17} fill="currentColor" className="text-cv-gold flex-shrink-0" />
+                  <span>{media.vote_average?.toFixed(1)} / 10</span>
                 </span>
                 {releaseDate && (
-                  <span className="flex items-center gap-1 text-white/60 text-xs sm:text-sm">
-                    <FiCalendar size={14} />
-                    {formatDate(releaseDate)}
+                  <span className="details-meta-item text-white/70 text-xs sm:text-sm">
+                    <FiCalendar size={16} className="text-white/60 flex-shrink-0" />
+                    <span>{formatDate(releaseDate)}</span>
                   </span>
                 )}
-                {media.runtime && (
-                  <span className="flex items-center gap-1 text-white/60 text-xs sm:text-sm">
-                    <FiClock size={14} />
-                    {formatRuntime(media.runtime)}
+                {media.runtime ? (
+                  <span className="details-meta-item text-white/70 text-xs sm:text-sm">
+                    <FiClock size={16} className="text-white/60 flex-shrink-0" />
+                    <span>{formatRuntime(media.runtime)}</span>
                   </span>
-                )}
-                {media.number_of_seasons && (
-                  <span className="text-white/60 text-xs sm:text-sm">{media.number_of_seasons} Season{media.number_of_seasons !== 1 ? 's' : ''}</span>
-                )}
+                ) : null}
+                {media.number_of_seasons ? (
+                  <span className="details-meta-item text-white/70 text-xs sm:text-sm">
+                    <span>{media.number_of_seasons} Season{media.number_of_seasons !== 1 ? 's' : ''}</span>
+                  </span>
+                ) : null}
                 {media.original_language && (
-                  <span className="flex items-center gap-1 text-white/60 text-xs sm:text-sm">
-                    <FiGlobe size={14} />
-                    {media.original_language.toUpperCase()}
+                  <span className="details-meta-item text-white/70 text-xs sm:text-sm">
+                    <FiGlobe size={16} className="text-white/60 flex-shrink-0" />
+                    <span>{media.original_language.toUpperCase()}</span>
                   </span>
                 )}
               </div>
 
-              {/* Genres: 8-12px vertical spacing */}
+              {/* Genres: 8px from metadata, 6-8px before tagline/overview */}
               {media.genres && media.genres.length > 0 && (
-                <div className={`flex flex-wrap gap-2 ${media.tagline ? 'mb-2' : 'mb-2.5 sm:mb-3'}`}>
+                <div className="details-hero-genres">
                   {media.genres.map(g => (
-                    <span key={g.id} className="chip">{g.name}</span>
+                    <span key={g.id} className="details-genre-chip">{g.name}</span>
                   ))}
                 </div>
               )}
 
-              {/* Tagline: 8-12px vertical spacing */}
+              {/* Tagline: 6-8px from genres, 6px before overview */}
               {media.tagline && (
-                <p className="text-white/50 italic text-xs sm:text-sm mb-2.5 sm:mb-3">"{media.tagline}"</p>
+                <p className="details-hero-tagline">"{media.tagline}"</p>
               )}
 
-              {/* Overview: 8-12px vertical spacing */}
-              <p className="text-white/80 leading-relaxed text-sm sm:text-base mb-2.5 sm:mb-3 max-w-2xl">{media.overview}</p>
+              {/* Overview: 6px from tagline, 6px before director */}
+              <p className="details-hero-description">{media.overview}</p>
 
-              {/* Director: 12-16px before buttons */}
+              {/* Director: 6px from overview, 8px before buttons */}
               {director && (
-                <p className="text-xs sm:text-sm text-white/60 mb-3.5 sm:mb-4">
-                  <span className="text-white font-medium">Director: </span>{director.name}
+                <p className="details-hero-director">
+                  <span className="director-label">Director: </span>
+                  <span>{director.name}</span>
                 </p>
               )}
 
-              {/* Action buttons: 12-16px gap, consistent h-11 sm:h-12 height */}
-              <div className={`flex flex-wrap items-center gap-3 sm:gap-3.5 md:gap-4 ${(media.budget || media.revenue) ? 'mb-4 sm:mb-5' : ''}`}>
+              {/* Action buttons: 8px from director, 16px gap between buttons */}
+              <div className="details-hero-actions">
                 <motion.button
                   onClick={() => navigate(`/watch/${type}/${media.id}`)}
-                  className="btn-primary h-11 sm:h-12 px-6 sm:px-7 text-sm sm:text-base flex items-center justify-center gap-2.5 whitespace-nowrap shadow-lg shadow-cv-red/25 cursor-pointer"
+                  className="details-btn-base details-btn-play"
                   whileHover={{ scale: 1.03, translateY: -2 }}
                   whileTap={{ scale: 0.98, translateY: 0 }}
                   id="details-play-btn"
@@ -195,7 +197,7 @@ const DetailsPage: React.FC = () => {
                 <motion.button
                   onClick={handleOpenTrailer}
                   disabled={trailerLoading}
-                  className="btn-secondary h-11 sm:h-12 px-5 sm:px-6 text-sm sm:text-base flex items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer"
+                  className="details-btn-base details-btn-secondary"
                   whileHover={{ scale: 1.03, translateY: -2 }}
                   whileTap={{ scale: 0.98, translateY: 0 }}
                   id="trailer-btn"
@@ -215,8 +217,8 @@ const DetailsPage: React.FC = () => {
 
                 <motion.button
                   onClick={handleToggleList}
-                  className={`btn-secondary h-11 sm:h-12 px-5 sm:px-6 text-sm sm:text-base flex items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer ${
-                    isInList ? '!bg-cv-red !border-cv-red text-white' : ''
+                  className={`details-btn-base ${
+                    isInList ? 'details-btn-active-list' : 'details-btn-secondary'
                   }`}
                   whileHover={{ scale: 1.03, translateY: -2 }}
                   whileTap={{ scale: 0.98, translateY: 0 }}
@@ -236,16 +238,16 @@ const DetailsPage: React.FC = () => {
                 </motion.button>
               </div>
 
-              {/* Stats row */}
-              {(media.budget || media.revenue) && (
-                <div className="flex gap-6 mt-3 sm:mt-4">
-                  {media.budget ? (
+              {/* Stats row: only show if budget or revenue > 0 */}
+              {Boolean((media.budget && media.budget > 0) || (media.revenue && media.revenue > 0)) && (
+                <div className="flex gap-6 mt-4">
+                  {media.budget && media.budget > 0 ? (
                     <div>
                       <p className="text-xs text-white/40">Budget</p>
                       <p className="font-semibold text-xs sm:text-sm">{formatCurrency(media.budget)}</p>
                     </div>
                   ) : null}
-                  {media.revenue ? (
+                  {media.revenue && media.revenue > 0 ? (
                     <div>
                       <p className="text-xs text-white/40">Revenue</p>
                       <p className="font-semibold text-xs sm:text-sm text-green-400">{formatCurrency(media.revenue)}</p>

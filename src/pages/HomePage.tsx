@@ -5,6 +5,7 @@ import MovieRow from '../components/rows/MovieRow';
 import { HeroBannerSkeleton } from '../components/common/Skeleton';
 import { useProfile } from '../contexts/ProfileContext';
 import { useFavorites } from '../contexts/FavoritesContext';
+import { useWatchHistory } from '../contexts/WatchHistoryContext';
 import {
   getTrending,
   getPopularMovies,
@@ -14,9 +15,12 @@ import {
   getMoviesByGenre,
   getTopRatedTV,
   getMovieRecommendations,
+  getTVRecommendations,
+  getMovieSimilar,
+  getTVSimilar,
   getKidsMovies,
 } from '../services/tmdb';
-import type { Movie } from '../types';
+import type { Movie, FavoriteItem, WatchHistoryItem } from '../types';
 import { FiShield } from 'react-icons/fi';
 
 interface RowData {
@@ -26,9 +30,150 @@ interface RowData {
   mediaType?: 'movie' | 'tv';
 }
 
+const fetchPersonalizedRecommendations = async (
+  favorites: FavoriteItem[],
+  history: WatchHistoryItem[],
+  profileName: string
+): Promise<Movie[]> => {
+  const candidates: Array<{ id: number; mediaType: string }> = [];
+
+  // Add favorites first (highest user intent)
+  if (Array.isArray(favorites)) {
+    for (const f of favorites) {
+      const id = Number(f.movieId);
+      if (id && !isNaN(id)) {
+        candidates.push({ id, mediaType: f.mediaType || 'movie' });
+      }
+    }
+  }
+
+  // Add watch history items (recent engagement)
+  if (Array.isArray(history)) {
+    for (const h of history) {
+      const id = Number(h.movieId);
+      if (id && !isNaN(id) && !candidates.some((c) => c.id === id)) {
+        candidates.push({ id, mediaType: h.mediaType || 'movie' });
+      }
+    }
+  }
+
+  const collectedMovies: Movie[] = [];
+  const candidateIds = new Set(candidates.map((c) => c.id));
+
+  // Query TMDB recommendations/similar for candidate items
+  for (const candidate of candidates.slice(0, 5)) {
+    try {
+      let results: Movie[] = [];
+      if (candidate.mediaType === 'tv') {
+        const data = await getTVRecommendations(candidate.id).catch(() => null);
+        if (data?.results && data.results.length > 0) {
+          results = data.results.map((m) => ({ ...m, media_type: 'tv' as const }));
+        } else {
+          const simData = await getTVSimilar(candidate.id).catch(() => null);
+          if (simData?.results) {
+            results = simData.results.map((m) => ({ ...m, media_type: 'tv' as const }));
+          }
+        }
+      } else {
+        const data = await getMovieRecommendations(candidate.id).catch(() => null);
+        if (data?.results && data.results.length > 0) {
+          results = data.results.map((m) => ({ ...m, media_type: 'movie' as const }));
+        } else {
+          const simData = await getMovieSimilar(candidate.id).catch(() => null);
+          if (simData?.results) {
+            results = simData.results.map((m) => ({ ...m, media_type: 'movie' as const }));
+          }
+        }
+      }
+
+      for (const m of results) {
+        if (m && m.id && !candidateIds.has(m.id) && (m.poster_path || m.backdrop_path)) {
+          if (!collectedMovies.some((existing) => existing.id === m.id)) {
+            collectedMovies.push(m);
+          }
+        }
+      }
+
+      if (collectedMovies.length >= 15) break;
+    } catch {
+      // Continue to next candidate
+    }
+  }
+
+  // If user candidate items produced enough recommendations, return them
+  if (collectedMovies.length >= 6) {
+    return collectedMovies;
+  }
+
+  // Fallback 1: profile name genre hints
+  const lowerName = (profileName || '').toLowerCase();
+  let genreId: number | null = null;
+  if (lowerName.includes('action')) genreId = 28;
+  else if (lowerName.includes('comedy')) genreId = 35;
+  else if (lowerName.includes('sci-fi') || lowerName.includes('scifi')) genreId = 878;
+  else if (lowerName.includes('horror')) genreId = 27;
+  else if (lowerName.includes('drama')) genreId = 18;
+  else if (lowerName.includes('romance')) genreId = 10749;
+  else if (lowerName.includes('family')) genreId = 10751;
+  else if (lowerName.includes('anime') || lowerName.includes('animation')) genreId = 16;
+
+  if (genreId) {
+    try {
+      const gData = await getMoviesByGenre(genreId);
+      if (gData?.results) {
+        for (const m of gData.results) {
+          if (m && m.id && !candidateIds.has(m.id) && (m.poster_path || m.backdrop_path)) {
+            if (!collectedMovies.some((existing) => existing.id === m.id)) {
+              collectedMovies.push({ ...m, media_type: 'movie' });
+            }
+          }
+        }
+        if (collectedMovies.length >= 6) return collectedMovies;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // Fallback 2: High-rated curated titles (distinct from Trending Today)
+  try {
+    const topRated = await getTopRatedMovies(1);
+    if (topRated?.results) {
+      for (const m of topRated.results) {
+        if (m && m.id && (m.poster_path || m.backdrop_path)) {
+          if (!collectedMovies.some((existing) => existing.id === m.id)) {
+            collectedMovies.push({ ...m, media_type: 'movie' });
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  // Fallback 3: supplement with trending movies if still under 6
+  if (collectedMovies.length < 6) {
+    try {
+      const trending = await getTrending('movie', 'day');
+      if (trending?.results) {
+        for (const m of trending.results) {
+          if (m && m.id && !collectedMovies.some((existing) => existing.id === m.id)) {
+            collectedMovies.push({ ...m, media_type: 'movie' });
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return collectedMovies;
+};
+
 const HomePage: React.FC = () => {
   const { activeProfile } = useProfile();
   const { favorites } = useFavorites();
+  const { history } = useWatchHistory();
 
   const [heroMovies, setHeroMovies] = useState<Movie[]>([]);
   const [heroLoading, setHeroLoading] = useState(true);
@@ -111,18 +256,18 @@ const HomePage: React.FC = () => {
       ];
       setRows(initialRows);
 
-      // Personalized recommendation: based on active profile's My List or name
-      const recPromise: Promise<{ results: Movie[] }> =
-        favorites.length > 0
-          ? getMovieRecommendations(favorites[0].movieId)
-          : profileName.toLowerCase().includes('action')
-          ? getMoviesByGenre(28)
-          : profileName.toLowerCase().includes('family')
-          ? getMoviesByGenre(10751)
-          : getTrending('movie', 'day');
+      // Fetch row 0: Personalized recommendation
+      fetchPersonalizedRecommendations(favorites, history, profileName)
+        .then((recs) => {
+          updateRow(0, recs, false);
+        })
+        .catch(async () => {
+          const fallback = await getTopRatedMovies(1).catch(() => null);
+          updateRow(0, fallback?.results || [], false);
+        });
 
+      // Fetch remaining rows (1 to 15)
       const fetches: Array<[number, Promise<{ results: Movie[] }>]> = [
-        [0, recPromise],
         [1, getTrending('all', 'day')],
         [2, getTrending('all', 'week')],
         [3, getPopularMovies()],
@@ -146,7 +291,7 @@ const HomePage: React.FC = () => {
           .catch(() => updateRow(index, []));
       });
     }
-  }, [isKids, activeProfile?.profileId, activeProfile?.name, favorites, updateRow]);
+  }, [isKids, activeProfile?.profileId, activeProfile?.name, favorites, history, updateRow]);
 
   return (
     <MainLayout hero>
