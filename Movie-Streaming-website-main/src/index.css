@@ -1082,6 +1082,14 @@ button {
   }
 }
 
+@media (min-width: 1600px) {
+  .cv-container {
+    max-width: 1640px;
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
 /* =====================================================
    Page Content Padding (below fixed header)
    ===================================================== */

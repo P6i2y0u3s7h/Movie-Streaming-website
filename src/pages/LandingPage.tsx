@@ -24,13 +24,17 @@ const FeatureCard: React.FC<{
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      className="glass rounded-2xl p-6 hover:border-cv-red/30 transition-all group"
+      className="glass rounded-2xl p-6 hover:border-cv-red/30 transition-all group flex flex-col justify-start"
     >
-      <div className="w-12 h-12 bg-cv-red/10 rounded-xl flex items-center justify-center mb-4 text-cv-red group-hover:bg-cv-red group-hover:text-white transition-all">
+      <div className="w-12 h-12 bg-cv-red/10 rounded-xl flex items-center justify-center mb-4 text-cv-red group-hover:bg-cv-red group-hover:text-white transition-all flex-shrink-0">
         {icon}
       </div>
-      <h3 className="font-inter font-bold text-lg mb-2">{title}</h3>
-      <p className="text-white/60 text-sm leading-relaxed">{desc}</p>
+      <h3 className="font-inter font-bold text-[20px] sm:text-[21px] text-white leading-snug mb-2.5">
+        {title}
+      </h3>
+      <p className="text-white/60 text-[15px] sm:text-[15.5px] leading-[1.5]">
+        {desc}
+      </p>
     </motion.div>
   );
 };
@@ -225,9 +229,9 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Stats */}
-      <section className="py-16">
+      <section className="pt-12 sm:pt-16 pb-0">
         <div className="cv-container">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-7 lg:gap-8">
           {STATS.map(({ label, value, icon: Icon }, i) => (
             <motion.div
               key={label}
@@ -247,31 +251,31 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Features */}
-      <section className="py-16">
+      <section className="pt-9 md:pt-10 pb-12 sm:pb-14">
         <div className="cv-container">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h2 className="font-inter font-black text-3xl md:text-4xl mb-4">
-            Everything you <span className="gradient-text">love</span>
-          </h2>
-          <p className="text-white/50 max-w-xl mx-auto">
-            CineVault brings together the best content with the best technology.
-          </p>
-        </motion.div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {FEATURES.map((f, i) => (
-            <FeatureCard key={f.title} {...f} delay={i * 0.1} />
-          ))}
-        </div>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-8"
+          >
+            <h2 className="font-inter font-black text-3xl md:text-4xl text-white tracking-tight mb-2.5">
+              Everything you <span className="gradient-text">love</span>
+            </h2>
+            <p className="text-white/60 max-w-xl mx-auto text-base sm:text-lg leading-[1.5]">
+              CineVault brings together the best content with the best technology.
+            </p>
+          </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 lg:gap-8">
+            {FEATURES.map((f, i) => (
+              <FeatureCard key={f.title} {...f} delay={i * 0.1} />
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-8 text-white/30 text-sm border-t border-white/5">
+      <footer className="py-6 text-white/40 text-sm border-t border-white/5">
         <div className="cv-container flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>© 2024 CineVault. Powered by TMDB. For educational purposes only.</p>
           <div className="flex items-center gap-3">
