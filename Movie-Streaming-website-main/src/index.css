@@ -1082,11 +1082,19 @@ button {
   }
 }
 
+@media (min-width: 1440px) {
+  .cv-container {
+    max-width: 1560px;
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+}
+
 @media (min-width: 1600px) {
   .cv-container {
-    max-width: 1640px;
-    padding-left: 48px;
-    padding-right: 48px;
+    max-width: 1560px;
+    padding-left: 5.5%;
+    padding-right: 5.5%;
   }
 }
 
