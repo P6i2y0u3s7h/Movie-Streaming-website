@@ -18,22 +18,25 @@ import type { Movie, Person } from '../types';
 
 type SearchTab = 'movies' | 'tv' | 'people';
 
-const TRENDING_SEARCHES = [
-  'Avatar',
-  'Inception',
-  'Breaking Bad',
-  'Marvel',
-  'Stranger Things',
+const TRENDING_ROWS = [
+  ['Avatar', 'Inception', 'Breaking Bad'],
+  ['Marvel', 'Stranger Things'],
 ];
 
-const GENRES = [
-  { name: 'Action', id: 28 },
-  { name: 'Comedy', id: 35 },
-  { name: 'Sci-Fi', id: 878 },
-  { name: 'Romance', id: 10749 },
-  { name: 'Thriller', id: 53 },
-  { name: 'Horror', id: 27 },
-  { name: 'Documentary', id: 99 },
+const GENRE_ROWS = [
+  [
+    { name: 'Action', id: 28 },
+    { name: 'Comedy', id: 35 },
+    { name: 'Sci-Fi', id: 878 },
+  ],
+  [
+    { name: 'Romance', id: 10749 },
+    { name: 'Thriller', id: 53 },
+    { name: 'Horror', id: 27 },
+  ],
+  [
+    { name: 'Documentary', id: 99 },
+  ],
 ];
 
 const SearchPage: React.FC = () => {
@@ -209,114 +212,116 @@ const SearchPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="w-full flex-1 pt-3 sm:pt-5 pb-24 md:pb-16">
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="search-page-wrapper">
 
-          {/* ── Pill-Shaped Search Input Bar ── */}
-          <div className="relative w-full mb-7 sm:mb-8">
-            <div className="relative flex items-center w-full h-[52px] sm:h-[56px] bg-[#1c1d25] border border-white/[0.12] rounded-full px-5 shadow-[0_4px_24px_rgba(0,0,0,0.6)] focus-within:border-white/30 focus-within:ring-2 focus-within:ring-white/10 transition-all">
-              <FiSearch className="text-white/45 w-[20px] h-[20px] flex-shrink-0" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={inputVal}
-                onChange={(e) => setInputVal(e.target.value)}
-                placeholder="Search for movies, tv shows, people..."
-                className="w-full h-full bg-transparent text-white font-medium text-[15px] sm:text-base outline-none border-none ml-3 placeholder-white/40"
-                autoComplete="off"
-                spellCheck={false}
-              />
-              {inputVal && (
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white/45 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <FiX size={18} />
-                </button>
+        {/* ── Pill-Shaped Search Input Bar ── */}
+        <div className="search-pill-box">
+          <FiSearch className="search-pill-box__icon" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            placeholder="Search for movies, tv shows, people..."
+            className="search-pill-box__input"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {inputVal && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white/45 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 cursor-pointer"
+              aria-label="Clear search"
+            >
+              <FiX size={18} />
+            </button>
+          )}
+        </div>
+
+        {/* ── Discovery State (When not actively searching) ── */}
+        {!searched && !loading && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {/* Section 1: Trending Searches */}
+            <div className="search-discovery-section">
+              <div className="search-discovery-title">
+                <FiTrendingUp className="text-[#e50914] w-[20px] h-[20px] flex-shrink-0" />
+                <span>Trending Searches</span>
+              </div>
+              <div className="flex flex-col gap-2.5 sm:gap-3">
+                {TRENDING_ROWS.map((row, rowIdx) => (
+                  <div key={rowIdx} className="search-chips-group">
+                    {row.map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => handleChipClick(term)}
+                        className="search-chip-item"
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section 2: Browse by Genre */}
+            <div className="search-discovery-section">
+              <div className="search-discovery-title">
+                <FiSearch className="text-[#a855f7] w-[20px] h-[20px] flex-shrink-0" />
+                <span>Browse by Genre</span>
+              </div>
+              <div className="flex flex-col gap-2.5 sm:gap-3">
+                {GENRE_ROWS.map((row, rowIdx) => (
+                  <div key={rowIdx} className="search-chips-group">
+                    {row.map((genre) => (
+                      <button
+                        key={genre.id}
+                        type="button"
+                        onClick={() => handleChipClick(genre.name)}
+                        className="search-chip-item"
+                      >
+                        {genre.name}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section 3: Recommended For You */}
+            <div className="mt-7 sm:mt-8">
+              <h3 className="font-inter font-bold text-[19px] sm:text-[21px] text-white tracking-tight mb-4">
+                Recommended For You
+              </h3>
+              {recLoading ? (
+                <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <MovieCardSkeleton key={i} />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4">
+                  {recommended.map((item) => (
+                    <MovieCard
+                      key={item.id}
+                      movie={item}
+                      mediaType={item.media_type === 'tv' ? 'tv' : 'movie'}
+                    />
+                  ))}
+                </div>
               )}
             </div>
-          </div>
+          </motion.div>
+        )}
 
-          {/* ── Discovery State (When not actively searching) ── */}
-          {!searched && !loading && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="space-y-8 sm:space-y-9"
-            >
-              {/* Section 1: Trending Searches */}
-              <div>
-                <div className="flex items-center gap-2.5 mb-3.5 sm:mb-4">
-                  <FiTrendingUp className="text-[#e50914] w-[21px] h-[21px] flex-shrink-0" />
-                  <h3 className="font-inter font-bold text-[18px] sm:text-[20px] text-white tracking-tight">
-                    Trending Searches
-                  </h3>
-                </div>
-                <div className="flex flex-wrap gap-x-2.5 gap-y-3 sm:gap-x-3 sm:gap-y-3.5">
-                  {TRENDING_SEARCHES.map((term) => (
-                    <button
-                      key={term}
-                      onClick={() => handleChipClick(term)}
-                      className="h-[38px] sm:h-[42px] px-4 sm:px-5 inline-flex items-center justify-center rounded-full bg-[#1c1d25] hover:bg-[#272935] active:bg-[#303240] border border-white/[0.12] hover:border-white/25 text-white/90 hover:text-white text-[13.5px] sm:text-sm font-medium transition-all active:scale-95 cursor-pointer select-none shadow-sm"
-                    >
-                      {term}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Section 2: Browse by Genre */}
-              <div>
-                <div className="flex items-center gap-2.5 mb-3.5 sm:mb-4">
-                  <FiSearch className="text-purple-400 w-[20px] h-[20px] flex-shrink-0" />
-                  <h3 className="font-inter font-bold text-[18px] sm:text-[20px] text-white tracking-tight">
-                    Browse by Genre
-                  </h3>
-                </div>
-                <div className="flex flex-wrap gap-x-2.5 gap-y-3 sm:gap-x-3 sm:gap-y-3.5">
-                  {GENRES.map((genre) => (
-                    <button
-                      key={genre.id}
-                      onClick={() => handleChipClick(genre.name)}
-                      className="h-[38px] sm:h-[42px] px-4 sm:px-5 inline-flex items-center justify-center rounded-full bg-[#1c1d25] hover:bg-[#272935] active:bg-[#303240] border border-white/[0.12] hover:border-white/25 text-white/90 hover:text-white text-[13.5px] sm:text-sm font-medium transition-all active:scale-95 cursor-pointer select-none shadow-sm"
-                    >
-                      {genre.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Section 3: Recommended For You */}
-              <div>
-                <h3 className="font-inter font-bold text-[18px] sm:text-[20px] text-white tracking-tight mb-4">
-                  Recommended For You
-                </h3>
-                {recLoading ? (
-                  <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <MovieCardSkeleton key={i} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4">
-                    {recommended.map((item) => (
-                      <MovieCard
-                        key={item.id}
-                        movie={item}
-                        mediaType={item.media_type === 'tv' ? 'tv' : 'movie'}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-
-          {/* ── Active Search Results State ── */}
-          {searched && (
+        {/* ── Active Search Results State ── */}
+        {searched && (
             <div>
               {/* Category Tabs */}
               <div className="search-tabs mb-6">
@@ -416,9 +421,8 @@ const SearchPage: React.FC = () => {
             </div>
           )}
         </div>
-      </div>
-    </MainLayout>
-  );
+      </MainLayout>
+    );
 };
 
 export default SearchPage;
