@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiLogOut,
-  FiMenu, FiUsers, FiTrendingUp, FiInfo
+  FiUsers, FiTrendingUp, FiInfo
 } from 'react-icons/fi';
 import NotificationDropdown from './NotificationDropdown';
 import NavbarSearch from './NavbarSearch';
@@ -24,7 +24,6 @@ const Header: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [dropdownRightOffset, setDropdownRightOffset] = useState<number>(0);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const { currentUser } = useAuth();
   const { activeProfile } = useProfile();
   const navigate = useNavigate();
@@ -77,11 +76,6 @@ const Header: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-
   const handleLogout = async () => {
     try {
       setProfileOpen(false);
@@ -114,7 +108,7 @@ const Header: React.FC = () => {
             className="flex items-center gap-2.5 flex-shrink-0 transition-transform duration-300 hover:scale-105"
             aria-label="CineVault home"
           >
-            <div className="w-[42px] h-[42px] bg-cv-red rounded-xl flex items-center justify-center shadow-[0_0_14px_rgba(229,9,20,0.5)]">
+            <div className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] bg-cv-red rounded-xl flex items-center justify-center shadow-[0_0_14px_rgba(229,9,20,0.5)] flex-shrink-0">
               <span className="text-white font-black text-xl leading-none">C</span>
             </div>
             <span className="font-inter font-black text-xl tracking-wide hidden sm:block">
@@ -154,29 +148,31 @@ const Header: React.FC = () => {
             </nav>
           )}
 
-          {/* ── Right Side: Search / Bell / Profile / Mobile Toggle ── */}
-          <div className="flex items-center gap-7 sm:gap-8 ml-auto">
+          {/* ── Right Side: Notification / Profile / Mobile Toggle / Desktop Search ── */}
+          <div className="flex items-center gap-2.5 sm:gap-7 ml-auto">
 
-            {/* ── Animated Expanding Navbar Search ── */}
-            <NavbarSearch />
+            {/* ── Desktop Expanding Search (Hidden on mobile where bottom nav search exists, replacing search with notification) ── */}
+            <div className="hidden sm:block">
+              <NavbarSearch />
+            </div>
 
             {currentUser ? (
-              <div className="flex items-center gap-6 sm:gap-7">
-                {/* Notification Dropdown */}
+              <div className="flex items-center gap-2 sm:gap-6">
+                {/* Notification Dropdown (Prominently displayed on mobile and desktop) */}
                 <NotificationDropdown />
 
                 {/* Profile Switcher Dropdown */}
                 <div ref={profileRef} className="relative flex items-center">
                   <button
                     onClick={() => setProfileOpen(!profileOpen)}
-                    className="w-[50px] h-[50px] flex items-center justify-center rounded-[14px] transition-transform hover:scale-105 active:scale-95 duration-200 cursor-pointer select-none flex-shrink-0"
+                    className="w-[38px] h-[38px] sm:w-[48px] sm:h-[48px] flex items-center justify-center rounded-[12px] sm:rounded-[14px] transition-transform hover:scale-105 active:scale-95 duration-200 cursor-pointer select-none flex-shrink-0 overflow-hidden"
                     aria-label="Profile menu"
                     aria-expanded={profileOpen}
                   >
                     <img
                       src={displayAvatar}
                       alt={displayName}
-                      className="w-[50px] h-[50px] rounded-[14px] object-cover bg-emerald-600 border border-white/10 shadow-sm"
+                      className="w-full h-full rounded-[12px] sm:rounded-[14px] object-cover bg-emerald-600 border border-white/10 shadow-sm"
                     />
                   </button>
 
@@ -284,16 +280,6 @@ const Header: React.FC = () => {
                     )}
                   </AnimatePresence>
                 </div>
-
-                {/* Mobile Hamburger */}
-                <button
-                  onClick={() => setMobileOpen(!mobileOpen)}
-                  className="md:hidden w-11 h-11 rounded-xl flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 flex-shrink-0"
-                  aria-label="Open navigation menu"
-                  aria-expanded={mobileOpen}
-                >
-                  <FiMenu size={22} />
-                </button>
               </div>
             ) : (
               /* Guest CTA buttons */
@@ -312,51 +298,6 @@ const Header: React.FC = () => {
           </div>
         </div>
       </header>
-
-
-
-      {/* ── Mobile Slide-Down Menu ── */}
-      <AnimatePresence>
-        {mobileOpen && currentUser && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="fixed top-[var(--header-height)] left-0 right-0 z-40 glass-dark border-t border-white/10 md:hidden overflow-hidden"
-          >
-            <nav className="p-4 flex flex-col gap-1">
-              {NAV_LINKS.map((link) => (
-                <NavLink
-                  key={link.path}
-                  to={link.path}
-                  className={({ isActive }) =>
-                    `px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                      isActive
-                        ? 'text-white bg-cv-red/20 border border-cv-red/30'
-                        : 'text-white/70 hover:text-white hover:bg-white/5'
-                    }`
-                  }
-                >
-                  {link.label}
-                </NavLink>
-              ))}
-              <NavLink
-                to="/search"
-                className={({ isActive }) =>
-                  `px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                    isActive
-                      ? 'text-white bg-cv-red/20 border border-cv-red/30'
-                      : 'text-white/70 hover:text-white hover:bg-white/5'
-                  }`
-                }
-              >
-                Search
-              </NavLink>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 };

@@ -24,15 +24,15 @@ const FeatureCard: React.FC<{
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      className="glass rounded-[20px] p-6 border border-white/5 hover:border-cv-red/30 transition-all group flex flex-col justify-start min-h-[245px] sm:min-h-[250px] lg:h-[260px] h-full"
+      className="glass rounded-[20px] p-6 border border-white/5 hover:border-cv-red/30 transition-all group flex flex-col justify-start items-start min-h-[220px] sm:min-h-[245px] sm:h-[250px] lg:h-[268px] h-full"
     >
-      <div className="w-12 h-12 bg-cv-red/10 rounded-xl flex items-center justify-center mb-[18px] text-cv-red border border-cv-red/20 group-hover:bg-cv-red group-hover:text-white transition-all flex-shrink-0">
+      <div className="w-12 h-12 bg-cv-red/10 rounded-xl flex items-center justify-center mb-[15px] text-cv-red border border-cv-red/20 group-hover:bg-cv-red group-hover:text-white transition-all flex-shrink-0">
         {icon}
       </div>
-      <h3 className="font-inter font-bold text-[22px] sm:text-[23px] text-white tracking-tight leading-[1.2] mb-2.5">
+      <h3 className="font-inter font-bold text-[20px] sm:text-[21px] text-white tracking-tight leading-[1.25] mb-[7px]">
         {title}
       </h3>
-      <p className="text-white/60 text-[16px] sm:text-[17px] leading-[1.55]">
+      <p className="text-white/60 text-[14.5px] sm:text-[15px] leading-[1.5]">
         {desc}
       </p>
     </motion.div>
@@ -231,7 +231,7 @@ const LandingPage: React.FC = () => {
       {/* Stats */}
       <section className="pt-10 sm:pt-14 pb-0">
         <div className="cv-container">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-7">
           {STATS.map(({ label, value, icon: Icon }, i) => (
             <motion.div
               key={label}
@@ -251,22 +251,22 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Features */}
-      <section className="pt-8 md:pt-[32px] pb-9 md:pb-10">
+      <section className="pt-9 sm:pt-9 lg:pt-[36px] pb-[18px]">
         <div className="cv-container">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-7"
+            className="text-center mb-[26px] w-full flex flex-col items-center justify-center"
           >
-            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-[48px] lg:text-[52px] text-white tracking-tight leading-[1.1] mb-2.5">
-              Everything you <span className="text-cv-red">love</span>
+            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-[44px] lg:text-[48px] text-white tracking-tight leading-[1.15] mb-[9px] text-center">
+              Everything you <span className="text-cv-red inline align-baseline">love</span>
             </h2>
-            <p className="text-white/60 max-w-xl mx-auto text-base sm:text-[18px] md:text-[19px] leading-[1.5]">
+            <p className="text-white/60 max-w-[720px] mx-auto text-center text-base sm:text-[17px] md:text-[18px] leading-[1.5]">
               CineVault brings together the best content with the best technology.
             </p>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-7">
             {FEATURES.map((f, i) => (
               <FeatureCard key={f.title} {...f} delay={i * 0.1} />
             ))}
@@ -275,9 +275,9 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="py-5 text-white/40 text-sm border-t border-white/5">
+      <footer className="py-4 text-white/40 text-sm border-t border-white/5">
         <div className="cv-container flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2024 CineVault. Powered by TMDB. For educational purposes only.</p>
+          <p className="m-0 leading-normal">© 2024 CineVault. Powered by TMDB. For educational purposes only.</p>
           <div className="flex items-center gap-3">
             <a
               href="https://github.com/P6i2y0u3s7h"

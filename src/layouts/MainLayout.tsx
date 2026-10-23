@@ -4,6 +4,7 @@ import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import BackToTop from '../components/common/BackToTop';
 import PageContainer from '../components/layout/PageContainer';
+import MobileBottomNav from '../components/layout/MobileBottomNav';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -26,7 +27,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, hideFooter, hero }) =
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-cv-dark flex flex-col">
+    <div className="min-h-screen bg-cv-dark flex flex-col pb-[calc(60px+env(safe-area-inset-bottom,0px))] md:pb-0">
       {/* Fixed header — same height, styling, and z-index on every page */}
       <Header />
 
@@ -37,6 +38,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, hideFooter, hero }) =
 
       {!hideFooter && <Footer />}
       <BackToTop />
+
+      {/* Prime Video style Mobile Bottom Navigation Bar */}
+      <MobileBottomNav />
     </div>
   );
 };
