@@ -78,35 +78,78 @@ const SignupPage: React.FC = () => {
 
   return (
     <AuthLayout title="Create your account" subtitle="Start streaming in minutes">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="relative">
-          <FiUser className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" size={16} />
-          <input id="signup-name" type="text" placeholder="Full name" value={name}
-            onChange={(e) => setName(e.target.value)} className="input-dark !pl-10" required />
+      <form onSubmit={handleSubmit} className="signup-form">
+        <div className="signup-input-wrapper">
+          <div className="signup-input-icon">
+            <FiUser size={18} />
+          </div>
+          <input
+            id="signup-name"
+            type="text"
+            placeholder="Full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="signup-input"
+            required
+          />
         </div>
-        <div className="relative">
-          <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" size={16} />
-          <input id="signup-email" type="email" placeholder="Email address" value={email}
-            onChange={(e) => setEmail(e.target.value)} className="input-dark !pl-10" required />
+
+        <div className="signup-input-wrapper">
+          <div className="signup-input-icon">
+            <FiMail size={18} />
+          </div>
+          <input
+            id="signup-email"
+            type="email"
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="signup-input"
+            required
+          />
         </div>
-        <div className="relative">
-          <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" size={16} />
-          <input id="signup-password" type={showPass ? 'text' : 'password'} placeholder="Password (min 6 chars)"
-            value={password} onChange={(e) => setPassword(e.target.value)} className="input-dark !pl-10 !pr-10" required />
-          <button type="button" onClick={() => setShowPass(!showPass)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
-            {showPass ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+
+        <div className="signup-input-wrapper">
+          <div className="signup-input-icon">
+            <FiLock size={18} />
+          </div>
+          <input
+            id="signup-password"
+            type={showPass ? 'text' : 'password'}
+            placeholder="Password (min 6 chars)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="signup-input signup-input-password"
+            required
+          />
+          <button
+            type="button"
+            onClick={() => setShowPass(!showPass)}
+            className="signup-password-toggle"
+            aria-label={showPass ? 'Hide password' : 'Show password'}
+          >
+            {showPass ? <FiEyeOff size={18} /> : <FiEye size={18} />}
           </button>
         </div>
-        <div className="relative">
-          <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" size={16} />
-          <input id="signup-confirm" type={showPass ? 'text' : 'password'} placeholder="Confirm password"
-            value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} className="input-dark !pl-10" required />
+
+        <div className="signup-input-wrapper">
+          <div className="signup-input-icon">
+            <FiLock size={18} />
+          </div>
+          <input
+            id="signup-confirm"
+            type={showPass ? 'text' : 'password'}
+            placeholder="Confirm password"
+            value={confirmPass}
+            onChange={(e) => setConfirmPass(e.target.value)}
+            className="signup-input signup-input-password"
+            required
+          />
         </div>
 
         {/* Password strength */}
         {password && (
-          <div className="space-y-1">
+          <div className="space-y-1 -mt-1 mb-0.5">
             <div className="flex gap-1">
               {[1,2,3,4].map((level) => (
                 <div key={level} className={`flex-1 h-1 rounded-full transition-colors ${
@@ -123,18 +166,18 @@ const SignupPage: React.FC = () => {
         )}
 
         <motion.button type="submit" disabled={loading}
-          className="btn-primary w-full justify-center !py-3.5" whileTap={{ scale: 0.98 }} id="signup-submit">
+          className="btn-primary w-full justify-center !min-h-[52px] !py-3.5 mt-1" whileTap={{ scale: 0.98 }} id="signup-submit">
           {loading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : 'Create Account'}
         </motion.button>
 
-        <div className="flex items-center gap-3 my-2">
+        <div className="flex items-center gap-3 my-1">
           <div className="flex-1 h-px bg-white/10" />
           <span className="text-white/40 text-xs">or</span>
           <div className="flex-1 h-px bg-white/10" />
         </div>
 
         <motion.button type="button" onClick={handleGoogle} disabled={googleLoading}
-          className="w-full flex items-center justify-center gap-3 py-3 rounded-lg border border-white/10 hover:bg-white/5 transition-all text-white/80 hover:text-white"
+          className="w-full flex items-center justify-center gap-3 min-h-[50px] py-3 rounded-lg border border-white/10 hover:bg-white/5 transition-all text-white/80 hover:text-white"
           whileTap={{ scale: 0.98 }} id="google-signup-btn">
           {googleLoading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

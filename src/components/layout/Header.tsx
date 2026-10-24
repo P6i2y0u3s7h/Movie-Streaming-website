@@ -105,13 +105,13 @@ const Header: React.FC = () => {
           {/* ── Brand Logo ── */}
           <Link
             to={currentUser ? '/home' : '/'}
-            className="flex items-center flex-shrink-0 group select-none transition-transform duration-200 hover:scale-[1.03]"
+            className="flex items-center flex-shrink-0 group select-none transition-transform duration-200 hover:scale-[1.02]"
             aria-label="CineVault home"
           >
             <img
               src="/logo.png"
               alt="CineVault"
-              className="h-10 sm:h-11 md:h-[48px] lg:h-[52px] w-auto object-contain drop-shadow-[0_2px_16px_rgba(229,9,20,0.45)]"
+              className="h-[38px] sm:h-[42px] lg:h-[46px] w-auto object-contain drop-shadow-[0_2px_12px_rgba(229,9,20,0.4)]"
             />
           </Link>
 
@@ -164,14 +164,14 @@ const Header: React.FC = () => {
                 <div ref={profileRef} className="relative flex items-center">
                   <button
                     onClick={() => setProfileOpen(!profileOpen)}
-                    className="w-[38px] h-[38px] sm:w-[44px] sm:h-[44px] flex items-center justify-center rounded-[12px] sm:rounded-[14px] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer select-none flex-shrink-0 overflow-hidden ring-2 ring-white/10 hover:ring-cv-red/60 hover:shadow-[0_0_16px_rgba(229,9,20,0.35)]"
+                    className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[10px] sm:rounded-[12px] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer select-none flex-shrink-0 overflow-hidden ring-2 ring-white/10 hover:ring-cv-red/60 hover:shadow-[0_0_14px_rgba(229,9,20,0.35)]"
                     aria-label="Profile menu"
                     aria-expanded={profileOpen}
                   >
                     <img
                       src={displayAvatar}
                       alt={displayName}
-                      className="w-full h-full rounded-[12px] sm:rounded-[14px] object-cover bg-emerald-600"
+                      className="w-full h-full rounded-[10px] sm:rounded-[12px] object-cover bg-emerald-600"
                     />
                   </button>
 

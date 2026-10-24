@@ -178,11 +178,11 @@ const NotificationDropdown: React.FC = () => {
       {/* 🔔 Notification Bell Button */}
       <button
         onClick={handleToggle}
-        className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/[0.08] transition-all duration-200 relative cursor-pointer flex-shrink-0"
+        className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/[0.08] transition-all duration-200 relative cursor-pointer flex-shrink-0"
         aria-label="Notifications"
         aria-expanded={isOpen}
       >
-        <FiBell size={21} strokeWidth={2} />
+        <FiBell size={20} strokeWidth={2} />
         {hasUnread && (
           <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-cv-red rounded-full ring-2 ring-[#0A0A0F] shadow-[0_0_6px_rgba(229,9,20,0.9)] pointer-events-none" />
         )}

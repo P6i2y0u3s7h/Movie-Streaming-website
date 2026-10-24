@@ -56,16 +56,16 @@
 
 /* Responsive Header Height Scale */
 :root {
-  --header-height: 66px; /* Mobile: 64-68px */
+  --header-height: 60px; /* Mobile: 56-64px */
 }
 @media (min-width: 640px) {
   :root {
-    --header-height: 70px; /* Tablet: 68-72px */
+    --header-height: 68px; /* Tablet: 64-72px */
   }
 }
 @media (min-width: 1024px) {
   :root {
-    --header-height: 74px; /* Desktop: 72-76px */
+    --header-height: 74px; /* Desktop: 70-80px */
   }
 }
 
@@ -897,33 +897,34 @@ button {
   height: var(--header-height);
   display: flex;
   align-items: center;
-  transition: background 0.4s ease, box-shadow 0.4s ease;
+  margin: 0;
+  padding: 0;
+  transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 /* Navbar states */
 .navbar-solid {
-  background: rgba(8, 8, 12, 0.92);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  background: rgba(8, 8, 12, 0.95);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
 }
 
 .navbar-transparent {
-  background: linear-gradient(to bottom, rgba(8, 8, 12, 0.82) 0%, rgba(8, 8, 12, 0.35) 65%, transparent 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  background: linear-gradient(to bottom, rgba(7, 7, 9, 0.75) 0%, rgba(7, 7, 9, 0.35) 60%, transparent 100%);
+  border-bottom: 1px solid transparent;
 }
 
-/* CineVault Header Container — max-width: 1480px, horizontal padding: Desktop 44-48px, Tablet 28px, Mobile 18px */
+/* CineVault Header Container — max-width: 1600px, horizontal padding: Desktop 28px, Tablet 24px, Mobile 16px */
 .header-container {
   width: 100%;
-  max-width: 1480px;
+  max-width: 1600px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 18px;
-  padding-right: 18px;
+  padding-left: 16px;
+  padding-right: 16px;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -931,22 +932,15 @@ button {
 
 @media (min-width: 640px) {
   .header-container {
-    padding-left: 28px;
-    padding-right: 28px;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 
 @media (min-width: 1024px) {
   .header-container {
-    padding-left: 44px;
-    padding-right: 44px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .header-container {
-    padding-left: 48px;
-    padding-right: 48px;
+    padding-left: 28px;
+    padding-right: 28px;
   }
 }
 
@@ -1224,6 +1218,124 @@ button {
 .input-dark:focus {
   border-color: #E50914;
   box-shadow: 0 0 0 1px #E50914;
+}
+
+/* CineVault Login Spacing Styles */
+.login-heading {
+  margin: 0 0 10px;
+}
+
+.login-subtitle {
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* CineVault Signup Form Spacing & Input Styles */
+.signup-card {
+  padding: 28px 24px !important;
+  box-sizing: border-box;
+}
+
+.signup-heading {
+  margin: 0 0 8px !important;
+}
+
+.signup-subtitle {
+  margin: 0 0 12px !important;
+  line-height: 1.5;
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.signup-input-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.signup-form input,
+.signup-input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0 16px 0 46px;
+  color: #ffffff;
+  font-family: var(--font-family-outfit);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.signup-input-password {
+  padding-right: 48px !important;
+}
+
+.signup-form input::placeholder,
+.signup-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.signup-form input:focus,
+.signup-input:focus {
+  border-color: #E50914;
+  box-shadow: 0 0 0 1px #E50914, 0 0 14px rgba(229, 9, 20, 0.25);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.signup-input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+}
+
+.signup-password-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.4);
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  transition: color 0.15s ease;
+  z-index: 2;
+}
+
+.signup-password-toggle:hover {
+  color: #ffffff;
 }
 
 /* Hero overlay — layered gradients for optimal readability and cinematic look */
