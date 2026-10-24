@@ -1,9 +1,8 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import MainLayout from '../layouts/MainLayout';
 import HeroBanner from '../components/hero/HeroBanner';
 import MovieRow from '../components/rows/MovieRow';
-import MovieCard from '../components/cards/MovieCard';
-import { HeroBannerSkeleton, MovieCardSkeleton } from '../components/common/Skeleton';
+import { HeroBannerSkeleton } from '../components/common/Skeleton';
 import { useProfile } from '../contexts/ProfileContext';
 import { useFavorites } from '../contexts/FavoritesContext';
 import { useWatchHistory } from '../contexts/WatchHistoryContext';
@@ -16,7 +15,6 @@ import {
   getTVRecommendations,
   getTVSimilar,
 } from '../services/tmdb';
-import { TV_GENRES } from '../utils';
 import type { Movie, FavoriteItem, WatchHistoryItem } from '../types';
 
 interface RowData {
@@ -26,8 +24,6 @@ interface RowData {
   mediaType: 'tv';
   isRecommended?: boolean;
 }
-
-const TV_FILTER_GENRES = Object.entries(TV_GENRES).slice(0, 10);
 
 const fetchPersonalizedTVRecommendations = async (
   favorites: FavoriteItem[],
@@ -114,15 +110,6 @@ const TVShowsPage: React.FC = () => {
   // Horizontal series rows
   const [rows, setRows] = useState<RowData[]>([]);
 
-  // Explore grid state
-  const [activeTab, setActiveTab] = useState<'popular' | 'top_rated' | 'airing_today'>('popular');
-  const [gridShows, setGridShows] = useState<Movie[]>([]);
-  const [gridLoading, setGridLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [selectedGenre, setSelectedGenre] = useState<number | undefined>();
-  const loaderRef = useRef<HTMLDivElement>(null);
-
   const isKids = Boolean(isKidsActive);
   const profileName = activeProfile?.name || 'You';
 
@@ -136,7 +123,7 @@ const TVShowsPage: React.FC = () => {
     });
   }, []);
 
-  // 1. Load Hero Banner & Horizontal Carousels
+  // Load Hero Banner & Horizontal Carousels
   useEffect(() => {
     setHeroLoading(true);
 
@@ -249,67 +236,6 @@ const TVShowsPage: React.FC = () => {
     }
   }, [isKids, profileName, favorites, history, updateRow]);
 
-  // 2. Fetch Explore Grid Series (with infinite scroll)
-  const fetchGridShows = useCallback(
-    async (p: number, reset = false) => {
-      setGridLoading(true);
-      try {
-        let data;
-        if (selectedGenre) {
-          data = await getTVsByGenre(selectedGenre, p);
-        } else {
-          const fns = {
-            popular: getPopularTV,
-            top_rated: getTopRatedTV,
-            airing_today: getAiringToday,
-          };
-          data = await fns[activeTab](p);
-        }
-
-        const filtered = isKids
-          ? (data.results || []).filter(
-              (m: Movie) => !m.adult && !m.genre_ids?.includes(27) && !m.genre_ids?.includes(80)
-            )
-          : data.results || [];
-
-        const tagged = filtered.map((m: Movie) => ({ ...m, media_type: 'tv' as const }));
-
-        if (reset) {
-          setGridShows(tagged);
-        } else {
-          setGridShows((prev) => [...prev, ...tagged]);
-        }
-        setHasMore(p < data.total_pages && p < 15);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setGridLoading(false);
-      }
-    },
-    [activeTab, selectedGenre, isKids]
-  );
-
-  useEffect(() => {
-    setPage(1);
-    fetchGridShows(1, true);
-  }, [fetchGridShows]);
-
-  // Infinite scroll observer for Explore grid
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !gridLoading) {
-          const next = page + 1;
-          setPage(next);
-          fetchGridShows(next);
-        }
-      },
-      { threshold: 0.1 }
-    );
-    if (loaderRef.current) observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [hasMore, gridLoading, page, fetchGridShows]);
-
   return (
     <MainLayout hero>
       {/* ── Top Hero Banner (Rotating TV Series) ── */}
@@ -320,7 +246,7 @@ const TVShowsPage: React.FC = () => {
       ) : null}
 
       {/* ── Horizontal Series Carousels (Trending, Popular, Verse Originals, Recommended) ── */}
-      <div className="relative z-10 -mt-16 sm:-mt-24 space-y-2 sm:space-y-4 pb-12">
+      <div className="relative z-10 -mt-16 sm:-mt-24 space-y-2 sm:space-y-4 pb-16">
         {rows.map((row) => (
           <MovieRow
             key={row.title}
@@ -331,78 +257,6 @@ const TVShowsPage: React.FC = () => {
             isRecommended={row.isRecommended}
           />
         ))}
-      </div>
-
-      {/* ── Explore All TV Series (Filterable Grid & Infinite Scroll) ── */}
-      <div className="cv-container pt-4 pb-16">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5 border-t border-white/[0.08] pt-8">
-          <div>
-            <h2 className="font-inter font-black text-xl sm:text-2xl md:text-3xl text-white">
-              Explore All TV Series
-            </h2>
-            <p className="text-white/50 text-xs sm:text-sm mt-0.5">
-              Browse the complete CineVault television library by category and popularity.
-            </p>
-          </div>
-
-          {/* Filter Tabs */}
-          <div className="flex items-center gap-1 glass rounded-xl p-1 self-stretch sm:self-auto justify-center">
-            {[
-              { id: 'popular', label: 'Popular' },
-              { id: 'top_rated', label: 'Top Rated' },
-              { id: 'airing_today', label: 'Airing Today' },
-            ].map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id as typeof activeTab)}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer ${
-                  activeTab === t.id ? 'bg-cv-red text-white' : 'text-white/60 hover:text-white'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Genre Filter Chips */}
-        <div className="flex flex-wrap gap-2 mb-6">
-          <button
-            onClick={() => setSelectedGenre(undefined)}
-            className={`chip cursor-pointer ${
-              !selectedGenre ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''
-            }`}
-          >
-            All Genres
-          </button>
-          {TV_FILTER_GENRES.map(([id, name]) => (
-            <button
-              key={id}
-              onClick={() => setSelectedGenre(Number(id))}
-              className={`chip cursor-pointer ${
-                selectedGenre === Number(id) ? 'bg-cv-red/30 border-cv-red/50 text-white' : ''
-              }`}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-
-        {/* TV Grid */}
-        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5 md:gap-6">
-          {gridShows.map((show) => (
-            <MovieCard key={`${show.id}-tv-grid`} movie={show} mediaType="tv" />
-          ))}
-          {gridLoading &&
-            Array.from({ length: 12 }).map((_, i) => <MovieCardSkeleton key={i} />)}
-        </div>
-
-        <div ref={loaderRef} className="h-8" />
-        {!hasMore && gridShows.length > 0 && (
-          <p className="text-center text-white/30 text-xs sm:text-sm py-6">
-            You've explored all available series! 📺
-          </p>
-        )}
       </div>
     </MainLayout>
   );

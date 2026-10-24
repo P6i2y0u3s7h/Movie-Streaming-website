@@ -3757,3 +3757,104 @@ button {
   box-shadow: 0 6px 24px rgba(229, 9, 20, 0.5);
 }
 
+/* ==========================================================================
+   CINEVAULT RESPONSIVE FOOTER SYSTEM
+   ========================================================================== */
+
+.cinevault-footer {
+  width: 100%;
+  background-color: #11111a;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.cinevault-footer__container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  /* 16-20px horizontal padding on mobile, scaling cleanly */
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+@media (min-width: 640px) {
+  .cinevault-footer__container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 768px) {
+  .cinevault-footer__container {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cinevault-footer__container {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .cinevault-footer__container {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+}
+
+.cinevault-footer__social-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.65);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.cinevault-footer__social-btn:hover {
+  color: #FFFFFF;
+  background-color: rgba(229, 9, 20, 0.18);
+  border-color: rgba(229, 9, 20, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(229, 9, 20, 0.25);
+}
+
+.cinevault-footer__social-btn:active {
+  transform: translateY(0);
+}
+
+.cinevault-footer__link {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.15s ease, transform 0.15s ease;
+  display: inline-block;
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  .cinevault-footer__link {
+    font-size: 15px;
+  }
+}
+
+.cinevault-footer__link:hover {
+  color: #E50914;
+  transform: translateX(2px);
+}
+
+
