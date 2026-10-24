@@ -105,15 +105,14 @@ const Header: React.FC = () => {
           {/* ── Brand Logo ── */}
           <Link
             to={currentUser ? '/home' : '/'}
-            className="flex items-center gap-2.5 flex-shrink-0 transition-transform duration-300 hover:scale-105"
+            className="flex items-center flex-shrink-0 group select-none transition-transform duration-200 hover:scale-[1.03]"
             aria-label="CineVault home"
           >
-            <div className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] bg-cv-red rounded-xl flex items-center justify-center shadow-[0_0_14px_rgba(229,9,20,0.5)] flex-shrink-0">
-              <span className="text-white font-black text-xl leading-none">C</span>
-            </div>
-            <span className="font-inter font-black text-xl tracking-wide hidden sm:block">
-              Cine<span className="text-cv-red">Vault</span>
-            </span>
+            <img
+              src="/logo.png"
+              alt="CineVault"
+              className="h-10 sm:h-11 md:h-[48px] lg:h-[52px] w-auto object-contain drop-shadow-[0_2px_16px_rgba(229,9,20,0.45)]"
+            />
           </Link>
 
           {/* ── Desktop Nav Links (authenticated only) ── */}
@@ -124,10 +123,10 @@ const Header: React.FC = () => {
                   key={link.path}
                   to={link.path}
                   className={({ isActive }) =>
-                    `relative px-3 py-2 text-sm font-semibold rounded-lg transition-all duration-200 ${
+                    `relative px-3.5 py-2 text-sm font-semibold rounded-lg transition-all duration-200 ${
                       isActive
                         ? 'text-white'
-                        : 'text-white/60 hover:text-white hover:bg-white/8'
+                        : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
                     }`
                   }
                 >
@@ -137,7 +136,7 @@ const Header: React.FC = () => {
                       {isActive && (
                         <motion.span
                           layoutId="activeNavIndicator"
-                          className="absolute -bottom-1.5 left-0 right-0 h-[3px] bg-cv-red rounded-full shadow-[0_2px_8px_rgba(229,9,20,0.6)]"
+                          className="absolute -bottom-1 left-1.5 right-1.5 h-[2.5px] bg-gradient-to-r from-red-600 via-cv-red to-red-500 rounded-full shadow-[0_0_10px_rgba(229,9,20,0.85)]"
                           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                         />
                       )}
@@ -165,14 +164,14 @@ const Header: React.FC = () => {
                 <div ref={profileRef} className="relative flex items-center">
                   <button
                     onClick={() => setProfileOpen(!profileOpen)}
-                    className="w-[38px] h-[38px] sm:w-[48px] sm:h-[48px] flex items-center justify-center rounded-[12px] sm:rounded-[14px] transition-transform hover:scale-105 active:scale-95 duration-200 cursor-pointer select-none flex-shrink-0 overflow-hidden"
+                    className="w-[38px] h-[38px] sm:w-[44px] sm:h-[44px] flex items-center justify-center rounded-[12px] sm:rounded-[14px] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer select-none flex-shrink-0 overflow-hidden ring-2 ring-white/10 hover:ring-cv-red/60 hover:shadow-[0_0_16px_rgba(229,9,20,0.35)]"
                     aria-label="Profile menu"
                     aria-expanded={profileOpen}
                   >
                     <img
                       src={displayAvatar}
                       alt={displayName}
-                      className="w-full h-full rounded-[12px] sm:rounded-[14px] object-cover bg-emerald-600 border border-white/10 shadow-sm"
+                      className="w-full h-full rounded-[12px] sm:rounded-[14px] object-cover bg-emerald-600"
                     />
                   </button>
 

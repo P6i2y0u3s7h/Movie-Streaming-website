@@ -902,15 +902,18 @@ button {
 
 /* Navbar states */
 .navbar-solid {
-  background: rgba(10, 10, 15, 0.97);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  background: rgba(8, 8, 12, 0.92);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.75);
 }
 
 .navbar-transparent {
-  background: linear-gradient(to bottom, rgba(10, 10, 15, 0.8) 0%, rgba(10, 10, 15, 0.4) 50%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(8, 8, 12, 0.82) 0%, rgba(8, 8, 12, 0.35) 65%, transparent 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 /* CineVault Header Container — max-width: 1480px, horizontal padding: Desktop 44-48px, Tablet 28px, Mobile 18px */

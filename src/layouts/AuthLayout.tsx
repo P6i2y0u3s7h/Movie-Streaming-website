@@ -17,13 +17,12 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children, title, subtitle }) =>
     >
       {/* Navbar */}
       <header className="p-6">
-        <Link to="/" className="flex items-center gap-2 w-fit">
-          <div className="w-8 h-8 bg-cv-red rounded-lg flex items-center justify-center">
-            <span className="text-white font-black text-lg">C</span>
-          </div>
-          <span className="font-inter font-black text-xl">
-            Cine<span className="text-cv-red">Vault</span>
-          </span>
+        <Link to="/" className="flex items-center w-fit group select-none">
+          <img
+            src="/logo.png"
+            alt="CineVault"
+            className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_14px_rgba(229,9,20,0.4)]"
+          />
         </Link>
       </header>
 

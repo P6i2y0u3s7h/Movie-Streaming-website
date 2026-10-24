@@ -138,11 +138,11 @@ const TVShowsPage: React.FC = () => {
         .finally(() => setHeroLoading(false));
 
       const kidsRows: RowData[] = [
-        { title: '🎈 Top Series for Kids', movies: [], loading: true, mediaType: 'tv' },
-        { title: '🎨 Animated TV Adventures', movies: [], loading: true, mediaType: 'tv' },
-        { title: '🧸 Family TV Favorites', movies: [], loading: true, mediaType: 'tv' },
-        { title: '😂 Fun & Comedy Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '✨ Fantasy & Magic', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Top Series for Kids', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Animated TV Adventures', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Family TV Favorites', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Fun & Comedy Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Fantasy & Magic', movies: [], loading: true, mediaType: 'tv' },
       ];
       setRows(kidsRows);
 
@@ -175,17 +175,17 @@ const TVShowsPage: React.FC = () => {
         .finally(() => setHeroLoading(false));
 
       const initialRows: RowData[] = [
-        { title: `✨ Recommended Series for ${profileName}`, movies: [], loading: true, mediaType: 'tv', isRecommended: true },
-        { title: '🔥 Trending Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '⭐ Popular Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '🎬 Verse Originals', movies: [], loading: true, mediaType: 'tv' },
-        { title: '🌟 Top Rated Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '📺 Airing Today & New Episodes', movies: [], loading: true, mediaType: 'tv' },
-        { title: '💥 Action & Adventure Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '🚀 Sci-Fi & Fantasy Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '😂 Comedy Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '🎭 Crime & Drama Series', movies: [], loading: true, mediaType: 'tv' },
-        { title: '🎨 Animation & Anime', movies: [], loading: true, mediaType: 'tv' },
+        { title: `Recommended Series for ${profileName}`, movies: [], loading: true, mediaType: 'tv', isRecommended: true },
+        { title: 'Trending Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Popular Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Verse Originals', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Top Rated Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Airing Today & New Episodes', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Action & Adventure Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Sci-Fi & Fantasy Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Comedy Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Crime & Drama Series', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Animation & Anime', movies: [], loading: true, mediaType: 'tv' },
       ];
       setRows(initialRows);
 

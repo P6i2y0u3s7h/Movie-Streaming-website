@@ -77,15 +77,14 @@ const Footer: React.FC = () => {
             {/* Logo & Brand Name */}
             <Link
               to="/"
-              className="inline-flex items-center gap-2.5 mb-3 group"
+              className="inline-flex items-center mb-3 group select-none"
               aria-label="CineVault Home"
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 bg-cv-red rounded-lg flex items-center justify-center shadow-[0_0_14px_rgba(229,9,20,0.4)] transition-transform duration-200 group-hover:scale-105 shrink-0">
-                <span className="text-white font-black text-lg sm:text-xl leading-none">C</span>
-              </div>
-              <span className="font-inter font-black text-xl sm:text-2xl tracking-wide text-white">
-                Cine<span className="text-cv-red">Vault</span>
-              </span>
+              <img
+                src="/logo.png"
+                alt="CineVault"
+                className="h-9 sm:h-11 md:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_14px_rgba(229,9,20,0.4)]"
+              />
             </Link>
 
             {/* Brand Description */}

@@ -203,12 +203,12 @@ const HomePage: React.FC = () => {
         .finally(() => setHeroLoading(false));
 
       const kidsRows: RowData[] = [
-        { title: '🎈 Top Picks for Kids', movies: [], loading: true },
-        { title: '🎨 Animated Wonders', movies: [], loading: true },
-        { title: '🧸 Family Adventures', movies: [], loading: true },
-        { title: '😂 Fun & Comedy', movies: [], loading: true },
-        { title: '✨ Magical Fantasy', movies: [], loading: true },
-        { title: '🚀 Kids Sci-Fi & Fun', movies: [], loading: true },
+        { title: 'Top Picks for Kids', movies: [], loading: true },
+        { title: 'Animated Wonders', movies: [], loading: true },
+        { title: 'Family Adventures', movies: [], loading: true },
+        { title: 'Fun & Comedy', movies: [], loading: true },
+        { title: 'Magical Fantasy', movies: [], loading: true },
+        { title: 'Kids Sci-Fi & Fun', movies: [], loading: true },
       ];
       setRows(kidsRows);
 
@@ -237,22 +237,22 @@ const HomePage: React.FC = () => {
 
       // Build row structure including personalized recommendations
       const initialRows: RowData[] = [
-        { title: `✨ Recommended for ${profileName}`, movies: [], loading: true },
-        { title: '🔥 Trending Today', movies: [], loading: true },
-        { title: '📈 Trending Week', movies: [], loading: true },
-        { title: '🎬 Popular Movies', movies: [], loading: true },
-        { title: '⭐ Top Rated', movies: [], loading: true },
-        { title: '🆕 Upcoming Releases', movies: [], loading: true },
-        { title: '📺 Popular TV Shows', movies: [], loading: true, mediaType: 'tv' },
-        { title: '💥 Action & Thrills', movies: [], loading: true },
-        { title: '🌋 Adventure', movies: [], loading: true },
-        { title: '🚀 Sci-Fi & Cyberpunk', movies: [], loading: true },
-        { title: '😂 Comedy', movies: [], loading: true },
-        { title: '🎭 Drama', movies: [], loading: true },
-        { title: '😱 Horror', movies: [], loading: true },
-        { title: '💕 Romance', movies: [], loading: true },
-        { title: '🎨 Animation', movies: [], loading: true },
-        { title: '⭐ Top Rated TV', movies: [], loading: true, mediaType: 'tv' },
+        { title: `Recommended for ${profileName}`, movies: [], loading: true },
+        { title: 'Trending Today', movies: [], loading: true },
+        { title: 'Trending Week', movies: [], loading: true },
+        { title: 'Popular Movies', movies: [], loading: true },
+        { title: 'Top Rated', movies: [], loading: true },
+        { title: 'Upcoming Releases', movies: [], loading: true },
+        { title: 'Popular TV Shows', movies: [], loading: true, mediaType: 'tv' },
+        { title: 'Action & Thrills', movies: [], loading: true },
+        { title: 'Adventure', movies: [], loading: true },
+        { title: 'Sci-Fi & Cyberpunk', movies: [], loading: true },
+        { title: 'Comedy', movies: [], loading: true },
+        { title: 'Drama', movies: [], loading: true },
+        { title: 'Horror', movies: [], loading: true },
+        { title: 'Romance', movies: [], loading: true },
+        { title: 'Animation', movies: [], loading: true },
+        { title: 'Top Rated TV', movies: [], loading: true, mediaType: 'tv' },
       ];
       setRows(initialRows);
 
@@ -312,6 +312,12 @@ const HomePage: React.FC = () => {
         ) : (
           <HeroBanner movies={heroMovies} mediaType="movie" />
         )}
+
+        {/* Subtle CineVault Ambient Lighting in Background */}
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
+          <div className="absolute top-[25%] left-[-8%] w-[550px] h-[550px] bg-cv-red/[0.035] rounded-full blur-[140px]" />
+          <div className="absolute top-[65%] right-[-8%] w-[650px] h-[650px] bg-cv-red/[0.025] rounded-full blur-[160px]" />
+        </div>
 
         {/* Movie Row Sections: 44px gap desktop (40-48px), 32px gap mobile (28-36px) */}
         <div className="relative z-10 mt-3 sm:mt-4 flex flex-col gap-8 md:gap-11 pb-16">

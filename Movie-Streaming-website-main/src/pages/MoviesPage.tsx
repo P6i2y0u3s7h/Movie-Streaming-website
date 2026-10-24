@@ -140,11 +140,11 @@ const MoviesPage: React.FC = () => {
         .finally(() => setHeroLoading(false));
 
       const kidsRows: RowData[] = [
-        { title: '🎈 Top Picks for Kids', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🎨 Animated Wonders', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🧸 Family Adventures', movies: [], loading: true, mediaType: 'movie' },
-        { title: '😂 Fun & Comedy', movies: [], loading: true, mediaType: 'movie' },
-        { title: '✨ Magical Fantasy', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Top Picks for Kids', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Animated Wonders', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Family Adventures', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Fun & Comedy', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Magical Fantasy', movies: [], loading: true, mediaType: 'movie' },
       ];
       setRows(kidsRows);
 
@@ -177,19 +177,19 @@ const MoviesPage: React.FC = () => {
         .finally(() => setHeroLoading(false));
 
       const initialRows: RowData[] = [
-        { title: `✨ Recommended Movies for ${profileName}`, movies: [], loading: true, mediaType: 'movie', isRecommended: true },
-        { title: '🔥 Trending Movies', movies: [], loading: true, mediaType: 'movie' },
-        { title: '⭐ Popular Movies', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🎬 Blockbuster Hits', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🌟 Top Rated Movies', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🆕 Upcoming Releases', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🍿 Now Playing in Theaters', movies: [], loading: true, mediaType: 'movie' },
-        { title: '💥 Action & Thrills', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🚀 Sci-Fi & Cyberpunk', movies: [], loading: true, mediaType: 'movie' },
-        { title: '😂 Comedy Hits', movies: [], loading: true, mediaType: 'movie' },
-        { title: '😱 Horror & Suspense', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🎭 Drama & Romance', movies: [], loading: true, mediaType: 'movie' },
-        { title: '🎨 Animation & Family', movies: [], loading: true, mediaType: 'movie' },
+        { title: `Recommended Movies for ${profileName}`, movies: [], loading: true, mediaType: 'movie', isRecommended: true },
+        { title: 'Trending Movies', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Popular Movies', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Blockbuster Hits', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Top Rated Movies', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Upcoming Releases', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Now Playing in Theaters', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Action & Thrills', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Sci-Fi & Cyberpunk', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Comedy Hits', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Horror & Suspense', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Drama & Romance', movies: [], loading: true, mediaType: 'movie' },
+        { title: 'Animation & Family', movies: [], loading: true, mediaType: 'movie' },
       ];
       setRows(initialRows);
 

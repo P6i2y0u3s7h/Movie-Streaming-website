@@ -41,20 +41,20 @@ export const TV_GENRES: Record<number, string> = {
 };
 
 export const HOME_ROWS = [
-  { title: '🔥 Trending Now', type: 'trending' },
-  { title: '🎬 Popular Movies', type: 'popular_movies' },
-  { title: '⭐ Top Rated', type: 'top_rated' },
-  { title: '🆕 Upcoming', type: 'upcoming' },
-  { title: '📺 Popular TV Shows', type: 'popular_tv' },
-  { title: '💥 Action', type: 'genre_movie', genreId: 28 },
-  { title: '🌋 Adventure', type: 'genre_movie', genreId: 12 },
-  { title: '😂 Comedy', type: 'genre_movie', genreId: 35 },
-  { title: '🎭 Drama', type: 'genre_movie', genreId: 18 },
-  { title: '😱 Horror', type: 'genre_movie', genreId: 27 },
-  { title: '🚀 Sci-Fi', type: 'genre_movie', genreId: 878 },
-  { title: '💕 Romance', type: 'genre_movie', genreId: 10749 },
-  { title: '🎨 Animation', type: 'genre_movie', genreId: 16 },
-  { title: '📽️ Documentary', type: 'genre_movie', genreId: 99 },
+  { title: 'Trending Now', type: 'trending' },
+  { title: 'Popular Movies', type: 'popular_movies' },
+  { title: 'Top Rated', type: 'top_rated' },
+  { title: 'Upcoming', type: 'upcoming' },
+  { title: 'Popular TV Shows', type: 'popular_tv' },
+  { title: 'Action', type: 'genre_movie', genreId: 28 },
+  { title: 'Adventure', type: 'genre_movie', genreId: 12 },
+  { title: 'Comedy', type: 'genre_movie', genreId: 35 },
+  { title: 'Drama', type: 'genre_movie', genreId: 18 },
+  { title: 'Horror', type: 'genre_movie', genreId: 27 },
+  { title: 'Sci-Fi', type: 'genre_movie', genreId: 878 },
+  { title: 'Romance', type: 'genre_movie', genreId: 10749 },
+  { title: 'Animation', type: 'genre_movie', genreId: 16 },
+  { title: 'Documentary', type: 'genre_movie', genreId: 99 },
 ];
 
 export const SORT_OPTIONS = [

@@ -27,8 +27,6 @@ const MovieRow: React.FC<MovieRowProps> = ({
   const [showRight, setShowRight] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  const isRec = isRecommended || title.toLowerCase().includes('recommended');
-  const headerGapClass = isRec ? 'gap-4 md:gap-5' : 'gap-3 sm:gap-3.5 md:gap-4';
 
   const checkScroll = useCallback(() => {
     const el = scrollRef.current;
@@ -54,7 +52,6 @@ const MovieRow: React.FC<MovieRowProps> = ({
   const scroll = (direction: 'left' | 'right') => {
     const el = scrollRef.current;
     if (!el) return;
-    // Scroll by ~75% of visible container width for smooth pagination
     const scrollAmount = Math.max(el.clientWidth * 0.75, 200);
     el.scrollBy({
       left: direction === 'left' ? -scrollAmount : scrollAmount,
@@ -62,16 +59,29 @@ const MovieRow: React.FC<MovieRowProps> = ({
     });
   };
 
+  const cleanTitle = title.replace(/^[\p{Emoji}\u200d\uFE0F\s]+/u, '').trim() || title;
+
   const content = (
-    <div className={`relative w-full flex flex-col ${headerGapClass}`}>
-      {/* Section Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="font-inter font-bold text-xl sm:text-[23px] md:text-[25px] text-white tracking-tight flex items-center gap-2">
-          {title}
-        </h2>
+    <div className="relative w-full flex flex-col gap-3 sm:gap-4">
+      {/* ── CineVault Signature Section Header ── */}
+      <div className="flex flex-col gap-1.5 select-none">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            {/* Signature Red Accent Pill */}
+            <span className="w-1 sm:w-1.5 h-5 sm:h-6 bg-gradient-to-b from-cv-red via-red-600 to-rose-700 rounded-full shadow-[0_0_10px_rgba(229,9,20,0.6)] flex-shrink-0" />
+            
+            <h2 className="font-inter font-black text-lg sm:text-[21px] md:text-[23px] text-white tracking-tight flex items-center gap-2.5">
+              {cleanTitle}
+            </h2>
+
+          </div>
+        </div>
+
+        {/* Signature Cinematic Light Streak */}
+        <div className="w-16 sm:w-24 h-[2px] bg-gradient-to-r from-cv-red/80 via-cv-red/25 to-transparent rounded-full ml-3.5 sm:ml-4" />
       </div>
 
-      {/* Carousel Track & Arrow Navigation Wrapper */}
+      {/* ── Carousel Track & Arrow Navigation Wrapper ── */}
       <div
         className="relative group/row"
         onMouseEnter={() => setIsHovered(true)}
@@ -81,7 +91,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
         <div
           className="absolute left-0 top-0 bottom-3 w-8 sm:w-12 md:w-16 pointer-events-none z-10 transition-opacity duration-300 rounded-l-xl"
           style={{
-            background: 'linear-gradient(to right, rgba(10,10,15,0.9) 0%, transparent 100%)',
+            background: 'linear-gradient(to right, rgba(8,8,12,0.95) 0%, transparent 100%)',
             opacity: showLeft ? 1 : 0,
           }}
         />
@@ -90,12 +100,12 @@ const MovieRow: React.FC<MovieRowProps> = ({
         <div
           className="absolute right-0 top-0 bottom-3 w-8 sm:w-12 md:w-16 pointer-events-none z-10 transition-opacity duration-300 rounded-r-xl"
           style={{
-            background: 'linear-gradient(to left, rgba(10,10,15,0.9) 0%, transparent 100%)',
+            background: 'linear-gradient(to left, rgba(8,8,12,0.95) 0%, transparent 100%)',
             opacity: showRight ? 1 : 0,
           }}
         />
 
-        {/* Left Navigation Arrow — 40-44px square, 12-16px inside edge */}
+        {/* Left Navigation Arrow */}
         <AnimatePresence>
           {showLeft && (
             <motion.button
@@ -104,8 +114,8 @@ const MovieRow: React.FC<MovieRowProps> = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('left')}
-              className={`absolute left-3 sm:left-3.5 md:left-4 top-[42%] -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
-                isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
+              className={`absolute left-2.5 sm:left-3.5 md:left-4 top-[42%] -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#08080C]/85 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-[0_4px_24px_rgba(0,0,0,0.85)] hover:shadow-[0_0_20px_rgba(229,9,20,0.55)] backdrop-blur-md transition-all duration-200 cursor-pointer ${
+                isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-85'
               }`}
               aria-label={`Scroll ${title} left`}
             >
@@ -114,7 +124,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Right Navigation Arrow — 40-44px square, 12-16px inside edge */}
+        {/* Right Navigation Arrow */}
         <AnimatePresence>
           {showRight && (
             <motion.button
@@ -123,8 +133,8 @@ const MovieRow: React.FC<MovieRowProps> = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
               onClick={() => scroll('right')}
-              className={`absolute right-3 sm:right-3.5 md:right-4 top-[42%] -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/80 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-xl backdrop-blur-md transition-colors cursor-pointer ${
-                isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-80'
+              className={`absolute right-2.5 sm:right-3.5 md:right-4 top-[42%] -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#08080C]/85 hover:bg-cv-red border border-white/20 hover:border-cv-red text-white flex items-center justify-center shadow-[0_4px_24px_rgba(0,0,0,0.85)] hover:shadow-[0_0_20px_rgba(229,9,20,0.55)] backdrop-blur-md transition-all duration-200 cursor-pointer ${
+                isHovered ? 'opacity-100' : 'opacity-0 sm:opacity-85'
               }`}
               aria-label={`Scroll ${title} right`}
             >

@@ -289,19 +289,18 @@ const ProfilesPage: React.FC = () => {
 
       {/* ── Top Header Bar (Safe from clock & battery) ── */}
       <header className="profiles-page-header">
-        {/* CineVault Brand Logo (Mobile: icon only, Desktop: icon + name) */}
+        {/* CineVault Brand Logo */}
         <button
           type="button"
           onClick={() => navigate('/home')}
-          className="flex items-center gap-2.5 hover:opacity-90 transition-opacity cursor-pointer leading-none"
+          className="flex items-center hover:opacity-90 transition-opacity cursor-pointer leading-none group"
           aria-label="CineVault home"
         >
-          <div className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] bg-cv-red rounded-xl sm:rounded-2xl flex items-center justify-center shadow-[0_0_18px_rgba(229,9,20,0.65)] flex-shrink-0">
-            <span className="text-white font-black text-xl sm:text-2xl leading-none">C</span>
-          </div>
-          <span className="font-inter font-black text-[22px] sm:text-[24px] tracking-tight text-white leading-none hidden sm:inline-block">
-            Cine<span className="text-cv-red">Vault</span>
-          </span>
+          <img
+            src="/logo.png"
+            alt="CineVault"
+            className="h-9 sm:h-11 md:h-12 w-auto object-contain drop-shadow-[0_2px_14px_rgba(229,9,20,0.4)]"
+          />
         </button>
       </header>
 
