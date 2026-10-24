@@ -73,7 +73,6 @@ const MovieRow: React.FC<MovieRowProps> = ({
             <h2 className="font-inter font-black text-lg sm:text-[21px] md:text-[23px] text-white tracking-tight flex items-center gap-2.5">
               {cleanTitle}
             </h2>
-
           </div>
         </div>
 
