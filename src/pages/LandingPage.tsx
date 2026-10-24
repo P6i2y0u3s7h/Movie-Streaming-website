@@ -21,18 +21,18 @@ const FeatureCard: React.FC<{
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 30 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      className="glass rounded-[20px] p-6 border border-white/5 hover:border-cv-red/30 transition-all group flex flex-col justify-start items-start min-h-[220px] sm:min-h-[245px] sm:h-[250px] lg:h-[268px] h-full"
+      className="cv-feature-card group"
     >
-      <div className="w-12 h-12 bg-cv-red/10 rounded-xl flex items-center justify-center mb-[15px] text-cv-red border border-cv-red/20 group-hover:bg-cv-red group-hover:text-white transition-all flex-shrink-0">
+      <div className="w-12 h-12 rounded-xl bg-[#20090d] border border-[#e50914]/25 flex items-center justify-center text-[#e50914] mb-4 flex-shrink-0 transition-colors duration-200">
         {icon}
       </div>
-      <h3 className="font-inter font-bold text-[20px] sm:text-[21px] text-white tracking-tight leading-[1.25] mb-[7px]">
+      <h3 className="font-inter font-bold text-[17px] sm:text-[18px] text-white tracking-tight leading-snug mb-2.5">
         {title}
       </h3>
-      <p className="text-white/60 text-[14.5px] sm:text-[15px] leading-[1.5]">
+      <p className="text-zinc-400 text-[15px] sm:text-[16px] leading-[1.5] m-0">
         {desc}
       </p>
     </motion.div>
@@ -95,47 +95,54 @@ const LandingPage: React.FC = () => {
         <div className="cv-container relative z-10 pt-[var(--header-height)] pb-12 w-full flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
           {/* Left: Text Content */}
           <div className="flex-1 flex flex-col items-start text-left">
-            {/* Badge */}
+            {/* 1. Badge (20–24px vertical space below, aligned to left edge) */}
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-8 border border-cv-red/30"
+              className="hero-badge inline-flex items-center gap-2.5 glass rounded-full px-4 py-2 border border-cv-red/30 select-none"
+              style={{ marginBottom: '20px' }}
             >
-              <span className="w-2 h-2 bg-cv-red rounded-full animate-pulse" />
-              <span className="text-sm font-medium text-white/80">Now streaming in 4K Ultra HD</span>
+              <span className="w-2 h-2 bg-cv-red rounded-full animate-pulse flex-shrink-0" />
+              <span className="text-xs sm:text-sm font-medium text-white/90 leading-none">
+                Now streaming in 4K Ultra HD
+              </span>
             </motion.div>
 
-            {/* Headline */}
+            {/* 2. Main Heading (12–16px space below, line-height 1.08, white + red) */}
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="font-inter font-black text-5xl md:text-6xl lg:text-7xl leading-tight mb-6"
+              className="hero-title font-inter font-black text-4xl sm:text-5xl md:text-6xl lg:text-[68px] text-white tracking-tight"
+              style={{ lineHeight: 1.08, marginBottom: '14px' }}
             >
               Your Universe of{' '}
-              <span className="gradient-text">Entertainment</span>
+              <span className="text-[#E50914] block">Entertainment</span>
             </motion.h1>
 
+            {/* 3. Description (16–20px space below, line-height 1.5, max-width ~620px) */}
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.25 }}
-              className="text-white/60 text-lg md:text-xl max-w-xl mb-10 leading-relaxed"
+              className="hero-description text-white/70 text-base sm:text-lg md:text-[19px] max-w-[620px] leading-relaxed"
+              style={{ lineHeight: 1.5, marginBottom: '18px' }}
             >
               Stream thousands of movies, TV shows, and originals in stunning quality. 
               Your premium entertainment destination, ad-free.
             </motion.p>
 
+            {/* 4. Action Buttons (16–20px gap, single horizontal line on desktop) */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex flex-col sm:flex-row items-start gap-4"
+              className="hero-actions flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-[18px] w-full sm:w-auto"
             >
               <button
                 onClick={() => navigate('/signup')}
-                className="btn-primary text-base !px-8 !py-4 shadow-lg shadow-cv-red/30"
+                className="btn-primary text-base !px-8 !py-4 shadow-lg shadow-cv-red/30 justify-center"
                 id="landing-get-started"
               >
                 <FiPlay size={20} fill="currentColor" />
@@ -143,18 +150,20 @@ const LandingPage: React.FC = () => {
               </button>
               <button
                 onClick={() => navigate('/login')}
-                className="btn-secondary text-base !px-8 !py-4"
+                className="btn-secondary text-base !px-8 !py-4 justify-center"
               >
                 <FiArrowRight size={20} />
                 Sign In
               </button>
             </motion.div>
 
+            {/* 5. Supporting Text (8–12px below buttons, left-aligned) */}
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="text-white/30 text-xs mt-6"
+              className="hero-supporting-text text-zinc-400 text-xs sm:text-[13px] text-left"
+              style={{ marginTop: '8px' }}
             >
               No credit card required. Cancel anytime.
             </motion.p>
@@ -228,63 +237,74 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="pt-10 sm:pt-14 pb-0">
-        <div className="cv-container">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-7">
-          {STATS.map(({ label, value, icon: Icon }, i) => (
-            <motion.div
-              key={label}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="glass rounded-[18px] border border-white/5 hover:border-cv-red/30 transition-all p-5 sm:p-6 min-h-[115px] lg:h-[120px] flex flex-col items-center justify-center relative text-center group"
-            >
-              <Icon size={22} className="text-cv-red absolute top-4 left-4" />
-              <div className="font-inter font-black text-3xl sm:text-[32px] text-white tracking-tight leading-none">{value}</div>
-              <div className="text-white/60 text-xs sm:text-sm mt-2 font-medium">{label}</div>
-            </motion.div>
-          ))}
+      {/* Statistics, Features & Section Heading */}
+      <section
+        className="relative pt-12 sm:pt-14 pb-14 sm:pb-16 bg-[#08080D] overflow-hidden"
+        style={{
+          background: 'radial-gradient(ellipse at 50% 25%, rgba(229,9,20,0.06) 0%, rgba(8,8,13,0) 70%), #08080D',
+        }}
+      >
+        <div className="cv-container px-4 sm:px-6 lg:px-8">
+          {/* 2. Statistics Section (4 cards in one row on desktop, 20px radius, 24px padding, 24px gaps, red upper-left icons, centered stat + label) */}
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 mb-8 sm:mb-9 lg:mb-9">
+            {STATS.map(({ label, value, icon: Icon }, i) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: i * 0.08 }}
+                className="cv-stat-card group"
+              >
+                <Icon size={24} className="text-[#E50914] absolute top-5 left-5 sm:top-6 sm:left-6 transition-transform duration-200 group-hover:scale-110" />
+                <div className="font-inter font-black text-3xl sm:text-[34px] lg:text-[36px] text-white tracking-tight leading-none mb-1.5">
+                  {value}
+                </div>
+                <div className="text-zinc-400 text-xs sm:text-[13.5px] font-medium tracking-normal">
+                  {label}
+                </div>
+              </motion.div>
+            ))}
           </div>
-        </div>
-      </section>
 
-      {/* Features */}
-      <section className="pt-9 sm:pt-9 lg:pt-[36px] pb-[18px]">
-        <div className="cv-container">
+          {/* 3. Section Heading (Centered, 28–36px below stats, 8–12px between heading & subtitle, 28–32px above features) */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-[26px] w-full flex flex-col items-center justify-center"
+            transition={{ duration: 0.5 }}
+            className="text-center mb-7 sm:mb-8 lg:mb-8 w-full flex flex-col items-center justify-center"
           >
-            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-[44px] lg:text-[48px] text-white tracking-tight leading-[1.15] mb-[9px] text-center">
-              Everything you <span className="text-cv-red inline align-baseline">love</span>
+            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-5xl lg:text-[50px] text-white tracking-tight leading-tight mb-2.5 text-center">
+              Everything you <span className="text-[#E50914] inline align-baseline">love</span>
             </h2>
-            <p className="text-white/60 max-w-[720px] mx-auto text-center text-base sm:text-[17px] md:text-[18px] leading-[1.5]">
+            <p className="text-zinc-400 max-w-[700px] mx-auto text-center text-base sm:text-lg lg:text-[19px] leading-relaxed">
               CineVault brings together the best content with the best technology.
             </p>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-7">
+
+          {/* 4. Feature Cards (4 cards in one row on desktop, 20px radius, 24–28px padding, min-height 240–260px) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
             {FEATURES.map((f, i) => (
-              <FeatureCard key={f.title} {...f} delay={i * 0.1} />
+              <FeatureCard key={f.title} {...f} delay={i * 0.08} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-4 text-white/40 text-sm border-t border-white/5">
-        <div className="cv-container flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="m-0 leading-normal">© 2024 CineVault. Powered by TMDB. For educational purposes only.</p>
+      {/* 5. Footer (Clean footer below feature cards, 20–24px vertical padding, subtle top border) */}
+      <footer className="py-6 text-zinc-500 text-xs sm:text-[13.5px] border-t border-white/[0.08] bg-[#08080D]">
+        <div className="cv-container px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <p className="m-0 leading-normal">
+            © 2024 CineVault. Powered by TMDB. For educational purposes only.
+          </p>
           <div className="flex items-center gap-3">
             <a
               href="https://github.com/P6i2y0u3s7h"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub Profile"
-              className="w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white hover:border-cv-red/50 transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.08] hover:border-[#E50914]/40 transition-all cursor-pointer"
             >
               <FiGithub size={16} />
             </a>
@@ -293,7 +313,7 @@ const LandingPage: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn Profile"
-              className="w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white hover:border-cv-red/50 transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.08] hover:border-[#E50914]/40 transition-all cursor-pointer"
             >
               <FiLinkedin size={16} />
             </a>

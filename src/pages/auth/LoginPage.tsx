@@ -142,7 +142,9 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#050508] text-white flex flex-col justify-between overflow-x-hidden selection:bg-[#E50914] selection:text-white">
+    <div
+      className="relative min-h-screen min-h-[100dvh] w-full bg-[#050508] text-white flex flex-col justify-between overflow-x-hidden overflow-y-auto selection:bg-[#E50914] selection:text-white"
+    >
       {/* ── 1. Cinematic Tilted Poster Collage Background ── */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none" aria-hidden="true">
         {/* Tilted Grid Container: -6deg angle from reference design */}
@@ -194,33 +196,35 @@ const LoginPage: React.FC = () => {
         <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[650px] h-[450px] bg-[#E50914]/[0.08] rounded-full blur-[140px]" />
       </div>
 
-      {/* ── 2. Header and Logo (Top-Left corner with generous spacing) ── */}
-      <header className="relative z-20 w-full pt-6 sm:pt-8 md:pt-9 px-6 sm:px-10 md:px-12 flex items-center justify-between">
-        <Link
-          to="/"
-          className="inline-flex items-center select-none group transition-transform duration-200 hover:scale-[1.02]"
-          aria-label="CineVault Home"
-        >
-          <img
-            src="/logo.png"
-            alt="CineVault"
-            className="h-9 sm:h-10 md:h-[42px] w-auto object-contain drop-shadow-[0_2px_12px_rgba(229,9,20,0.4)]"
-          />
-        </Link>
+      {/* ── 2. Header and Logo (Matching website header spacing: desktop ~28px left, ~20px top; tablet ~24px left, ~18px top; mobile ~16px left, ~14px top) ── */}
+      <header className="auth-header">
+        <div className="auth-header-container">
+          <Link
+            to="/"
+            className="auth-logo-link"
+            aria-label="CineVault Home"
+          >
+            <img
+              src="/logo.png"
+              alt="CineVault"
+              className="auth-logo-img"
+            />
+          </Link>
+        </div>
       </header>
 
-      {/* ── 3. Centered Login Card with max-width ~500-550px on desktop and 20-24px padding ── */}
-      <main className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-6 py-6 sm:py-10">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
+      {/* ── 3. Centered Login Card with max-width ~500-520px and clean responsive padding ── */}
+      <main className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-10 w-full my-auto">
+        <div
+          className="w-full bg-[#0c0c10]/92 backdrop-blur-2xl border border-white/[0.08] rounded-[14px] px-5 sm:px-6 py-7 sm:py-8 shadow-[0_25px_60px_rgba(0,0,0,0.92)] text-center relative z-20"
           style={{
             width: 'calc(100% - 32px)',
             maxWidth: '520px',
             boxSizing: 'border-box',
+            opacity: 1,
+            visibility: 'visible',
+            display: 'block',
           }}
-          className="w-full bg-[#0c0c10]/92 backdrop-blur-2xl border border-white/[0.08] rounded-[14px] px-5 sm:px-6 py-7 sm:py-8 shadow-[0_25px_60px_rgba(0,0,0,0.92)] text-center"
         >
           {/* 1. Sign In Heading */}
           <h1
@@ -441,11 +445,11 @@ const LoginPage: React.FC = () => {
               Sign up now
             </Link>
           </div>
-        </motion.div>
+        </div>
       </main>
 
       {/* ── 10. Minimalist Centered Footer ── */}
-      <footer className="relative z-20 w-full py-5 text-center text-xs text-zinc-500 select-none">
+      <footer className="relative z-20 w-full py-4 text-center text-xs text-zinc-500 select-none flex-shrink-0">
         <p>© 2024 CineVault. Powered by TMDB.</p>
       </footer>
     </div>

@@ -29,7 +29,9 @@ const FALLBACK_POSTERS = [
 
 const AuthLayout: React.FC<AuthLayoutProps> = ({ children, title, subtitle, cardClassName }) => {
   return (
-    <div className="relative min-h-screen w-full bg-[#07070a] text-white flex flex-col justify-between overflow-x-hidden selection:bg-cv-red selection:text-white">
+    <div
+      className="relative min-h-screen min-h-[100dvh] w-full bg-[#07070a] text-white flex flex-col justify-between overflow-x-hidden overflow-y-auto selection:bg-cv-red selection:text-white"
+    >
       {/* Background Poster Collage with Overlay */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none" aria-hidden="true">
         <div className="absolute -inset-10 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3 opacity-[0.24] filter blur-[0.8px] scale-[1.03]">
@@ -48,21 +50,30 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children, title, subtitle, card
         <div className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-cv-red/[0.10] rounded-full blur-[140px]" />
       </div>
 
-      {/* Header */}
-      <header className="relative z-20 w-full pt-6 sm:pt-8 md:pt-10 px-5 sm:px-9 md:px-12 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center select-none group transition-transform duration-200 hover:scale-[1.03]" aria-label="CineVault Home">
-          <img
-            src="/logo.png"
-            alt="CineVault"
-            className="h-10 sm:h-12 md:h-[50px] w-auto object-contain drop-shadow-[0_2px_16px_rgba(229,9,20,0.5)]"
-          />
-        </Link>
+      {/* Header (Matching website header spacing: desktop ~28px left, ~20px top; tablet ~24px left, ~18px top; mobile ~16px left, ~14px top) */}
+      <header className="auth-header">
+        <div className="auth-header-container">
+          <Link to="/" className="auth-logo-link" aria-label="CineVault Home">
+            <img
+              src="/logo.png"
+              alt="CineVault"
+              className="auth-logo-img"
+            />
+          </Link>
+        </div>
       </header>
 
       {/* Centered Card */}
-      <main className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+      <main className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-10 w-full my-auto">
         <div className="w-full max-w-[450px]">
-          <div className={`signup-card bg-[#0c0c12]/85 sm:bg-[#0c0c12]/90 backdrop-blur-xl border border-white/[0.08] rounded-xl sm:rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] ${cardClassName || ''}`}>
+          <div
+            className={`signup-card bg-[#0c0c12]/85 sm:bg-[#0c0c12]/90 backdrop-blur-xl border border-white/[0.08] rounded-xl sm:rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] ${cardClassName || ''}`}
+            style={{
+              opacity: 1,
+              visibility: 'visible',
+              display: 'block',
+            }}
+          >
             <div className="text-left">
               <h1 className="signup-heading font-inter font-black text-2xl sm:text-3xl text-white tracking-tight">{title}</h1>
               {subtitle && <p className="signup-subtitle text-white/60 text-[13.5px] sm:text-[14px] leading-relaxed">{subtitle}</p>}
@@ -73,7 +84,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children, title, subtitle, card
       </main>
 
       {/* Footer */}
-      <footer className="relative z-20 w-full py-6 px-6 sm:px-10 md:px-14 border-t border-white/[0.06] bg-[#07070a]/80 backdrop-blur-md">
+      <footer className="relative z-20 w-full py-5 px-6 sm:px-10 md:px-14 border-t border-white/[0.06] bg-[#07070a]/80 backdrop-blur-md flex-shrink-0">
         <div className="max-w-[1000px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
           <p className="order-2 sm:order-1">
             © {new Date().getFullYear()} CineVault. All rights reserved.

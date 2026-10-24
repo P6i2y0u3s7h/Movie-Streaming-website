@@ -1220,6 +1220,32 @@ button {
   box-shadow: 0 0 0 1px #E50914;
 }
 
+/* CineVault Landing Hero Spacing & Typography */
+.hero-badge {
+  margin-bottom: 20px;
+}
+
+.hero-title {
+  line-height: 1.08;
+  margin: 0 0 14px;
+}
+
+.hero-description {
+  line-height: 1.5;
+  margin: 0 0 18px;
+  max-width: 680px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-supporting-text {
+  margin-top: 8px;
+}
+
 /* CineVault Login Spacing Styles */
 .login-heading {
   margin: 0 0 10px;
@@ -3971,5 +3997,185 @@ button {
   color: #E50914;
   transform: translateX(2px);
 }
+
+/* ==========================================================================
+   CineVault Landing Page Hero Section
+   ========================================================================== */
+.hero-badge {
+  margin-bottom: 20px;
+}
+
+.hero-title {
+  line-height: 1.08;
+  margin: 0 0 14px;
+}
+
+.hero-description {
+  line-height: 1.5;
+  margin: 0 0 18px;
+  max-width: 680px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-supporting-text {
+  margin-top: 8px;
+}
+
+@media (max-width: 639px) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+}
+
+/* ==========================================================================
+   CineVault Landing Page Statistics & Features Cards
+   ========================================================================== */
+.cv-stat-card {
+  background: rgba(13, 13, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 125px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.cv-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(229, 9, 20, 0.35);
+  box-shadow: 0 8px 24px rgba(229, 9, 20, 0.14);
+}
+
+.cv-feature-card {
+  background: rgba(13, 13, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 245px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.cv-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(229, 9, 20, 0.4);
+  box-shadow: 0 10px 30px rgba(229, 9, 20, 0.16);
+}
+
+@media (max-width: 639px) {
+  .cv-stat-card {
+    padding: 20px;
+    min-height: 115px;
+    border-radius: 18px;
+  }
+  .cv-feature-card {
+    padding: 22px 20px;
+    min-height: 220px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-stat-card,
+  .cv-feature-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   CineVault Authentication Pages Header & Logo (Sign In & Create Account)
+   ========================================================================== */
+.auth-header {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background: transparent;
+  padding: 14px 16px;
+}
+
+.auth-header-container {
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+.auth-logo-link {
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.auth-logo-link:hover {
+  transform: scale(1.02);
+}
+
+.auth-logo-img {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 12px rgba(229, 9, 20, 0.4));
+}
+
+@media (min-width: 640px) {
+  .auth-header {
+    padding: 18px 24px;
+  }
+  .auth-logo-img {
+    height: 42px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .auth-header {
+    padding: 20px 28px;
+  }
+  .auth-logo-img {
+    height: 46px;
+  }
+}
+
+
+
 
 
