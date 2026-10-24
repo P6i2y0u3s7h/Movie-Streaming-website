@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiArrowLeft, FiPlay, FiPause, FiVolume2, FiVolumeX,
@@ -7,7 +7,13 @@ import {
   FiSettings, FiList
 } from 'react-icons/fi';
 import YouTubeVideo from 'youtube-video-element/react';
-import { getMovieDetails, getTVDetails, getTrailer } from '../services/tmdb';
+import {
+  getMovieDetails,
+  getTVDetails,
+  getTrailer,
+  getMovieVideos,
+  getTVVideos
+} from '../services/tmdb';
 import { updateContinueWatching } from '../firebase/firestore';
 import { useAuth } from '../contexts/AuthContext';
 import { useProfile } from '../contexts/ProfileContext';
@@ -17,10 +23,12 @@ import type { Movie, Video } from '../types';
 const WatchPage: React.FC = () => {
   const { type = 'movie', id } = useParams<{ type: string; id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser } = useAuth();
   const { activeProfile } = useProfile();
   const { addToHistory } = useWatchHistory();
-  const [media, setMedia] = useState<Movie | null>(null);
+  const initialMedia = (location.state as { movie?: Movie })?.movie || null;
+  const [media, setMedia] = useState<Movie | null>(initialMedia);
   const [trailer, setTrailer] = useState<Video | null>(null);
   const [loading, setLoading] = useState(true);
   const [playing, setPlaying] = useState(true);
@@ -40,16 +48,35 @@ const WatchPage: React.FC = () => {
   useEffect(() => {
     if (!id) return;
     hasSavedHistoryRef.current = false;
-    const fetch = type === 'tv' ? getTVDetails : getMovieDetails;
-    fetch(Number(id))
-      .then((data: Movie) => {
+    setLoading(true);
+
+    const fetchDetails = type === 'tv' ? getTVDetails : getMovieDetails;
+    const fetchVideos = type === 'tv' ? getTVVideos : getMovieVideos;
+
+    fetchDetails(Number(id))
+      .then(async (data: Movie) => {
         setMedia(data);
-        if (data.videos?.results) {
-          const t = getTrailer(data.videos.results);
+        let t = data.videos?.results ? getTrailer(data.videos.results) : null;
+        if (!t) {
+          try {
+            const vData = await fetchVideos(Number(id));
+            t = getTrailer(vData?.results || []) || null;
+          } catch {
+            // ignore
+          }
+        }
+        setTrailer(t || null);
+      })
+      .catch(async (err) => {
+        console.error('Failed to fetch details:', err);
+        try {
+          const vData = await fetchVideos(Number(id));
+          const t = getTrailer(vData?.results || []);
           if (t) setTrailer(t);
+        } catch {
+          // ignore
         }
       })
-      .catch(console.error)
       .finally(() => setLoading(false));
   }, [id, type]);
 

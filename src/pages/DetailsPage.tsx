@@ -184,7 +184,7 @@ const DetailsPage: React.FC = () => {
               {/* Action buttons: 8px from director, 16px gap between buttons */}
               <div className="details-hero-actions">
                 <motion.button
-                  onClick={() => navigate(`/watch/${type}/${media.id}`)}
+                  onClick={() => navigate(`/watch/${type}/${media.id}`, { state: { movie: media } })}
                   className="details-btn-base details-btn-play"
                   whileHover={{ scale: 1.03, translateY: -2 }}
                   whileTap={{ scale: 0.98, translateY: 0 }}

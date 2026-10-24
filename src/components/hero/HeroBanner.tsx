@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiPlay, FiInfo, FiStar, FiClock, FiLoader } from 'react-icons/fi';
+import { FiPlay, FiInfo, FiStar, FiClock } from 'react-icons/fi';
 import { getBackdropUrl } from '../../services/tmdb';
 import { formatRuntime, formatYear, MOVIE_GENRES } from '../../utils';
 import type { Movie } from '../../types';
-import useTrailer from '../../hooks/useTrailer';
-import TrailerModal from '../common/TrailerModal';
 
 interface HeroBannerProps {
   movies: Movie[];
@@ -17,7 +15,6 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imgLoaded, setImgLoaded] = useState(false);
   const navigate = useNavigate();
-  const { trailerKey, trailerOpen, loading: trailerLoading, openTrailer, closeTrailer } = useTrailer();
 
   const featured = movies.slice(0, 5);
   const current = featured[currentIndex];
@@ -37,12 +34,25 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
 
   if (!current) return null;
 
-  const type = mediaType;
+  const type = current.media_type || mediaType || 'movie';
   const title = current.title || current.name || '';
   const year = formatYear(current.release_date || current.first_air_date);
-  const genres = current.genre_ids?.slice(0, 3).map(id => MOVIE_GENRES[id]).filter(Boolean);
-  const handlePlay = () => openTrailer(current.id, type, current);
-  const handleInfo = () => navigate(`/${type}/${current.id}`);
+  const genres = current.genre_ids?.slice(0, 3).map((id) => MOVIE_GENRES[id]).filter(Boolean);
+
+  // Directly triggers working trailer playback via the shared WatchPage player
+  const handlePlay = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!current?.id) return;
+    const targetType = current.media_type || mediaType || 'movie';
+    navigate(`/watch/${targetType}/${current.id}`, { state: { movie: current } });
+  };
+
+  const handleInfo = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!current?.id) return;
+    const targetType = current.media_type || mediaType || 'movie';
+    navigate(`/${targetType}/${current.id}`);
+  };
 
   return (
     <>
@@ -57,7 +67,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
             exit={{ opacity: 0 }}
             transition={{
               opacity: { duration: 1 },
-              scale: { duration: 8, ease: 'easeOut' }
+              scale: { duration: 8, ease: 'easeOut' },
             }}
           >
             <img
@@ -126,24 +136,22 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
                 <div className="hero-cta-group">
                   <motion.button
                     onClick={handlePlay}
-                    disabled={trailerLoading}
-                    className="hero-btn-primary"
+                    className="hero-btn-primary cursor-pointer"
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.98 }}
                     id="hero-play-btn"
+                    aria-label={`Play trailer for ${title}`}
                   >
-                    {trailerLoading ? (
-                      <FiLoader size={20} className="animate-spin" />
-                    ) : (
-                      <FiPlay size={20} fill="currentColor" />
-                    )}
-                    <span>{trailerLoading ? 'Loading…' : 'Play Now'}</span>
+                    <FiPlay size={20} fill="currentColor" />
+                    <span>Play Now</span>
                   </motion.button>
                   <motion.button
                     onClick={handleInfo}
-                    className="hero-btn-secondary"
+                    className="hero-btn-secondary cursor-pointer"
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.98 }}
+                    id="hero-info-btn"
+                    aria-label={`More info for ${title}`}
                   >
                     <FiInfo size={20} />
                     <span>More Info</span>
@@ -175,9 +183,6 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
         {/* Bottom fade */}
         <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-cv-dark to-transparent z-0 pointer-events-none" />
       </div>
-
-      {/* Trailer Modal */}
-      <TrailerModal isOpen={trailerOpen} trailerKey={trailerKey} onClose={closeTrailer} />
     </>
   );
 };
