@@ -10,6 +10,7 @@ import { WatchHistoryProvider } from './contexts/WatchHistoryContext';
 
 // Protected Route Wrapper
 import ProtectedRoute from './components/common/ProtectedRoute';
+import CinematicIntro from './components/common/CinematicIntro';
 
 // Lazy-loaded Pages for Route Code-Splitting
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -39,6 +40,8 @@ const PageFallback: React.FC = () => (
 const App: React.FC = () => {
   return (
     <Router>
+      {/* Cinematic Netflix-style Logo Intro on first session launch */}
+      <CinematicIntro />
       <AuthProvider>
         <ProfileProvider>
           <FavoritesProvider>
