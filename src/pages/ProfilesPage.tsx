@@ -22,12 +22,12 @@ const AVATAR_PRESETS = [
   },
   {
     id: '2',
-    name: 'Frog Orange',
-    label: 'FROG ORANGE',
-    url: 'https://api.dicebear.com/7.x/fun-emoji/svg?seed=Froggy&backgroundColor=ea580c',
-    gradient: 'from-[#f97316] via-[#ea580c] to-[#c2410c]',
-    glowColor: 'rgba(234, 88, 12, 0.7)',
-    emoji: '🍊 🐸',
+    name: 'Frog Pink',
+    label: 'FROG PINK',
+    url: 'https://api.dicebear.com/7.x/fun-emoji/svg?seed=FrogPink&backgroundColor=db2777',
+    gradient: 'from-[#ec4899] via-[#db2777] to-[#be185d]',
+    glowColor: 'rgba(219, 39, 119, 0.7)',
+    emoji: '🌸 🐸',
   },
   {
     id: '3',
@@ -114,6 +114,9 @@ const getDisplayName = (name: string, index: number) => {
   if (index === 0 && (!name || name === 'P' || name === 'Default Profile')) {
     return 'Player 1';
   }
+  if (index === 1 && (!name || name === 'Hhh' || name === 'Profile 2')) {
+    return 'Player 2';
+  }
   return name;
 };
 
@@ -189,7 +192,7 @@ const ProfilesPage: React.FC = () => {
 
   if (authLoading || profilesLoading) {
     return (
-      <div className="min-h-[100dvh] bg-[#070709] flex items-center justify-center font-inter">
+      <div className="profiles-page-container flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-cv-red border-t-transparent rounded-full animate-spin" />
           <p className="text-white/50 text-sm">Loading Profiles…</p>
@@ -277,74 +280,80 @@ const ProfilesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#070709] flex flex-col justify-between items-center px-6 pt-7 sm:pt-9 pb-8 sm:pb-10 relative overflow-x-hidden font-inter select-none box-border">
+    <div className="profiles-page-container">
       {/* Ambient subtle glow */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-red-600/[0.035] rounded-full blur-[100px] pointer-events-none"
         aria-hidden="true"
       />
 
-      {/* ── Top Header Bar ── */}
-      <header className="w-full max-w-[340px] flex items-center justify-between z-10 flex-shrink-0">
-        {/* Verse Red Logo */}
+      {/* ── Top Header Bar (Safe from clock & battery) ── */}
+      <header className="profiles-page-header">
+        {/* CineVault Brand Logo (Mobile: icon only, Desktop: icon + name) */}
         <button
           type="button"
           onClick={() => navigate('/home')}
-          className="font-extrabold text-[28px] sm:text-[30px] text-[#E50914] tracking-tight hover:opacity-90 transition-opacity cursor-pointer leading-none"
-          aria-label="Verse home"
+          className="flex items-center gap-2.5 hover:opacity-90 transition-opacity cursor-pointer leading-none"
+          aria-label="CineVault home"
         >
-          Verse
-        </button>
-
-        {/* Right Status Pill with Green Dot and Mini Avatar */}
-        <div className="flex items-center gap-2.5 h-[36px] px-3.5 rounded-full bg-[#111217] border border-white/[0.14] shadow-sm select-none">
-          <span className="w-[7px] h-[7px] rounded-full bg-[#22c55e] shadow-[0_0_8px_#22c55e]" />
-          <div className="w-[22px] h-[22px] rounded-full bg-[#059669] flex items-center justify-center text-[10px] overflow-hidden select-none">
-            <span>🐸</span>
+          <div className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] bg-cv-red rounded-xl sm:rounded-2xl flex items-center justify-center shadow-[0_0_18px_rgba(229,9,20,0.65)] flex-shrink-0">
+            <span className="text-white font-black text-xl sm:text-2xl leading-none">C</span>
           </div>
-        </div>
+          <span className="font-inter font-black text-[22px] sm:text-[24px] tracking-tight text-white leading-none hidden sm:inline-block">
+            Cine<span className="text-cv-red">Vault</span>
+          </span>
+        </button>
       </header>
 
       {/* ── Central Content Area ── */}
-      <main className="w-full max-w-[340px] flex flex-col items-center z-10 my-auto py-6">
+      <main className="profiles-page-main">
 
         {/* Heading: Choose Your Universe */}
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="text-center mb-9"
+          className="text-center mb-6 sm:mb-8"
         >
-          <h1 className="font-extrabold text-[34px] sm:text-[38px] text-white tracking-tight leading-[1.12]">
+          <h1 className="font-extrabold text-[30px] sm:text-[40px] md:text-[46px] text-white tracking-tight leading-[1.12]">
             {isManageMode ? (
               <>
-                Manage Your
-                <br />
-                Universe
+                <span className="sm:hidden">
+                  Manage Your
+                  <br />
+                  Universe
+                </span>
+                <span className="hidden sm:inline">Manage Your Universe</span>
               </>
             ) : (
               <>
-                Choose Your
-                <br />
-                Universe
+                <span className="sm:hidden">
+                  Choose Your
+                  <br />
+                  Universe
+                </span>
+                <span className="hidden sm:inline">Choose Your Universe</span>
               </>
             )}
           </h1>
-          <p className="text-zinc-400 text-[14.5px] font-normal mt-3 max-w-[270px] mx-auto leading-relaxed">
-            {isManageMode
-              ? 'Select a profile to edit its settings, avatar, or remove it.'
-              : (
-                <>
+          <p className="text-zinc-400 text-[13.5px] sm:text-[15px] font-normal mt-2 sm:mt-2.5 max-w-[270px] sm:max-w-none mx-auto leading-relaxed">
+            {isManageMode ? (
+              'Select a profile to edit its settings, avatar, or remove it.'
+            ) : (
+              <>
+                <span className="sm:hidden">
                   Continue your personalized streaming
                   <br />
                   experience.
-                </>
-              )}
+                </span>
+                <span className="hidden sm:inline">Continue your personalized streaming experience.</span>
+              </>
+            )}
           </p>
         </motion.div>
 
-        {/* ── Profile Cards 2-Column Grid ── */}
-        <div className="grid grid-cols-2 gap-5 w-full">
+        {/* ── Profile Cards Flexible Layout ── */}
+        <div className="profiles-page-grid">
           {profiles.map((profile, i) => {
             const preset = getPresetForProfile(profile, i);
             const displayName = getDisplayName(profile.name, i);
@@ -354,24 +363,24 @@ const ProfilesPage: React.FC = () => {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.05, type: 'spring', stiffness: 280, damping: 24 }}
-                className="flex flex-col items-center group cursor-pointer"
+                className="profiles-card-item group"
                 onClick={() => handleProfileClick(profile)}
               >
                 {/* Square Card Container */}
                 <div
-                  className={`relative w-full aspect-square rounded-[22px] p-3 pb-2.5 flex flex-col justify-between items-center transition-all duration-200 group-hover:scale-105 select-none overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.45)] bg-gradient-to-br ${preset.gradient}`}
+                  className={`profiles-card-box bg-gradient-to-br ${preset.gradient}`}
                 >
                   {/* Top space with optional Kids badge */}
-                  <div className="w-full flex justify-end h-3.5">
+                  <div className="w-full flex justify-end h-3">
                     {profile.isKidsProfile && (
-                      <span className="text-[8.5px] font-black uppercase tracking-wider bg-black/40 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">
+                      <span className="text-[8px] font-black uppercase tracking-wider bg-black/40 text-white px-1.5 py-0.5 rounded-full backdrop-blur-sm">
                         Kids
                       </span>
                     )}
                   </div>
 
                   {/* Centered Emoji icon */}
-                  <div className="flex-1 flex items-center justify-center text-3xl sm:text-[34px] select-none drop-shadow-md">
+                  <div className="flex-1 flex items-center justify-center text-3xl select-none drop-shadow-md">
                     {preset.emoji}
                   </div>
 
@@ -383,15 +392,15 @@ const ProfilesPage: React.FC = () => {
                   {/* Manage mode overlay */}
                   {isManageMode && (
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
-                      <div className="w-10 h-10 rounded-full border-2 border-white/90 bg-black/50 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        <FiEdit2 size={16} />
+                      <div className="w-9 h-9 rounded-full border-2 border-white/90 bg-black/50 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <FiEdit2 size={15} />
                       </div>
                     </div>
                   )}
                 </div>
 
                 {/* Profile Name underneath card */}
-                <span className="mt-3.5 text-[15px] font-medium text-zinc-300 group-hover:text-white transition-colors text-center truncate max-w-full">
+                <span className="mt-3 text-[14.5px] font-medium text-zinc-300 group-hover:text-white transition-colors text-center truncate max-w-full">
                   {displayName}
                 </span>
               </motion.div>
@@ -404,15 +413,15 @@ const ProfilesPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: profiles.length * 0.05 }}
-              className="flex flex-col items-center group cursor-pointer"
+              className="profiles-card-item group"
               onClick={openAddModal}
             >
-              <div className="w-full aspect-square rounded-[22px] bg-[#101116] border border-white/[0.12] flex flex-col items-center justify-center transition-all duration-200 group-hover:border-white/30 group-hover:bg-[#15161d] shadow-[0_8px_24px_rgba(0,0,0,0.3)]">
-                <div className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white/60 group-hover:text-white group-hover:border-white/50 transition-colors">
-                  <FiPlus size={22} strokeWidth={2.2} />
+              <div className="profiles-add-box">
+                <div className="w-11 h-11 rounded-full border border-white/30 flex items-center justify-center text-white/60 group-hover:text-white group-hover:border-white/50 transition-colors">
+                  <FiPlus size={20} strokeWidth={2.2} />
                 </div>
               </div>
-              <span className="mt-3.5 text-[15px] font-medium text-zinc-400 group-hover:text-zinc-300 transition-colors text-center">
+              <span className="mt-3 text-[14.5px] font-medium text-zinc-400 group-hover:text-zinc-300 transition-colors text-center">
                 Add Profile
               </span>
             </motion.div>
@@ -421,41 +430,24 @@ const ProfilesPage: React.FC = () => {
 
       </main>
 
-      {/* ── Bottom Controls Row ── */}
-      <footer className="w-full max-w-[340px] flex items-center justify-center relative z-10 flex-shrink-0 mt-4">
-        {/* Bottom Left Device Icon Button: ( [ ] ) */}
-        <button
-          type="button"
-          onClick={() => toast('Device connected: Mobile')}
-          className="absolute left-0 w-12 h-12 rounded-full bg-[#111217] border border-white/[0.18] flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 hover:bg-white/10 transition-all shadow-md active:scale-95 cursor-pointer"
-          aria-label="Device information"
-          title="Device: Mobile"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 9.5c-.6.8-.6 2.2 0 3" />
-            <rect x="7" y="6" width="10" height="12" rx="2" />
-            <line x1="10.5" y1="15" x2="13.5" y2="15" />
-            <path d="M20 9.5c.6.8.6 2.2 0 3" />
-          </svg>
-        </button>
-
+      {/* ── Bottom Controls Row (Pinned at bottom) ── */}
+      <footer className="profiles-page-footer">
         {/* Centered Manage Profiles Pill Button */}
         <button
           type="button"
           onClick={() => setIsManageMode(!isManageMode)}
-          className={`h-[48px] px-8 rounded-full border text-[14.5px] font-medium transition-all active:scale-95 cursor-pointer select-none ${
-            isManageMode
-              ? 'bg-white text-black border-white hover:bg-white/90 shadow-[0_0_20px_rgba(255,255,255,0.3)]'
-              : 'bg-[#111217] text-zinc-300 border-white/[0.18] hover:bg-white/10 hover:border-white/30 hover:text-white'
+          className={`profiles-manage-btn ${
+            isManageMode ? 'profiles-manage-btn--active' : ''
           }`}
+          style={{
+            minWidth: isManageMode ? '180px' : '240px',
+            paddingLeft: '44px',
+            paddingRight: '44px',
+            height: '52px',
+            borderRadius: '9999px',
+            boxSizing: 'border-box',
+            whiteSpace: 'nowrap',
+          }}
         >
           {isManageMode ? 'Done' : 'Manage Profiles'}
         </button>
