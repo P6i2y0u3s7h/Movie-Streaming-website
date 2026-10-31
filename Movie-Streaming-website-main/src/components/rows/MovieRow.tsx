@@ -52,7 +52,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
   const scroll = (direction: 'left' | 'right') => {
     const el = scrollRef.current;
     if (!el) return;
-    const scrollAmount = Math.max(el.clientWidth * 0.75, 200);
+    const scrollAmount = el.clientWidth;
     el.scrollBy({
       left: direction === 'left' ? -scrollAmount : scrollAmount,
       behavior: 'smooth',
@@ -151,7 +151,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
             Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="movie-card-wrapper flex-shrink-0 w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px]"
+                className="movie-card-wrapper flex-shrink-0 w-[calc((100%-16px)/2)] xs:w-[calc((100%-32px)/3)] md:w-[calc((100%-32px)/3)] lg:w-[calc((100%-64px)/5)] xl:w-[calc((100%-80px)/6)]"
               >
                 <MovieCardSkeleton />
               </div>
@@ -160,7 +160,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
             movies.map((movie) => (
               <div
                 key={movie.id}
-                className="movie-card-wrapper flex-shrink-0 w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px]"
+                className="movie-card-wrapper flex-shrink-0 w-[calc((100%-16px)/2)] xs:w-[calc((100%-32px)/3)] md:w-[calc((100%-32px)/3)] lg:w-[calc((100%-64px)/5)] xl:w-[calc((100%-80px)/6)]"
               >
                 <MovieCard movie={movie} mediaType={mediaType} />
               </div>

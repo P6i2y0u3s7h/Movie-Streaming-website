@@ -1913,12 +1913,12 @@ button {
 }
 
 /* =====================================================
-   Movie Row Carousel Track — Consistent Spacing
+   Movie Row Carousel Track — Consistent Spacing (12-16px)
    ===================================================== */
 .movie-row-track {
   display: flex;
   flex-direction: row;
-  gap: 16px; /* Mobile: 12-16px */
+  gap: 16px; /* Spacing between cards: 12-16px */
   overflow-x: auto;
   /*
    * overflow-y: visible allows scaled cards to visually overflow
@@ -1934,12 +1934,13 @@ button {
   padding-top: 8px;
   padding-bottom: 12px;
   scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
 }
 
 @media (min-width: 768px) {
   .movie-row-track {
-    gap: 20px; /* Tablet: 16-20px */
+    gap: 16px; /* Consistent spacing: 12-16px */
     padding-top: 10px;
     padding-bottom: 14px;
   }
@@ -1947,7 +1948,7 @@ button {
 
 @media (min-width: 1024px) {
   .movie-row-track {
-    gap: 24px; /* Desktop: 20-24px */
+    gap: 16px; /* Consistent spacing: 12-16px */
     padding-top: 12px;
     padding-bottom: 16px;
   }
@@ -2053,7 +2054,7 @@ button {
   }
 }
 
-/* Ensure card wrapper children don't shrink unexpectedly */
+/* Ensure card wrapper children don't shrink unexpectedly and maintain responsive distribution */
 .movie-card-wrapper {
   flex-shrink: 0;
   min-width: 0;
@@ -2064,6 +2065,30 @@ button {
    * context and the z-index might not propagate correctly.
    */
   isolation: isolate;
+  scroll-snap-align: start;
+  /* Mobile default (< 475px): 2 complete cards without overflow */
+  width: calc((100% - 16px) / 2);
+}
+
+/* Mobile where screen width permits (>= 475px) & Tablet: exactly 3 complete cards */
+@media (min-width: 475px) {
+  .movie-card-wrapper {
+    width: calc((100% - 32px) / 3);
+  }
+}
+
+/* Desktop: 5 complete cards (1024px - 1279px) */
+@media (min-width: 1024px) {
+  .movie-card-wrapper {
+    width: calc((100% - 64px) / 5);
+  }
+}
+
+/* Desktop Wide: 6 complete cards (>= 1280px) */
+@media (min-width: 1280px) {
+  .movie-card-wrapper {
+    width: calc((100% - 80px) / 6);
+  }
 }
 
 /* Movie section-to-section vertical gap (controlled by parent container) */
