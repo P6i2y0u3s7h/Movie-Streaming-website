@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiX } from 'react-icons/fi';
-import YouTubeVideo from 'youtube-video-element/react';
 
 interface TrailerModalProps {
   isOpen: boolean;
@@ -70,11 +69,12 @@ const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose
               style={{ paddingTop: '56.25%' }}
             >
               <div className="absolute inset-0">
-                <YouTubeVideo
-                  src={`https://www.youtube.com/watch?v=${trailerKey}`}
-                  autoplay
-                  controls
-                  style={{ width: '100%', height: '100%', border: 'none' }}
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : '')}&rel=0&modestbranding=1`}
+                  title="Trailer"
+                  className="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
                 />
               </div>
             </div>

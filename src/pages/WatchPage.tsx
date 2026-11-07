@@ -198,7 +198,7 @@ const WatchPage: React.FC = () => {
         <div className="w-full h-screen">
           <YouTubeVideo
             ref={playerRef}
-            src={`https://www.youtube.com/watch?v=${trailer.key}`}
+            src={`https://www.youtube-nocookie.com/watch?v=${trailer.key}`}
             autoplay={playing}
             muted={muted}
             controls={false}
