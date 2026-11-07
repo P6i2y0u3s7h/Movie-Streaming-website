@@ -5,22 +5,22 @@ import {
   FiArrowLeft, FiPlay, FiPause, FiVolume2, FiVolumeX,
   FiMaximize, FiMinimize, FiSkipForward, FiSkipBack,
   FiSettings, FiList
- } from 'react-icons/fi';
- import YouTubeVideo from 'youtube-video-element/react';
- import {
+} from 'react-icons/fi';
+import {
   getMovieDetails,
   getTVDetails,
   getTrailer,
   getMovieVideos,
   getTVVideos
- } from '../services/tmdb';
- import { updateContinueWatching } from '../firebase/firestore';
- import { useAuth } from '../contexts/AuthContext';
- import { useProfile } from '../contexts/ProfileContext';
- import { useWatchHistory } from '../contexts/WatchHistoryContext';
- import type { Movie, Video } from '../types';
+} from '../services/tmdb';
+import { updateContinueWatching } from '../firebase/firestore';
+import { useAuth } from '../contexts/AuthContext';
+import { useProfile } from '../contexts/ProfileContext';
+import { useWatchHistory } from '../contexts/WatchHistoryContext';
+import { initYouTubePlayer } from '../services/youtubeApi';
+import type { Movie, Video } from '../types';
 
- const WatchPage: React.FC = () => {
+const WatchPage: React.FC = () => {
   const { type = 'movie', id } = useParams<{ type: string; id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,8 +40,7 @@ import {
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
   const controlsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // youtube-video-element ref
-  const playerRef = useRef<any>(null);
+  const ytPlayerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hasSavedHistoryRef = useRef<boolean>(false);
 
@@ -80,36 +79,147 @@ import {
       .finally(() => setLoading(false));
   }, [id, type]);
 
-  // Save watch history when movie is loaded / begins playback
+  // Initialize YouTube Player via official IFrame API with proper origin
   useEffect(() => {
-    if (media && media.id && !hasSavedHistoryRef.current) {
-      hasSavedHistoryRef.current = true;
-      addToHistory({
-        movieId: media.id,
-        mediaType: (type as 'movie' | 'tv') || 'movie',
-        title: media.title || media.name || 'Untitled',
-        poster_path: media.poster_path ?? null,
-        backdrop_path: media.backdrop_path ?? null,
-        progress: 0,
-      }).catch((err) => {
-        console.warn('Failed to add to watch history:', err);
-      });
-    }
-  }, [media, type, addToHistory]);
+    if (!trailer?.key) return;
 
+    let destroyed = false;
+    let timer: ReturnType<typeof setInterval>;
+
+    const init = async () => {
+      try {
+        const player = await initYouTubePlayer('youtube-player-mount', trailer.key, {
+          autoplay: true,
+          controls: false,
+          muted,
+          onReady: (p) => {
+            if (destroyed) {
+              try { p.destroy?.(); } catch {}
+              return;
+            }
+            ytPlayerRef.current = p;
+            try {
+              p.setVolume?.(volume * 100);
+              if (muted) p.mute?.(); else p.unMute?.();
+              const dur = p.getDuration?.() || 0;
+              if (dur > 0) setDuration(dur);
+            } catch {}
+          },
+          onStateChange: (event) => {
+            if (destroyed) return;
+            // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
+            if (event.data === 1) {
+              setPlaying(true);
+              if (media && media.id && !hasSavedHistoryRef.current) {
+                hasSavedHistoryRef.current = true;
+                addToHistory({
+                  movieId: media.id,
+                  mediaType: (type as 'movie' | 'tv') || 'movie',
+                  title: media.title || media.name || 'Untitled',
+                  poster_path: media.poster_path ?? null,
+                  backdrop_path: media.backdrop_path ?? null,
+                  progress: 0,
+                }).catch(() => {});
+              }
+            } else if (event.data === 2 || event.data === 0) {
+              setPlaying(false);
+            }
+          },
+        });
+
+        if (!destroyed) {
+          ytPlayerRef.current = player;
+        }
+      } catch (err) {
+        console.warn('YouTube Player initialization notice:', err);
+      }
+    };
+
+    init();
+
+    // Tracking interval for progress, duration, and buffered status
+    timer = setInterval(() => {
+      const p = ytPlayerRef.current;
+      if (!p || typeof p.getCurrentTime !== 'function') return;
+
+      try {
+        const cur = p.getCurrentTime() || 0;
+        const dur = p.getDuration() || 0;
+        const loaded = p.getVideoLoadedFraction() || 0;
+
+        setProgress(cur);
+        if (dur > 0) {
+          setDuration(dur);
+          setBuffered(loaded * dur);
+        }
+
+        if (media && Math.floor(cur) > 0 && Math.floor(cur) % 30 === 0) {
+          const calculatedProgress = dur > 0 ? Math.min(100, Math.round((cur / dur) * 100)) : 0;
+          addToHistory({
+            movieId: media.id,
+            mediaType: (type as 'movie' | 'tv') || 'movie',
+            title: media.title || media.name || '',
+            poster_path: media.poster_path ?? null,
+            backdrop_path: media.backdrop_path ?? null,
+            progress: calculatedProgress,
+          }).catch(() => {});
+
+          if (currentUser) {
+            updateContinueWatching(currentUser.uid, {
+              movieId: media.id,
+              mediaType: type as 'movie' | 'tv',
+              title: media.title || media.name || '',
+              poster_path: media.poster_path,
+              backdrop_path: media.backdrop_path,
+              currentTime: cur,
+              duration: dur,
+            }).catch(() => {});
+          }
+        }
+      } catch {
+        // state changes in transition
+      }
+    }, 250);
+
+    return () => {
+      destroyed = true;
+      clearInterval(timer);
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        ytPlayerRef.current = null;
+      }
+    };
+  }, [trailer?.key, media, type, currentUser, addToHistory]);
+
+  // Sync play/pause with player
   useEffect(() => {
-    if (!playerRef.current) return;
-    if (playing) {
-      playerRef.current.play?.().catch(() => {});
-    } else {
-      playerRef.current.pause?.();
-    }
+    const p = ytPlayerRef.current;
+    if (!p || typeof p.playVideo !== 'function') return;
+    try {
+      if (playing) {
+        p.playVideo();
+      } else {
+        p.pauseVideo();
+      }
+    } catch {}
   }, [playing]);
 
+  // Sync volume/mute with player
   useEffect(() => {
-    if (!playerRef.current) return;
-    playerRef.current.muted = muted;
-    playerRef.current.volume = volume;
+    const p = ytPlayerRef.current;
+    if (!p || typeof p.setVolume !== 'function') return;
+    try {
+      p.setVolume(volume * 100);
+      if (muted) {
+        p.mute();
+      } else {
+        p.unMute();
+      }
+    } catch {}
   }, [muted, volume]);
 
   const handleMouseMove = () => {
@@ -132,17 +242,24 @@ import {
     const rect = e.currentTarget.getBoundingClientRect();
     const fraction = (e.clientX - rect.left) / rect.width;
     const newTime = fraction * duration;
-    if (playerRef.current) {
-      playerRef.current.currentTime = newTime;
-      setProgress(newTime);
+    const p = ytPlayerRef.current;
+    if (p && typeof p.seekTo === 'function') {
+      try {
+        p.seekTo(newTime, true);
+        setProgress(newTime);
+      } catch {}
     }
   };
 
   const skip = (seconds: number) => {
-    if (playerRef.current) {
-      const newTime = Math.max(0, Math.min(duration, playerRef.current.currentTime + seconds));
-      playerRef.current.currentTime = newTime;
-      setProgress(newTime);
+    const p = ytPlayerRef.current;
+    if (p && typeof p.getCurrentTime === 'function') {
+      try {
+        const cur = p.getCurrentTime() || 0;
+        const newTime = Math.max(0, Math.min(duration, cur + seconds));
+        p.seekTo(newTime, true);
+        setProgress(newTime);
+      } catch {}
     }
   };
 
@@ -195,68 +312,11 @@ import {
     >
       {/* Video Player */}
       <div className="flex-1 flex items-center justify-center">
-        <div className="w-full h-screen">
-          <YouTubeVideo
-            ref={playerRef}
-            src={`https://www.youtube-nocookie.com/watch?v=${trailer.key}`}
-            autoplay={playing}
-            muted={muted}
-            controls={false}
-            style={{ width: '100%', height: '100%', border: 'none' }}
-            onPlay={() => {
-              if (media && media.id && !hasSavedHistoryRef.current) {
-                hasSavedHistoryRef.current = true;
-                addToHistory({
-                  movieId: media.id,
-                  mediaType: (type as 'movie' | 'tv') || 'movie',
-                  title: media.title || media.name || 'Untitled',
-                  poster_path: media.poster_path ?? null,
-                  backdrop_path: media.backdrop_path ?? null,
-                  progress: 0,
-                }).catch(() => {});
-              }
-            }}
-            onTimeUpdate={(e: React.SyntheticEvent<HTMLVideoElement>) => {
-              const target = e.currentTarget;
-              if (target) {
-                setProgress(target.currentTime || 0);
-                if (target.buffered && target.buffered.length > 0) {
-                  setBuffered(target.buffered.end(target.buffered.length - 1) || 0);
-                }
-                if (media && Math.floor(target.currentTime) > 0 && Math.floor(target.currentTime) % 30 === 0) {
-                  const currentDuration = target.duration || duration;
-                  const calculatedProgress = currentDuration > 0
-                    ? Math.min(100, Math.round((target.currentTime / currentDuration) * 100))
-                    : 0;
-
-                  addToHistory({
-                    movieId: media.id,
-                    mediaType: (type as 'movie' | 'tv') || 'movie',
-                    title: media.title || media.name || '',
-                    poster_path: media.poster_path ?? null,
-                    backdrop_path: media.backdrop_path ?? null,
-                    progress: calculatedProgress,
-                  }).catch(() => {});
-
-                  if (currentUser) {
-                    updateContinueWatching(currentUser.uid, {
-                      movieId: media.id,
-                      mediaType: type as 'movie' | 'tv',
-                      title: media.title || media.name || '',
-                      poster_path: media.poster_path,
-                      backdrop_path: media.backdrop_path,
-                      currentTime: target.currentTime,
-                      duration: currentDuration,
-                    }).catch(() => {});
-                  }
-                }
-              }
-            }}
-            onLoadedMetadata={(e: React.SyntheticEvent<HTMLVideoElement>) => {
-              if (e.currentTarget?.duration) {
-                setDuration(e.currentTarget.duration);
-              }
-            }}
+        <div className="w-full h-screen pointer-events-none">
+          <div
+            id="youtube-player-mount"
+            className="w-full h-full border-none"
+            style={{ width: '100%', height: '100%' }}
           />
         </div>
       </div>
@@ -268,96 +328,112 @@ import {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex flex-col justify-between"
-            style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 30%, transparent 60%, rgba(0,0,0,0.9) 100%)' }}
+            className="absolute inset-0 flex flex-col justify-between p-6 bg-gradient-to-t from-black/80 via-transparent to-black/60 pointer-events-auto"
           >
-            {/* Top bar */}
-            <div className="flex items-center gap-4 p-4 md:p-6">
-              <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-white hover:text-cv-red transition-colors">
-                <FiArrowLeft size={22} />
-              </button>
-              <div>
-                <h1 className="font-bold text-lg text-shadow">{title}</h1>
-                <p className="text-white/50 text-sm">
-                  {trailer.name}
-                </p>
-              </div>
-            </div>
-
-            {/* Center play/pause */}
-            <div className="flex items-center justify-center">
-              <motion.button
-                onClick={() => setPlaying(!playing)}
-                className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-cv-red transition-colors"
-                whileTap={{ scale: 0.9 }}
+            {/* Top Bar */}
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => navigate(-1)}
+                className="flex items-center gap-2 text-white/80 hover:text-white transition-colors"
+                aria-label="Go back"
               >
-                {playing ? <FiPause size={28} /> : <FiPlay size={28} fill="currentColor" />}
-              </motion.button>
+                <FiArrowLeft size={24} />
+                <span className="text-sm font-medium">Back</span>
+              </button>
+              <div className="text-center">
+                <h1 className="text-lg font-bold text-white drop-shadow">{title}</h1>
+                <p className="text-xs text-white/60">Now Playing</p>
+              </div>
+              <div className="w-16" />
             </div>
 
-            {/* Bottom controls */}
-            <div className="p-4 md:p-6 space-y-2">
-              {/* Progress bar */}
-              <div className="flex items-center gap-3 text-sm text-white/80">
-                <span>{formatTime(progress)}</span>
+            {/* Bottom Controls */}
+            <div className="space-y-4">
+              {/* Progress Bar */}
+              <div
+                className="relative h-1.5 bg-white/20 hover:h-2.5 rounded-full cursor-pointer transition-all duration-150 group"
+                onClick={handleSeek}
+              >
+                {/* Buffered */}
                 <div
-                  className="flex-1 h-1 bg-white/20 rounded-full cursor-pointer relative group"
-                  onClick={handleSeek}
+                  className="absolute left-0 top-0 h-full bg-white/30 rounded-full"
+                  style={{ width: `${bufferedPercent}%` }}
+                />
+                {/* Played */}
+                <div
+                  className="absolute left-0 top-0 h-full bg-cv-red rounded-full flex items-center justify-end"
+                  style={{ width: `${progressPercent}%` }}
                 >
-                  {/* Buffered */}
-                  <div
-                    className="absolute inset-y-0 left-0 bg-white/30 rounded-full"
-                    style={{ width: `${bufferedPercent}%` }}
-                  />
-                  {/* Progress */}
-                  <div
-                    className="absolute inset-y-0 left-0 bg-cv-red rounded-full transition-all"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                  {/* Thumb */}
-                  <div
-                    className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-cv-red rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                    style={{ left: `${progressPercent}%`, transform: 'translate(-50%, -50%)' }}
-                  />
+                  <div className="w-3.5 h-3.5 bg-cv-red rounded-full shadow scale-0 group-hover:scale-100 transition-transform -mr-1.5" />
                 </div>
-                <span>{formatTime(duration)}</span>
               </div>
 
-              {/* Buttons row */}
+              {/* Control Buttons */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <button onClick={() => skip(-10)}
-                    className="text-white/80 hover:text-white transition-colors" aria-label="Seek back 10 seconds">
-                    <FiSkipBack size={22} />
+                <div className="flex items-center gap-4">
+                  {/* Play/Pause */}
+                  <button
+                    onClick={() => setPlaying(!playing)}
+                    className="text-white hover:text-cv-red transition-colors"
+                    aria-label={playing ? 'Pause' : 'Play'}
+                  >
+                    {playing ? <FiPause size={24} /> : <FiPlay size={24} />}
                   </button>
-                  <button onClick={() => setPlaying(!playing)} className="text-white hover:text-cv-red transition-colors">
-                    {playing ? <FiPause size={26} /> : <FiPlay size={26} fill="currentColor" />}
+
+                  {/* Skip Backward 10s */}
+                  <button
+                    onClick={() => skip(-10)}
+                    className="text-white/80 hover:text-white transition-colors"
+                    aria-label="Skip back 10 seconds"
+                  >
+                    <FiSkipBack size={20} />
                   </button>
-                  <button onClick={() => skip(10)}
-                    className="text-white/80 hover:text-white transition-colors" aria-label="Seek forward 10 seconds">
-                    <FiSkipForward size={22} />
+
+                  {/* Skip Forward 10s */}
+                  <button
+                    onClick={() => skip(10)}
+                    className="text-white/80 hover:text-white transition-colors"
+                    aria-label="Skip forward 10 seconds"
+                  >
+                    <FiSkipForward size={20} />
                   </button>
-                  <button onClick={() => setMuted(!muted)} className="text-white/80 hover:text-white transition-colors">
-                    {muted ? <FiVolumeX size={20} /> : <FiVolume2 size={20} />}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={muted ? 0 : volume}
-                    onChange={(e) => { setVolume(Number(e.target.value)); setMuted(false); }}
-                    className="w-20 accent-cv-red"
-                  />
+
+                  {/* Volume */}
+                  <div className="flex items-center gap-2 group">
+                    <button
+                      onClick={() => setMuted(!muted)}
+                      className="text-white/80 hover:text-white transition-colors"
+                      aria-label={muted ? 'Unmute' : 'Mute'}
+                    >
+                      {muted || volume === 0 ? <FiVolumeX size={20} /> : <FiVolume2 size={20} />}
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={muted ? 0 : volume}
+                      onChange={(e) => {
+                        setVolume(parseFloat(e.target.value));
+                        setMuted(false);
+                      }}
+                      className="w-20 accent-cv-red opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer h-1"
+                    />
+                  </div>
+
+                  {/* Time display */}
+                  <span className="text-xs text-white/60 font-mono">
+                    {formatTime(progress)} / {formatTime(duration)}
+                  </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <button className="text-white/80 hover:text-white transition-colors" aria-label="Episodes list">
-                    <FiList size={20} />
-                  </button>
-                  <button className="text-white/80 hover:text-white transition-colors" aria-label="Settings">
-                    <FiSettings size={20} />
-                  </button>
-                  <button onClick={toggleFullscreen} className="text-white/80 hover:text-white transition-colors">
+
+                <div className="flex items-center gap-4">
+                  {/* Fullscreen */}
+                  <button
+                    onClick={toggleFullscreen}
+                    className="text-white/80 hover:text-white transition-colors"
+                    aria-label="Fullscreen"
+                  >
                     {fullscreen ? <FiMinimize size={20} /> : <FiMaximize size={20} />}
                   </button>
                 </div>
@@ -371,4 +447,3 @@ import {
 };
 
 export default WatchPage;
-
