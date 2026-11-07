@@ -113,8 +113,12 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       } else {
         setActiveProfile(null);
       }
-    } catch (err) {
-      console.warn('Failed to load profiles from Firestore, using cached/fallback profile:', err);
+    } catch (err: any) {
+      if (err?.code === 'permission-denied') {
+        console.warn('Firestore permission denied while loading profiles. Using local profile. (Please publish firestore.rules to Firebase Console).');
+      } else {
+        console.warn('Failed to load profiles from Firestore, using cached/fallback profile:', err);
+      }
       // Fallback: check cached profiles in localStorage
       let list: Profile[] = [];
       try {

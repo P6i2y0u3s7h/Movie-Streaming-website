@@ -244,7 +244,11 @@ export const subscribeFavorites = (
       callback(sortByAddedAt(snap.docs.map(d => mapDocToFavorite(d, uid, profileId))));
     },
     (error) => {
-      console.error('Favorites subscription error:', error);
+      if ((error as any)?.code === 'permission-denied') {
+        console.warn('Watchlist subscription permission denied. Local cache in use. (Please publish firestore.rules to Firebase Console).');
+      } else {
+        console.error('Favorites subscription error:', error);
+      }
     }
   );
 };
@@ -462,7 +466,9 @@ export const subscribeWatchHistory = (
       }
     },
     (error) => {
-      console.warn('Subcollection history listener warning, falling back to root collection:', error.message);
+      if ((error as any)?.code !== 'permission-denied') {
+        console.warn('Subcollection history listener warning, falling back to root collection:', error.message);
+      }
       try {
         const rootQ = query(collection(db, 'watchHistory'), where('userId', '==', uid));
         rootUnsub = onSnapshot(
@@ -483,7 +489,9 @@ export const subscribeWatchHistory = (
             }
           },
           (rootErr) => {
-            console.warn('Root watch history listener warning:', rootErr.message);
+            if ((rootErr as any)?.code !== 'permission-denied') {
+              console.warn('Root watch history listener warning:', rootErr.message);
+            }
           }
         );
       } catch (e) {

@@ -3,30 +3,22 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── users/{uid} ──
-    // An authenticated user can only read/write their own user document.
+    // ── users/{uid} & all profile subcollections ──
+    // Allows an authenticated user full access to their user doc and all nested subcollections:
+    // (users/{uid}/profiles, users/{uid}/profiles/{profileId}/watchlist, history, continueWatching, etc.)
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
 
-      // ── users/{uid}/profiles/{profileId} ──
-      // An authenticated user can only manage profiles under their own user doc.
-      match /profiles/{profileId} {
+      match /{allSubcollections=**} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
-
-        // Profile-specific subcollections (watchlist, myList, history, continueWatching, preferences)
-        match /{document=**} {
-          allow read, write: if request.auth != null && request.auth.uid == uid;
-        }
       }
     }
 
-    // Direct path match for all profile subcollections
-    match /users/{uid}/profiles/{profileId}/{document=**} {
+    match /users/{uid}/{allSubcollections=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // ── favorites/{docId} ──
-    // Verify ownership using userId == request.auth.uid (or uid)
+    // ── favorites/{docId} (Root fallback collection) ──
     match /favorites/{docId} {
       allow create: if request.auth != null
                     && ((request.resource.data.userId != null && request.resource.data.userId == request.auth.uid)
@@ -36,8 +28,7 @@ service cloud.firestore {
                                       || (resource.data.uid != null && resource.data.uid == request.auth.uid));
     }
 
-    // ── watchHistory/{docId} ──
-    // Verify ownership using userId == request.auth.uid (or uid)
+    // ── watchHistory/{docId} (Root fallback collection) ──
     match /watchHistory/{docId} {
       allow create: if request.auth != null
                     && ((request.resource.data.userId != null && request.resource.data.userId == request.auth.uid)
@@ -47,8 +38,7 @@ service cloud.firestore {
                                       || (resource.data.uid != null && resource.data.uid == request.auth.uid));
     }
 
-    // ── continueWatching/{docId} ──
-    // Verify ownership using userId == request.auth.uid (or uid)
+    // ── continueWatching/{docId} (Root fallback collection) ──
     match /continueWatching/{docId} {
       allow create: if request.auth != null
                     && ((request.resource.data.userId != null && request.resource.data.userId == request.auth.uid)
