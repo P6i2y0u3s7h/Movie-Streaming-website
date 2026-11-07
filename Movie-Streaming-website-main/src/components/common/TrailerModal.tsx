@@ -70,7 +70,7 @@ const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose
             >
               <div className="absolute inset-0">
                 <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : '')}&rel=0&modestbranding=1`}
+                  src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0&modestbranding=1`}
                   title="Trailer"
                   className="w-full h-full border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
