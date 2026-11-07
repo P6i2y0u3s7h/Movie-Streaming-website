@@ -20,9 +20,20 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
-// Analytics — only init if the environment supports it (not SSR/test)
-export const analytics = isSupported().then((yes) =>
-  yes ? getAnalytics(app) : null
-);
+// Analytics — only init in production if supported and not blocked by adblockers
+export const analytics = (async () => {
+  if (typeof window === 'undefined' || import.meta.env.DEV) {
+    return null;
+  }
+  try {
+    const supported = await isSupported();
+    if (supported && firebaseConfig.measurementId) {
+      return getAnalytics(app);
+    }
+  } catch {
+    // Gracefully ignore analytics blocks (e.g., ad blockers)
+  }
+  return null;
+})();
 
 export default app;

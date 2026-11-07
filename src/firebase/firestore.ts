@@ -244,10 +244,8 @@ export const subscribeFavorites = (
       callback(sortByAddedAt(snap.docs.map(d => mapDocToFavorite(d, uid, profileId))));
     },
     (error) => {
-      if ((error as any)?.code === 'permission-denied') {
-        console.warn('Watchlist subscription permission denied. Local cache in use. (Please publish firestore.rules to Firebase Console).');
-      } else {
-        console.error('Favorites subscription error:', error);
+      if ((error as any)?.code !== 'permission-denied') {
+        console.warn('Favorites subscription notice:', error);
       }
     }
   );
@@ -369,15 +367,10 @@ export async function addToWatchHistory(
   const subRef = doc(db, 'users', uid, 'profiles', profileId, 'history', docId);
   const rootRef = doc(db, 'watchHistory', `${uid}_${profileId}_${docId}`);
 
-  const results = await Promise.allSettled([
+  await Promise.allSettled([
     setDoc(subRef, payload, { merge: true }),
     setDoc(rootRef, payload, { merge: true }),
   ]);
-
-  const anyFulfilled = results.some(r => r.status === 'fulfilled');
-  if (!anyFulfilled) {
-    console.warn('Could not save to Firestore remotely, cached locally:', results);
-  }
 }
 
 export const getWatchHistory = async (
