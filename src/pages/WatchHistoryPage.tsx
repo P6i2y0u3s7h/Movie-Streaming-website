@@ -60,21 +60,23 @@ const WatchHistoryPage: React.FC = () => {
             <span className="text-white/40 text-xs sm:text-sm font-medium">({items.length} items)</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="cv-history-actions">
             <button
+              type="button"
               onClick={() => navigate('/insights')}
-              className="flex items-center gap-1.5 text-xs sm:text-sm text-white/90 hover:text-white bg-white/[0.08] hover:bg-white/[0.14] px-3.5 py-2 rounded-xl border border-white/10 transition-colors cursor-pointer"
+              className="cv-history-action-btn text-xs sm:text-sm font-medium text-white/90 hover:text-white bg-white/[0.08] hover:bg-white/[0.14] rounded-xl border border-white/10 transition-colors cursor-pointer"
             >
-              <FiTrendingUp size={14} className="text-cv-red" />
-              <span>Insights</span>
+              <FiTrendingUp size={16} className="text-cv-red flex-shrink-0" />
+              <span className="leading-none">Insights</span>
             </button>
             {items.length > 0 && (
               <button
+                type="button"
                 onClick={() => setConfirmOpen(true)}
-                className="flex items-center gap-1.5 text-xs sm:text-sm text-red-400 hover:text-red-300 transition-colors bg-red-500/10 hover:bg-red-500/20 px-3.5 py-2 rounded-xl border border-red-500/20 cursor-pointer"
+                className="cv-history-action-btn text-xs sm:text-sm font-medium text-red-400 hover:text-red-300 transition-colors bg-red-500/10 hover:bg-red-500/20 rounded-xl border border-red-500/20 cursor-pointer"
               >
-                <FiTrash2 size={14} />
-                <span>Clear History</span>
+                <FiTrash2 size={16} className="flex-shrink-0" />
+                <span className="leading-none">Clear History</span>
               </button>
             )}
           </div>
@@ -82,12 +84,14 @@ const WatchHistoryPage: React.FC = () => {
 
         {/* Content Body */}
         {loading ? (
-          <div className="flex flex-wrap gap-4 sm:gap-5 md:gap-6">
+          <div className="cv-movie-grid">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px] flex-shrink-0 animate-pulse">
-                <div className="w-full rounded-[14px] bg-cv-card border border-white/5" style={{ aspectRatio: '2/3' }} />
-                <div className="h-4 bg-cv-card rounded mt-2.5 w-3/4" />
-                <div className="h-3.5 bg-cv-card rounded mt-1.5 w-1/2" />
+              <div key={i} className="cv-movie-card animate-pulse">
+                <div className="cv-movie-card-poster rounded-[14px] bg-cv-card border border-white/5" />
+                <div className="cv-movie-card-info">
+                  <div className="h-4 bg-cv-card rounded w-3/4" />
+                  <div className="h-3.5 bg-cv-card rounded w-1/2" />
+                </div>
               </div>
             ))}
           </div>
@@ -103,18 +107,17 @@ const WatchHistoryPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="flex flex-wrap gap-4 sm:gap-5 md:gap-6">
+          <div className="cv-movie-grid">
             {items.map((item, i) => (
               <motion.div
                 key={item.id}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.03 }}
-                className="relative group cursor-pointer w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px] flex-shrink-0"
+                className="cv-movie-card relative group cursor-pointer"
               >
                 <div
-                  className="w-full rounded-[14px] overflow-hidden bg-cv-card border border-white/5 shadow-md group-hover:shadow-2xl group-hover:border-white/15 transition-shadow duration-300 relative"
-                  style={{ aspectRatio: '2/3' }}
+                  className="cv-movie-card-poster rounded-[14px] overflow-hidden bg-cv-card border border-white/5 shadow-md group-hover:shadow-2xl group-hover:border-white/15 transition-shadow duration-300 relative"
                   onClick={() => navigate(`/${item.mediaType}/${item.movieId}`)}
                 >
                   <img
@@ -163,11 +166,11 @@ const WatchHistoryPage: React.FC = () => {
                 </div>
 
                 {/* Info below card */}
-                <div className="mt-2 sm:mt-2.5 px-0.5">
-                  <p className="text-[14px] sm:text-[16px] font-semibold text-white truncate leading-snug">{item.title}</p>
-                  <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5">
+                <div className="cv-movie-card-info">
+                  <p className="cv-movie-card-title">{item.title}</p>
+                  <div className="cv-movie-card-meta">
                     <span className="text-[13px] sm:text-[14px] text-cv-muted font-normal truncate">{formatDate(item.watchedAt as string)}</span>
-                    <span className={`text-[11px] sm:text-[12px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded flex-shrink-0 ${item.mediaType === 'tv' ? 'bg-blue-500/20 text-blue-400' : 'bg-cv-red/20 text-cv-red'}`}>
+                    <span className={`cv-movie-card-badge ${item.mediaType === 'tv' ? 'bg-blue-500/20 text-blue-400' : 'bg-cv-red/20 text-cv-red'}`}>
                       {item.mediaType === 'tv' ? 'TV' : 'Movie'}
                     </span>
                   </div>

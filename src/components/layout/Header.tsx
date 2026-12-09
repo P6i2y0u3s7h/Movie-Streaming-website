@@ -189,34 +189,34 @@ const Header: React.FC = () => {
                         role="menu"
                       >
                         {/* Profile Header */}
-                        <div className="p-4 flex items-center gap-3.5 border-b border-white/[0.08]">
+                        <div className="cv-profile-header border-b border-white/[0.08]">
                           <img
                             src={displayAvatar}
                             alt={displayName}
-                            className="w-[50px] h-[50px] rounded-[14px] object-cover bg-emerald-600 flex-shrink-0 border border-white/10 shadow-sm"
+                            className="w-[50px] h-[50px] rounded-[14px] object-cover bg-emerald-600 flex-shrink-0 border border-white/10 shadow-sm block"
                           />
-                          <div className="min-w-0 flex-1 flex flex-col justify-center">
+                          <div className="cv-profile-header-text">
                             <p className="font-bold text-[17px] text-white truncate leading-[1.2]">
                               {displayName}
                             </p>
-                            <p className="text-white/60 text-[14px] font-normal truncate mt-1 leading-[1.3]">
+                            <p className="text-white/60 text-[14px] font-normal truncate leading-[1.3]">
                               {displayEmail}
                             </p>
                           </div>
                         </div>
 
-                        {/* Navigation Items with fixed 24px icon container & 50px height */}
-                        <div className="p-2 flex flex-col gap-0.5">
+                        {/* Navigation Items with fixed 24px icon container & 64px height */}
+                        <div className="cv-profile-menu">
                           {/* Manage Profiles */}
                           <button
                             onClick={() => {
                               setProfileOpen(false);
                               navigate('/profiles');
                             }}
-                            className="w-full h-[50px] px-3.5 flex items-center gap-3.5 rounded-xl hover:bg-white/[0.08] transition-colors duration-150 text-left cursor-pointer group"
+                            className="cv-profile-menu-item rounded-xl hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer group"
                             role="menuitem"
                           >
-                            <div className="w-6 min-w-[24px] h-6 flex items-center justify-center flex-shrink-0 text-white/80 group-hover:text-white transition-colors">
+                            <div className="cv-profile-menu-icon text-white/80 group-hover:text-white transition-colors">
                               <FiUsers size={20} />
                             </div>
                             <span className="font-semibold text-[16px] text-white/90 group-hover:text-white transition-colors truncate">
@@ -230,10 +230,10 @@ const Header: React.FC = () => {
                               setProfileOpen(false);
                               navigate('/insights');
                             }}
-                            className="w-full h-[50px] px-3.5 flex items-center gap-3.5 rounded-xl hover:bg-white/[0.08] transition-colors duration-150 text-left cursor-pointer group"
+                            className="cv-profile-menu-item rounded-xl hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer group"
                             role="menuitem"
                           >
-                            <div className="w-6 min-w-[24px] h-6 flex items-center justify-center flex-shrink-0 text-white/80 group-hover:text-white transition-colors">
+                            <div className="cv-profile-menu-icon text-white/80 group-hover:text-white transition-colors">
                               <FiTrendingUp size={20} />
                             </div>
                             <span className="font-semibold text-[16px] text-white/90 group-hover:text-white transition-colors truncate">
@@ -247,10 +247,10 @@ const Header: React.FC = () => {
                               setProfileOpen(false);
                               navigate('/about');
                             }}
-                            className="w-full h-[50px] px-3.5 flex items-center gap-3.5 rounded-xl hover:bg-white/[0.08] transition-colors duration-150 text-left cursor-pointer group"
+                            className="cv-profile-menu-item rounded-xl hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer group"
                             role="menuitem"
                           >
-                            <div className="w-6 min-w-[24px] h-6 flex items-center justify-center flex-shrink-0 text-white/80 group-hover:text-white transition-colors">
+                            <div className="cv-profile-menu-icon text-white/80 group-hover:text-white transition-colors">
                               <FiInfo size={20} />
                             </div>
                             <span className="font-semibold text-[16px] text-white/90 group-hover:text-white transition-colors truncate">
@@ -259,15 +259,15 @@ const Header: React.FC = () => {
                           </button>
 
                           {/* Divider */}
-                          <div className="h-[1px] bg-white/[0.08] w-full my-1" />
+                          <div className="cv-profile-divider bg-white/[0.08]" />
 
                           {/* Sign out */}
                           <button
                             onClick={handleLogout}
-                            className="w-full h-[50px] px-3.5 flex items-center gap-3.5 rounded-xl hover:bg-red-500/10 transition-colors duration-150 text-left cursor-pointer group"
+                            className="cv-profile-menu-item rounded-xl hover:bg-red-500/10 transition-colors duration-150 cursor-pointer group"
                             role="menuitem"
                           >
-                            <div className="w-6 min-w-[24px] h-6 flex items-center justify-center flex-shrink-0 text-[#ff3b30] group-hover:text-red-400 transition-colors">
+                            <div className="cv-profile-menu-icon text-[#ff3b30] group-hover:text-red-400 transition-colors">
                               <FiLogOut size={20} />
                             </div>
                             <span className="font-semibold text-[16px] text-[#ff3b30] group-hover:text-red-400 transition-colors truncate">

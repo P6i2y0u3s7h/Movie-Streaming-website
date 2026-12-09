@@ -61,38 +61,34 @@ const FOOTER_SECTIONS = [
 
 const Footer: React.FC = () => {
   return (
-    <footer className="cinevault-footer mt-12 sm:mt-16 pb-24 sm:pb-8">
-      {/* ── Centered Responsive Footer Container with 18px mobile padding ── */}
+    <footer className="cinevault-footer">
+      {/* ── Centered Responsive Footer Container matching .cv-container gutters ── */}
       <div className="cinevault-footer__container">
         
-        {/* ── Main Footer Grid ──
-            Mobile: 1 column (Brand, Browse, Account, Legal stacked with ~28px gap)
-            Tablet (sm/md): 2 columns
-            Desktop (lg/xl): 4 columns (1.5fr for Brand, 1fr each for sections)
-        ── */}
-        <div className="pt-10 sm:pt-12 pb-8 sm:pb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-7 sm:gap-8 md:gap-10 lg:gap-12 xl:gap-16">
+        {/* ── Main Footer Grid ── */}
+        <div className="cinevault-footer__grid">
           
           {/* ── 1. Brand Section ── */}
-          <div className="flex flex-col items-start text-left w-full">
+          <div className="flex flex-col items-start text-left w-full min-w-0">
             {/* Logo & Brand Name */}
             <Link
               to="/"
-              className="inline-flex items-center mb-3 group select-none"
+              className="cinevault-footer__logo-link group select-none"
               aria-label="CineVault Home"
             >
               <img
                 src="/logo.png"
                 alt="CineVault"
-                className="h-9 sm:h-11 md:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_14px_rgba(229,9,20,0.4)]"
+                className="h-9 sm:h-11 md:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_14px_rgba(229,9,20,0.4)] block"
               />
             </Link>
 
             {/* Brand Description */}
-            <p className="text-[14px] sm:text-[15px] leading-relaxed text-white/55 max-w-[340px] sm:max-w-[420px] mb-5 sm:mb-6 text-left">
+            <p className="cinevault-footer__desc text-[14px] sm:text-[15px] leading-relaxed text-white/55 max-w-[340px] sm:max-w-[420px] text-left">
               Your premium destination for movies, TV shows, and original content. Stream unlimited entertainment anywhere, anytime.
             </p>
 
-            {/* Social Media Icons: 40px circles, 10px spacing (8-12px range), neat horizontal row */}
+            {/* Social Media Icons: 40px circles, 10px spacing, neat horizontal row */}
             <div className="flex items-center gap-2.5 flex-wrap justify-start">
               {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => (
                 <a
@@ -112,13 +108,13 @@ const Footer: React.FC = () => {
 
           {/* ── 2, 3, 4. Browse, Account, Legal Sections ── */}
           {FOOTER_SECTIONS.map((section) => (
-            <div key={section.title} className="flex flex-col items-start text-left w-full">
+            <div key={section.title} className="flex flex-col items-start text-left w-full min-w-0">
               {/* Heading */}
-              <h4 className="text-white text-[15px] sm:text-base font-bold tracking-wider uppercase mb-3 sm:mb-4 select-none text-left">
+              <h4 className="cinevault-footer__heading text-white text-[15px] sm:text-base font-bold tracking-wider uppercase select-none text-left">
                 {section.title}
               </h4>
-              {/* Links list: 10px spacing (between 8-12px), aligning to same left edge */}
-              <ul className="flex flex-col items-start space-y-2.5 w-full text-left p-0 m-0 list-none">
+              {/* Links list: 10px vertical spacing, aligned to same left edge */}
+              <ul className="cinevault-footer__list">
                 {section.links.map((link) => (
                   <li key={link.label} className="w-full text-left">
                     <Link
@@ -135,7 +131,7 @@ const Footer: React.FC = () => {
         </div>
 
         {/* ── Bottom Bar: Left-aligned on mobile, responsive split on tablet/desktop ── */}
-        <div className="border-t border-white/[0.08] pt-5 sm:pt-6 pb-2 flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-2 sm:gap-4">
+        <div className="cinevault-footer__bottom border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-2 sm:gap-4">
           <p className="text-white/45 text-[13px] sm:text-[14px]">
             © {new Date().getFullYear()} CineVault. All rights reserved.
           </p>

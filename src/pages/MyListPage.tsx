@@ -44,18 +44,17 @@ const MyListPage: React.FC = () => {
             <button onClick={() => navigate('/home')} className="btn-primary">Browse Content</button>
           </div>
         ) : (
-          <div className="flex flex-wrap gap-4 sm:gap-5 md:gap-6">
+          <div className="cv-movie-grid">
             {favorites.map((item, i) => (
               <motion.div
                 key={item.id}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.03 }}
-                className="relative group cursor-pointer w-[160px] xs:w-[170px] sm:w-[195px] md:w-[210px] lg:w-[225px] xl:w-[230px] flex-shrink-0"
+                className="cv-movie-card relative group cursor-pointer"
               >
                 <div
-                  className="w-full rounded-[14px] overflow-hidden bg-cv-card border border-white/5 shadow-md group-hover:shadow-2xl group-hover:border-white/15 transition-shadow duration-300 relative"
-                  style={{ aspectRatio: '2/3' }}
+                  className="cv-movie-card-poster rounded-[14px] overflow-hidden bg-cv-card border border-white/5 shadow-md group-hover:shadow-2xl group-hover:border-white/15 transition-shadow duration-300 relative"
                   onClick={() => navigate(`/${item.mediaType}/${item.movieId}`)}
                 >
                   <img
@@ -84,11 +83,15 @@ const MyListPage: React.FC = () => {
                 </div>
 
                 {/* Info below card */}
-                <div className="mt-2 sm:mt-2.5 px-0.5">
-                  <p className="text-[14px] sm:text-[16px] font-semibold text-white truncate leading-snug">{item.title}</p>
-                  <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5">
-                    {item.release_date && <span className="text-[13px] sm:text-[14px] text-cv-muted font-normal">{formatYear(item.release_date)}</span>}
-                    <span className={`text-[11px] sm:text-[12px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded ${item.mediaType === 'tv' ? 'bg-blue-500/20 text-blue-400' : 'bg-cv-red/20 text-cv-red'}`}>
+                <div className="cv-movie-card-info">
+                  <p className="cv-movie-card-title">{item.title}</p>
+                  <div className="cv-movie-card-meta">
+                    {item.release_date ? (
+                      <span className="text-[13px] sm:text-[14px] text-cv-muted font-normal truncate">{formatYear(item.release_date)}</span>
+                    ) : (
+                      <span />
+                    )}
+                    <span className={`cv-movie-card-badge ${item.mediaType === 'tv' ? 'bg-blue-500/20 text-blue-400' : 'bg-cv-red/20 text-cv-red'}`}>
                       {item.mediaType === 'tv' ? 'TV' : 'Movie'}
                     </span>
                   </div>
