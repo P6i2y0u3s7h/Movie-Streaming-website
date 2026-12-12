@@ -142,14 +142,19 @@ const LoginPage: React.FC = () => {
       navigate(from, { replace: true });
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
+      console.error('[LoginPage] Email sign-in error:', code, err);
       if (code === 'auth/user-not-found') {
         setEmailError('No account found with this email.');
+      } else if (code === 'auth/invalid-email') {
+        setEmailError('Please enter a valid email address.');
       } else if (code === 'auth/wrong-password') {
         setPasswordError('Incorrect password.');
       } else if (code === 'auth/invalid-credential') {
         setPasswordError('Invalid email or password.');
+      } else if (code === 'auth/too-many-requests') {
+        toast.error('Too many failed login attempts. Please try again later.');
       } else {
-        toast.error('Failed to sign in. Please try again.');
+        toast.error(getAuthErrorMessage(err));
       }
     } finally {
       setLoading(false);

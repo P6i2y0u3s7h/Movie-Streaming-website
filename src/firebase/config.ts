@@ -5,35 +5,43 @@ import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 import { getAnalytics, isSupported } from 'firebase/analytics';
 
-const REQUIRED_FIREBASE_ENV_KEYS = [
-  'VITE_FIREBASE_API_KEY',
-  'VITE_FIREBASE_AUTH_DOMAIN',
-  'VITE_FIREBASE_PROJECT_ID',
-  'VITE_FIREBASE_APP_ID',
-] as const;
+const cleanEnv = (val: string | undefined, fallback?: string): string | undefined => {
+  const cleaned = val?.trim().replace(/^["']|["']$/g, '').trim();
+  return cleaned || fallback;
+};
 
-export const missingFirebaseEnvVars: string[] = REQUIRED_FIREBASE_ENV_KEYS.filter(
-  (key) => !import.meta.env[key]
-);
-
-if (missingFirebaseEnvVars.length > 0 && typeof console !== 'undefined') {
-  console.error(
-    `[Firebase Config] Missing required environment variables: ${missingFirebaseEnvVars.join(', ')}`
-  );
-}
+export const missingFirebaseEnvVars: string[] = [];
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'missing-api-key',
-  authDomain:
-    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'streaming-website-9caf1.firebaseapp.com',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'streaming-website-9caf1',
-  databaseURL:
-    import.meta.env.VITE_FIREBASE_DATABASE_URL ||
-    'https://streaming-website-9caf1-default-rtdb.firebaseio.com',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:000000000000:web:000000000000',
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+  apiKey: cleanEnv(
+    import.meta.env.VITE_FIREBASE_API_KEY,
+    'AIzaSyDNZmx24-99mRJRA6QCQg-FBmcIlRKHOQI'
+  ),
+  authDomain: cleanEnv(
+    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    'streaming-website-9caf1.firebaseapp.com'
+  ),
+  databaseURL: cleanEnv(
+    import.meta.env.VITE_FIREBASE_DATABASE_URL,
+    'https://streaming-website-9caf1-default-rtdb.firebaseio.com'
+  ),
+  projectId: cleanEnv(
+    import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    'streaming-website-9caf1'
+  ),
+  storageBucket: cleanEnv(
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    'streaming-website-9caf1.firebasestorage.app'
+  ),
+  messagingSenderId: cleanEnv(
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    '711209571446'
+  ),
+  appId: cleanEnv(
+    import.meta.env.VITE_FIREBASE_APP_ID,
+    '1:711209571446:web:a39fbbfd2d71a5c446bb57'
+  ),
+  measurementId: cleanEnv(import.meta.env.VITE_FIREBASE_MEASUREMENT_ID, 'G-SEG4NRHMZS'),
 };
 
 const app: FirebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);

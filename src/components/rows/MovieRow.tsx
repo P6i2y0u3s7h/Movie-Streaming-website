@@ -12,6 +12,7 @@ interface MovieRowProps {
   mediaType?: 'movie' | 'tv';
   contained?: boolean;
   isRecommended?: boolean;
+  error?: string | null;
 }
 
 const MovieRow: React.FC<MovieRowProps> = ({
@@ -21,6 +22,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
   mediaType = 'movie',
   contained = true,
   isRecommended = false,
+  error = null,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeft, setShowLeft] = useState(false);
@@ -151,7 +153,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
             Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="movie-card-wrapper flex-shrink-0 w-[calc((100%-16px)/2)] xs:w-[calc((100%-32px)/3)] md:w-[calc((100%-32px)/3)] lg:w-[calc((100%-64px)/5)] xl:w-[calc((100%-80px)/6)]"
+                className="movie-card-wrapper flex-shrink-0"
               >
                 <MovieCardSkeleton />
               </div>
@@ -160,11 +162,15 @@ const MovieRow: React.FC<MovieRowProps> = ({
             movies.map((movie) => (
               <div
                 key={movie.id}
-                className="movie-card-wrapper flex-shrink-0 w-[calc((100%-16px)/2)] xs:w-[calc((100%-32px)/3)] md:w-[calc((100%-32px)/3)] lg:w-[calc((100%-64px)/5)] xl:w-[calc((100%-80px)/6)]"
+                className="movie-card-wrapper flex-shrink-0"
               >
                 <MovieCard movie={movie} mediaType={mediaType} />
               </div>
             ))
+          ) : error ? (
+            <div className="py-6 px-4 text-red-400/90 text-sm">
+              {error}
+            </div>
           ) : (
             <div className="py-6 px-4 text-white/50 text-sm italic">
               No titles available right now.

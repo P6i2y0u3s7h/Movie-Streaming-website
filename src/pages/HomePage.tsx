@@ -19,6 +19,7 @@ import {
   getMovieSimilar,
   getTVSimilar,
   getKidsMovies,
+  formatTmdbError,
 } from '../services/tmdb';
 import type { Movie, FavoriteItem, WatchHistoryItem } from '../types';
 import { FiShield } from 'react-icons/fi';
@@ -28,6 +29,7 @@ interface RowData {
   movies: Movie[];
   loading: boolean;
   mediaType?: 'movie' | 'tv';
+  error?: string | null;
 }
 
 const fetchPersonalizedRecommendations = async (
@@ -136,6 +138,7 @@ const fetchPersonalizedRecommendations = async (
   }
 
   // Fallback 2: High-rated curated titles (distinct from Trending Today)
+  let lastError: unknown = null;
   try {
     const topRated = await getTopRatedMovies(1);
     if (topRated?.results) {
@@ -147,8 +150,8 @@ const fetchPersonalizedRecommendations = async (
         }
       }
     }
-  } catch {
-    // ignore
+  } catch (err) {
+    lastError = err;
   }
 
   // Fallback 3: supplement with trending movies if still under 6
@@ -162,9 +165,13 @@ const fetchPersonalizedRecommendations = async (
           }
         }
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      lastError = lastError || err;
     }
+  }
+
+  if (collectedMovies.length === 0 && lastError) {
+    throw lastError;
   }
 
   return collectedMovies;
@@ -181,11 +188,12 @@ const HomePage: React.FC = () => {
 
   const isKids = Boolean(activeProfile?.isKidsProfile);
 
-  const updateRow = useCallback((index: number, movies: Movie[], loading = false) => {
+  const updateRow = useCallback((index: number, movies: Movie[], loading = false, error: string | null = null) => {
+    const validMovies = (movies || []).filter((m) => m && m.id);
     setRows((prev) => {
       const next = [...prev];
       if (next[index]) {
-        next[index] = { ...next[index], movies, loading };
+        next[index] = { ...next[index], movies: validMovies, loading, error };
       }
       return next;
     });
@@ -223,8 +231,8 @@ const HomePage: React.FC = () => {
 
       fetches.forEach(([index, promise]) => {
         promise
-          .then((d) => updateRow(index, d.results.filter((m) => !m.adult)))
-          .catch(() => updateRow(index, []));
+          .then((d) => updateRow(index, (d.results || []).filter((m) => !m.adult), false, null))
+          .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
       });
     } else {
       // ── Regular Profile Experience ──
@@ -259,11 +267,15 @@ const HomePage: React.FC = () => {
       // Fetch row 0: Personalized recommendation
       fetchPersonalizedRecommendations(favorites, history, profileName)
         .then((recs) => {
-          updateRow(0, recs, false);
+          updateRow(0, recs, false, null);
         })
-        .catch(async () => {
-          const fallback = await getTopRatedMovies(1).catch(() => null);
-          updateRow(0, fallback?.results || [], false);
+        .catch(async (err) => {
+          try {
+            const fallback = await getTopRatedMovies(1);
+            updateRow(0, fallback?.results || [], false, null);
+          } catch (fallbackErr) {
+            updateRow(0, [], false, formatTmdbError(fallbackErr || err));
+          }
         });
 
       // Fetch remaining rows (1 to 15)
@@ -287,8 +299,8 @@ const HomePage: React.FC = () => {
 
       fetches.forEach(([index, promise]) => {
         promise
-          .then((d) => updateRow(index, d.results))
-          .catch(() => updateRow(index, []));
+          .then((d) => updateRow(index, d.results || [], false, null))
+          .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
       });
     }
   }, [isKids, activeProfile?.profileId, activeProfile?.name, favorites, history, updateRow]);
@@ -329,6 +341,7 @@ const HomePage: React.FC = () => {
               loading={row.loading}
               mediaType={(row.mediaType as 'movie' | 'tv') || 'movie'}
               isRecommended={i === 0 || row.title.includes('Recommended')}
+              error={row.error}
             />
           ))}
         </div>

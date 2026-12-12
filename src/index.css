@@ -1918,7 +1918,7 @@ button {
 .movie-row-track {
   display: flex;
   flex-direction: row;
-  gap: 16px; /* Spacing between cards: 12-16px */
+  gap: 10px; /* Mobile (320px-480px): 10px gap for 3 complete cards */
   overflow-x: auto;
   /*
    * overflow-y: visible allows scaled cards to visually overflow
@@ -1936,6 +1936,20 @@ button {
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+
+@media (min-width: 481px) {
+  .movie-row-track {
+    gap: 12px;
+  }
+}
+
+@media (min-width: 640px) {
+  .movie-row-track {
+    gap: 14px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -2066,12 +2080,26 @@ button {
    */
   isolation: isolate;
   scroll-snap-align: start;
-  /* Mobile default (< 475px): 2 complete cards without overflow */
-  width: calc((100% - 16px) / 2);
+  /* Mobile default (320px - 480px): 3 complete cards with 10px gap */
+  width: calc((100% - 20px) / 3);
 }
 
-/* Mobile where screen width permits (>= 475px) & Tablet: exactly 3 complete cards */
-@media (min-width: 475px) {
+/* Tablet small (481px - 639px): 3 complete cards with 12px gap */
+@media (min-width: 481px) {
+  .movie-card-wrapper {
+    width: calc((100% - 24px) / 3);
+  }
+}
+
+/* Tablet medium (640px - 767px): 4 complete cards with 14px gap */
+@media (min-width: 640px) {
+  .movie-card-wrapper {
+    width: calc((100% - 42px) / 4);
+  }
+}
+
+/* Tablet/Desktop (768px - 1023px): preserve existing 3-card layout with 16px gap */
+@media (min-width: 768px) {
   .movie-card-wrapper {
     width: calc((100% - 32px) / 3);
   }

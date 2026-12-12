@@ -69,12 +69,12 @@ const MovieCard: React.FC<MovieCardProps> = ({
       >
         {/* Poster Image Container — Standard 2:3 ratio, rounded-2xl, smooth red-border hover */}
         <div
-          className="relative w-full rounded-[16px] overflow-hidden bg-cv-card border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.5)] group-hover:shadow-[0_14px_34px_rgba(229,9,20,0.28)] group-hover:border-cv-red/45 transition-all duration-300"
+          className="relative w-full rounded-[12px] sm:rounded-[16px] overflow-hidden bg-cv-card border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.5)] group-hover:shadow-[0_14px_34px_rgba(229,9,20,0.28)] group-hover:border-cv-red/45 transition-all duration-300"
           style={{ aspectRatio: '2/3' }}
         >
           {/* Loading Skeleton */}
           {imageLoading && (
-            <div className="absolute inset-0 skeleton rounded-[16px] z-10" />
+            <div className="absolute inset-0 skeleton rounded-[12px] sm:rounded-[16px] z-10" />
           )}
 
           {/* Poster Image with subtle scale on hover */}
@@ -94,17 +94,17 @@ const MovieCard: React.FC<MovieCardProps> = ({
 
           {/* Non-hover Compact Rating Badge */}
           {!hovered && !imageLoading && rating && (
-            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 h-[24px] px-2 flex items-center gap-1 bg-[#08080C]/80 backdrop-blur-md rounded-lg border border-white/10 shadow-sm z-10">
-              <FiStar size={11} className="text-cv-gold fill-current" />
-              <span className="text-[12px] font-bold text-cv-gold leading-none">{rating}</span>
+            <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 h-[20px] sm:h-[24px] px-1.5 sm:px-2 flex items-center gap-0.5 sm:gap-1 bg-[#08080C]/80 backdrop-blur-md rounded-md sm:rounded-lg border border-white/10 shadow-sm z-10">
+              <FiStar size={10} className="text-cv-gold fill-current sm:w-[11px] sm:h-[11px]" />
+              <span className="text-[10px] sm:text-[12px] font-bold text-cv-gold leading-none">{rating}</span>
             </div>
           )}
 
           {/* Non-hover Media Type Tag */}
           {!hovered && !imageLoading && (
-            <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10">
+            <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 z-10">
               <span
-                className={`text-[9.5px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-md border backdrop-blur-md ${
+                className={`text-[8px] sm:text-[9.5px] uppercase tracking-wider font-extrabold px-1 sm:px-1.5 py-0.5 rounded sm:rounded-md border backdrop-blur-md ${
                   type === 'tv'
                     ? 'bg-blue-950/70 text-blue-300 border-blue-500/25'
                     : 'bg-red-950/70 text-red-300 border-red-500/25'
@@ -207,15 +207,15 @@ const MovieCard: React.FC<MovieCardProps> = ({
         </div>
 
         {/* Info below card */}
-        <div className="mt-2 sm:mt-2.5 px-0.5">
-          <p className="text-[14px] sm:text-[15px] font-bold text-white/90 group-hover:text-white transition-colors truncate leading-snug">
+        <div className="mt-1.5 sm:mt-2.5 px-0.5">
+          <p className="text-[12px] sm:text-[15px] font-bold text-white/90 group-hover:text-white transition-colors truncate leading-snug">
             {title}
           </p>
-          <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5">
-            {year && <span className="text-[12px] sm:text-[13px] text-white/45 font-medium">{year}</span>}
-            <span className="text-[10px] text-white/30">•</span>
+          <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1.5">
+            {year && <span className="text-[10.5px] sm:text-[13px] text-white/45 font-medium">{year}</span>}
+            <span className="text-[9px] sm:text-[10px] text-white/30">•</span>
             <span
-              className={`text-[10.5px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded ${
+              className={`text-[8.5px] sm:text-[10.5px] uppercase font-bold tracking-wider px-1 sm:px-1.5 py-0.5 rounded ${
                 type === 'tv' ? 'bg-blue-500/15 text-blue-400' : 'bg-cv-red/15 text-cv-red'
               }`}
             >

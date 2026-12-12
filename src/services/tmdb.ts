@@ -1,14 +1,52 @@
 import axios from 'axios';
 import type { Movie, TMDBResponse, Person, Video } from '../types';
 
-const BASE_URL = import.meta.env.VITE_TMDB_BASE_URL || 'https://api.themoviedb.org/3';
-const API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
-export const IMAGE_BASE = import.meta.env.VITE_TMDB_IMAGE_BASE || 'https://image.tmdb.org/t/p';
+const cleanEnv = (value: string | undefined): string =>
+  (value ?? '').trim().replace(/^["']|["']$/g, '');
+
+const BASE_URL = cleanEnv(import.meta.env.VITE_TMDB_BASE_URL) || 'https://api.themoviedb.org/3';
+const API_KEY = cleanEnv(import.meta.env.VITE_TMDB_API_KEY);
+export const IMAGE_BASE = cleanEnv(import.meta.env.VITE_TMDB_IMAGE_BASE) || 'https://image.tmdb.org/t/p';
+export const hasTmdbApiKey = Boolean(API_KEY);
 
 const tmdb = axios.create({
   baseURL: BASE_URL,
   params: { api_key: API_KEY, language: 'en-US' },
 });
+
+tmdb.interceptors.request.use((config) => {
+  if (!API_KEY) {
+    return Promise.reject(new Error('TMDB_API_KEY_MISSING'));
+  }
+  return config;
+});
+
+export const formatTmdbError = (err: unknown): string => {
+  if (!hasTmdbApiKey || (err instanceof Error && err.message === 'TMDB_API_KEY_MISSING')) {
+    return 'TMDB API key is missing. Add VITE_TMDB_API_KEY to Vercel Environment Variables and redeploy.';
+  }
+
+  if (axios.isAxiosError(err)) {
+    const status = err.response?.status;
+    if (status === 401) {
+      return 'TMDB API authentication failed (401). Check VITE_TMDB_API_KEY in Vercel Environment Variables.';
+    }
+    if (status === 403) {
+      return 'TMDB API access denied (403). Please verify your TMDB API key.';
+    }
+    if (status === 429) {
+      return 'TMDB API rate limit reached (429). Please wait a moment and refresh.';
+    }
+    if (status) {
+      return `TMDB API error (${status}). Unable to load titles right now.`;
+    }
+    if (err.code === 'ERR_NETWORK' || !err.response) {
+      return 'Network error: unable to reach TMDB. Check your connection and try again.';
+    }
+  }
+
+  return 'Unable to load titles from TMDB right now.';
+};
 
 // ===== Image Helpers =====
 export const getPosterUrl = (path: string | null, size = 'w500'): string => {
