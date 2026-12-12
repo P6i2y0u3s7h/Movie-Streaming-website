@@ -21,7 +21,7 @@ const BackToTop: React.FC = () => {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.5 }}
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-50 w-11 h-11 bg-cv-red rounded-full flex items-center justify-center shadow-lg shadow-cv-red/30 hover:bg-red-700 transition-colors"
+          className="hidden md:flex fixed bottom-6 right-6 z-40 w-11 h-11 bg-cv-red rounded-full items-center justify-center shadow-lg shadow-cv-red/30 hover:bg-red-700 transition-colors cursor-pointer"
           aria-label="Back to top"
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.9 }}

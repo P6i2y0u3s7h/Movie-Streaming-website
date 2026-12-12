@@ -3,10 +3,14 @@ import { getAuth, type Auth } from 'firebase/auth';
 import { getDatabase, type Database } from 'firebase/database';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
-import { getAnalytics, isSupported } from 'firebase/analytics';
+import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 const cleanEnv = (val: string | undefined, fallback?: string): string | undefined => {
-  const cleaned = val?.trim().replace(/^["']|["']$/g, '').trim();
+  const cleaned = val
+    ?.replace(/\\r|\\n/g, '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .trim();
   return cleaned || fallback;
 };
 
@@ -84,20 +88,61 @@ export const rtdb = rtdbInstance;
 export const db = dbInstance;
 export const storage = storageInstance;
 
-// Analytics — only init in production if supported and not blocked by adblockers
-export const analytics = (async () => {
-  if (typeof window === 'undefined' || import.meta.env.DEV) {
-    return null;
+const hasMatchingAppAndSender =
+  Boolean(firebaseConfig.appId) &&
+  Boolean(firebaseConfig.messagingSenderId) &&
+  firebaseConfig.appId!.startsWith(`1:${firebaseConfig.messagingSenderId}:`);
+
+if (!hasMatchingAppAndSender) {
+  console.warn(
+    '[Firebase Config] VITE_FIREBASE_APP_ID does not match VITE_FIREBASE_MESSAGING_SENDER_ID. Check Vercel Environment Variables.'
+  );
+}
+
+// Analytics — singleton initializer; runs only in production when explicitly configured and supported
+let analyticsInstance: Analytics | null = null;
+let analyticsPromise: Promise<Analytics | null> | null = null;
+
+export const initAnalytics = (): Promise<Analytics | null> => {
+  if (analyticsInstance) {
+    return Promise.resolve(analyticsInstance);
   }
-  try {
-    const supported = await isSupported();
-    if (supported && firebaseConfig.measurementId) {
-      return getAnalytics(app);
+  if (analyticsPromise) {
+    return analyticsPromise;
+  }
+
+  analyticsPromise = (async () => {
+    if (typeof window === 'undefined' || import.meta.env.DEV) {
+      return null;
     }
-  } catch {
-    // Gracefully ignore analytics blocks (e.g., ad blockers)
-  }
-  return null;
-})();
+
+    const configuredMeasurementId = cleanEnv(import.meta.env.VITE_FIREBASE_MEASUREMENT_ID);
+    if (
+      !configuredMeasurementId ||
+      !/^G-[A-Z0-9]+$/i.test(configuredMeasurementId) ||
+      !firebaseConfig.apiKey ||
+      !firebaseConfig.projectId ||
+      !hasMatchingAppAndSender
+    ) {
+      return null;
+    }
+
+    try {
+      const supported = await isSupported();
+      if (!supported) {
+        return null;
+      }
+      analyticsInstance = getAnalytics(app);
+      return analyticsInstance;
+    } catch {
+      // Gracefully ignore analytics failures (e.g. ad blockers, restricted API keys)
+      return null;
+    }
+  })();
+
+  return analyticsPromise;
+};
+
+export const analytics = initAnalytics();
 
 export default app;
