@@ -11,6 +11,8 @@ import { WatchHistoryProvider } from './contexts/WatchHistoryContext';
 // Protected Route Wrapper
 import ProtectedRoute from './components/common/ProtectedRoute';
 import CinematicIntro from './components/common/CinematicIntro';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import { missingFirebaseEnvVars } from './firebase/config';
 
 // Lazy-loaded Pages for Route Code-Splitting
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -39,7 +41,19 @@ const PageFallback: React.FC = () => (
 
 const App: React.FC = () => {
   return (
-    <Router>
+    <ErrorBoundary>
+      {missingFirebaseEnvVars.length > 0 && (
+        <div
+          role="alert"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:max-w-md z-[300] bg-[#1a0b0e]/95 border border-[#E50914]/50 text-white text-xs rounded-xl p-3.5 shadow-2xl"
+        >
+          <p className="font-bold text-[#ff6b72] mb-1">Missing Firebase Environment Variables</p>
+          <p className="text-zinc-300">
+            Configure in Vercel Project Settings: {missingFirebaseEnvVars.join(', ')}
+          </p>
+        </div>
+      )}
+      <Router>
       {/* Cinematic Netflix-style Logo Intro on first session launch */}
       <CinematicIntro />
       <AuthProvider>
@@ -191,6 +205,7 @@ const App: React.FC = () => {
       </ProfileProvider>
     </AuthProvider>
   </Router>
+  </ErrorBoundary>
 );
 };
 

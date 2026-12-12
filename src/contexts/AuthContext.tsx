@@ -61,6 +61,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [currentUser, fetchProfile]);
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
+
+    // Safety fallback so auth loading never hangs indefinitely on misconfigured environments
+    const safetyTimer = window.setTimeout(() => {
+      setLoading(false);
+    }, 5000);
+
     // Process any Google redirect sign-in in the background
     handleRedirectResult().catch((err) => {
       const code = (err as { code?: string })?.code;
@@ -69,16 +79,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     });
 
-    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
-      setCurrentUser(user);
-      if (user) {
-        await fetchProfile(user);
-      } else {
-        setUserProfile(null);
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      async (user: User | null) => {
+        window.clearTimeout(safetyTimer);
+        setCurrentUser(user);
+        if (user) {
+          await fetchProfile(user);
+        } else {
+          setUserProfile(null);
+        }
+        setLoading(false);
+      },
+      (err) => {
+        window.clearTimeout(safetyTimer);
+        console.error('[AuthContext] Auth state listener error:', err);
+        setLoading(false);
       }
-      setLoading(false);
-    });
-    return unsubscribe;
+    );
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+      unsubscribe();
+    };
   }, [fetchProfile]);
 
   return (
