@@ -11,7 +11,7 @@ import type { FavoriteItem } from '../types';
 import ConfirmModal from '../components/common/ConfirmModal';
 
 const MyListPage: React.FC = () => {
-  const { favorites, toggleFavorite } = useFavorites();
+  const { favorites, loading, error, toggleFavorite } = useFavorites();
   const navigate = useNavigate();
   const [pendingRemove, setPendingRemove] = useState<FavoriteItem | null>(null);
 
@@ -36,12 +36,31 @@ const MyListPage: React.FC = () => {
           <span className="text-white/40 text-xs sm:text-sm ml-1">({favorites.length} items)</span>
         </div>
 
-        {favorites.length === 0 ? (
+        {loading ? (
+          <div className="cv-movie-grid">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="cv-movie-card animate-pulse">
+                <div className="cv-movie-card-poster rounded-[14px] bg-cv-card border border-white/5" />
+                <div className="cv-movie-card-info">
+                  <div className="h-4 bg-cv-card rounded w-3/4" />
+                  <div className="h-3.5 bg-cv-card rounded w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : error && favorites.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="text-5xl mb-4">⚠️</div>
+            <h2 className="text-lg sm:text-xl font-semibold mb-2 text-white">Unable to load My List</h2>
+            <p className="text-red-400/90 text-xs sm:text-sm mb-6 max-w-md mx-auto">{error}</p>
+            <button onClick={() => navigate('/movies')} className="btn-primary">Explore Movies</button>
+          </div>
+        ) : favorites.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-5xl mb-4">📌</div>
-            <h2 className="text-lg sm:text-xl font-semibold mb-2">Your list is empty</h2>
-            <p className="text-white/40 text-xs sm:text-sm mb-6">Add movies and shows by clicking the + button on any card</p>
-            <button onClick={() => navigate('/home')} className="btn-primary">Browse Content</button>
+            <h2 className="text-lg sm:text-xl font-semibold mb-2">Your list is looking a little empty!</h2>
+            <p className="text-white/40 text-xs sm:text-sm mb-6">Add movies and TV shows to your list to watch them later.</p>
+            <button onClick={() => navigate('/movies')} className="btn-primary">Explore Movies</button>
           </div>
         ) : (
           <div className="cv-movie-grid">

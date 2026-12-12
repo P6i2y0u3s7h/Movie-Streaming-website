@@ -10,7 +10,8 @@ import {
   addToWatchHistory as firestoreAddToWatchHistory,
   removeFromWatchHistory as firestoreRemoveFromWatchHistory,
   clearWatchHistory as firestoreClearWatchHistory,
-} from '../firebase/firestore';
+} from '../services/watchHistoryService';
+import { getMovieDetails, getTVDetails } from '../services/tmdb';
 import { useAuth } from './AuthContext';
 import { useProfile } from './ProfileContext';
 import type { WatchHistoryItem } from '../types';
@@ -48,7 +49,7 @@ export const WatchHistoryProvider: React.FC<{ children: React.ReactNode }> = ({
   const [history, setHistory] = useState<WatchHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Sync with active profile & Firestore
+  // Sync with active profile & Realtime Database
   useEffect(() => {
     if (authLoading || profileLoading) return;
 
@@ -58,42 +59,80 @@ export const WatchHistoryProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
 
-    const cacheKey = getHistoryCacheKey(currentUser.uid, activeProfile.profileId);
+    let isActive = true;
+    const targetUid = currentUser.uid;
+    const targetProfileId = activeProfile.profileId;
+    const cacheKey = getHistoryCacheKey(targetUid, targetProfileId);
 
-    // 1. Immediately hydrate active profile's watch history from cache
+    // 1. Immediately clear previous profile's history to prevent cross-profile leakage
+    setHistory([]);
+    setLoading(true);
+
+    // 2. Hydrate only this specific profile's cached history if present
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed)) {
+        if (Array.isArray(parsed) && isActive) {
           setHistory(parsed);
-          setLoading(false);
         }
       }
     } catch {
       // ignore JSON parse errors
     }
 
-    setLoading(true);
+    const hydrateMissingMetadata = async (items: WatchHistoryItem[]): Promise<WatchHistoryItem[]> => {
+      const needsFetch = items.filter(
+        (it) => !it.title || it.title === 'Untitled' || it.poster_path === undefined
+      );
+      if (needsFetch.length === 0) return items;
 
-    // 2. Real-time subscription to active profile's Firestore collection
-    const unsub = subscribeWatchHistory(
-      currentUser.uid,
-      activeProfile.profileId,
-      (remoteItems) => {
-        if (remoteItems && remoteItems.length > 0) {
-          setHistory(remoteItems);
+      return Promise.all(
+        items.map(async (it) => {
+          if (it.title && it.title !== 'Untitled' && it.poster_path !== undefined) return it;
           try {
-            localStorage.setItem(cacheKey, JSON.stringify(remoteItems));
+            const details =
+              it.mediaType === 'tv'
+                ? await getTVDetails(it.movieId)
+                : await getMovieDetails(it.movieId);
+            return {
+              ...it,
+              title: details.title || details.name || it.title || 'Untitled',
+              poster_path: details.poster_path ?? it.poster_path ?? null,
+              backdrop_path: details.backdrop_path ?? it.backdrop_path ?? null,
+            };
           } catch {
-            // ignore quota error
+            return it;
           }
+        })
+      );
+    };
+
+    // 3. Real-time subscription scoped strictly to users/{uid}/profiles/{profileId}/watchHistory
+    const unsub = subscribeWatchHistory(
+      targetUid,
+      targetProfileId,
+      async (remoteItems) => {
+        const normalized = await hydrateMissingMetadata(
+          Array.isArray(remoteItems) ? remoteItems : []
+        );
+        if (!isActive) return;
+        setHistory(normalized);
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(normalized));
+        } catch {
+          // ignore quota error
         }
+        setLoading(false);
+      },
+      () => {
+        if (!isActive) return;
         setLoading(false);
       }
     );
 
     return () => {
+      isActive = false;
       unsub();
     };
   }, [currentUser, activeProfile, authLoading, profileLoading]);
@@ -117,6 +156,8 @@ export const WatchHistoryProvider: React.FC<{ children: React.ReactNode }> = ({
         poster_path: item.poster_path ?? null,
         backdrop_path: item.backdrop_path ?? null,
         progress: item.progress ?? 0,
+        duration: item.duration ?? 0,
+        completed: item.completed ?? (item.progress ?? 0) >= 95,
         watchedAt: new Date().toISOString(),
       };
 

@@ -4,7 +4,6 @@ import {
   getDocs,
   getDoc,
   setDoc,
-  updateDoc,
   deleteDoc,
   serverTimestamp,
   onSnapshot,
@@ -16,7 +15,7 @@ import {
   QuerySnapshot,
   Timestamp,
 } from 'firebase/firestore';
-import { db } from './config';
+import { auth, db } from './config';
 import type {
   Profile,
   FavoriteItem,
@@ -27,6 +26,42 @@ import type {
 // ============================================================
 // 1. PROFILES MANAGEMENT: users/{uid}/profiles/{profileId}
 // ============================================================
+
+/** Ensures Firebase Auth is initialized, UID matches currentUser, and token is hydrated. */
+const ensureAuthReady = async (uid: string): Promise<void> => {
+  if (!uid) throw new Error('User not authenticated');
+  if (typeof auth.authStateReady === 'function') {
+    await auth.authStateReady();
+  }
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== uid) {
+    throw new Error('Authentication state is not ready or user UID mismatch.');
+  }
+  await currentUser.getIdToken();
+};
+
+/** Maps Firebase error codes to clear messages while preserving the original code. */
+export const formatFirestoreError = (err: unknown, action = 'complete Firestore operation'): string => {
+  const fbErr = err as { code?: string; message?: string };
+  const code = fbErr?.code || 'unknown';
+  switch (code) {
+    case 'permission-denied':
+      return `Permission denied (${code}): unable to ${action}. Ensure Firestore Security Rules are published.`;
+    case 'unauthenticated':
+      return `Authentication required (${code}): please sign in again to ${action}.`;
+    case 'not-found':
+      return `Record not found (${code}): could not ${action}.`;
+    case 'already-exists':
+      return `Duplicate record (${code}): item already exists.`;
+    case 'failed-precondition':
+      return `Operation precondition failed (${code}): could not ${action}.`;
+    case 'unavailable':
+    case 'deadline-exceeded':
+      return `Network unavailable (${code}): please check your connection and retry.`;
+    default:
+      return fbErr?.message ? `${fbErr.message} (${code})` : `Failed to ${action} (${code}).`;
+  }
+};
 
 /** Maps a Firestore doc to a Profile object. */
 const mapDocToProfile = (d: QueryDocumentSnapshot<DocumentData>): Profile => {
@@ -44,33 +79,62 @@ const mapDocToProfile = (d: QueryDocumentSnapshot<DocumentData>): Profile => {
 /** Retrieves all profiles for an authenticated user (max 5). */
 export const getProfiles = async (uid: string): Promise<Profile[]> => {
   if (!uid) return [];
+  await ensureAuthReady(uid);
   const profilesRef = collection(db, 'users', uid, 'profiles');
   const snap = await getDocs(profilesRef);
   return snap.docs.map(mapDocToProfile);
 };
 
-/** Creates a new profile under users/{uid}/profiles/{profileId} (enforces max 5). */
+/** Creates a new profile under users/{uid}/profiles/{profileId} (enforces max 5, prevents duplicates). */
 export const createProfile = async (
   uid: string,
   data: {
+    profileId?: string;
     name: string;
     avatar: string;
     isKidsProfile?: boolean;
     language?: string;
   }
 ): Promise<Profile> => {
-  if (!uid) throw new Error('User not authenticated');
+  await ensureAuthReady(uid);
+  const trimmedName = data.name.trim();
+  if (!trimmedName) {
+    throw new Error('Profile name cannot be empty.');
+  }
+
   const profilesRef = collection(db, 'users', uid, 'profiles');
   const existing = await getDocs(profilesRef);
+
+  // If a deterministic profileId was requested and already exists, return it idempotently
+  if (data.profileId) {
+    const existingById = existing.docs.find((d) => d.id === data.profileId);
+    if (existingById) {
+      return mapDocToProfile(existingById);
+    }
+  }
+
+  // Prevent duplicate profile names
+  const existingByName = existing.docs.find((d) => {
+    const existingName = (d.data().name || d.data().profileName || '').trim().toLowerCase();
+    return existingName === trimmedName.toLowerCase();
+  });
+  if (existingByName) {
+    if (data.profileId) {
+      return mapDocToProfile(existingByName);
+    }
+    throw new Error(`A profile named "${trimmedName}" already exists.`);
+  }
+
   if (existing.docs.length >= 5) {
     throw new Error('Maximum limit of 5 profiles reached.');
   }
 
-  const newRef = doc(profilesRef);
+  const newRef = data.profileId ? doc(profilesRef, data.profileId) : doc(profilesRef);
   const profileData = {
+    uid,
     profileId: newRef.id,
-    name: data.name.trim(),
-    profileName: data.name.trim(), // backward compat
+    name: trimmedName,
+    profileName: trimmedName, // backward compat
     avatar: data.avatar,
     isKidsProfile: Boolean(data.isKidsProfile),
     isKids: Boolean(data.isKidsProfile), // backward compat
@@ -78,7 +142,7 @@ export const createProfile = async (
     createdAt: serverTimestamp(),
   };
 
-  await setDoc(newRef, profileData);
+  await setDoc(newRef, profileData, { merge: true });
 
   return {
     profileId: newRef.id,
@@ -90,15 +154,20 @@ export const createProfile = async (
   };
 };
 
-/** Updates an existing profile's details. */
+/** Updates an existing profile's details using merge to safely persist fields. */
 export const updateProfileDoc = async (
   uid: string,
   profileId: string,
   updates: Partial<Pick<Profile, 'name' | 'avatar' | 'isKidsProfile' | 'language'>>
 ): Promise<void> => {
   if (!uid || !profileId) return;
+  await ensureAuthReady(uid);
   const profileRef = doc(db, 'users', uid, 'profiles', profileId);
-  const payload: Record<string, any> = {};
+  const payload: Record<string, any> = {
+    uid,
+    profileId,
+    updatedAt: serverTimestamp(),
+  };
 
   if (updates.name !== undefined) {
     payload.name = updates.name.trim();
@@ -115,7 +184,7 @@ export const updateProfileDoc = async (
     payload.language = updates.language;
   }
 
-  await updateDoc(profileRef, payload);
+  await setDoc(profileRef, payload, { merge: true });
 };
 
 /** Deletes a profile document and checks remaining count. */
@@ -124,13 +193,27 @@ export const deleteProfileDoc = async (
   profileId: string
 ): Promise<void> => {
   if (!uid || !profileId) return;
+  await ensureAuthReady(uid);
   const profilesRef = collection(db, 'users', uid, 'profiles');
   const existing = await getDocs(profilesRef);
   if (existing.docs.length <= 1) {
     throw new Error('Cannot delete the only remaining profile. An account must have at least one profile.');
   }
   const profileRef = doc(db, 'users', uid, 'profiles', profileId);
-  await deleteDoc(profileRef);
+  try {
+    await deleteDoc(profileRef);
+  } catch (err: unknown) {
+    const fbErr = err as { code?: string; message?: string };
+    console.error('[firestore] deleteDoc failed:', {
+      path: profileRef.path,
+      authUid: auth.currentUser?.uid ?? null,
+      requestedUid: uid,
+      projectId: db.app.options.projectId ?? null,
+      code: fbErr?.code ?? 'unknown',
+      message: fbErr?.message ?? String(err),
+    });
+    throw err;
+  }
 };
 
 
@@ -186,24 +269,33 @@ export async function addToFavorites(
     ? arg2
     : (typeof window !== 'undefined' ? localStorage.getItem(`cinevault_active_profile_${uid}`) || 'default' : 'default');
   const item = typeof arg2 === 'string' ? arg3 : arg2;
-  if (!uid || !profileId || !item) return;
-  const docId = `${item.movieId}_${item.mediaType}`;
+  if (!uid || !profileId || !item || !item.movieId) return;
+  await ensureAuthReady(uid);
+
+  const mediaType = item.mediaType || 'movie';
+  const docId = `${Number(item.movieId)}_${mediaType}`;
   const ref = doc(db, 'users', uid, 'profiles', profileId, 'watchlist', docId);
 
-  await setDoc(ref, {
-    movieId: Number(item.movieId),
-    mediaType: item.mediaType,
-    title: item.title,
-    poster_path: item.poster_path || null,
-    posterPath: item.poster_path || null,
-    backdrop_path: item.backdrop_path || null,
-    backdropPath: item.backdrop_path || null,
-    rating: item.vote_average || 0,
-    vote_average: item.vote_average || 0,
-    release_date: item.release_date || null,
-    releaseDate: item.release_date || null,
-    addedAt: serverTimestamp(),
-  });
+  await setDoc(
+    ref,
+    {
+      uid,
+      profileId,
+      movieId: Number(item.movieId),
+      mediaType,
+      title: item.title,
+      poster_path: item.poster_path || null,
+      posterPath: item.poster_path || null,
+      backdrop_path: item.backdrop_path || null,
+      backdropPath: item.backdrop_path || null,
+      rating: item.vote_average || 0,
+      vote_average: item.vote_average || 0,
+      release_date: item.release_date || null,
+      releaseDate: item.release_date || null,
+      addedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
 }
 
 export const removeFromFavorites = async (
@@ -213,7 +305,8 @@ export const removeFromFavorites = async (
   mediaType: string
 ): Promise<void> => {
   if (!uid || !profileId) return;
-  const docId = `${movieId}_${mediaType}`;
+  await ensureAuthReady(uid);
+  const docId = `${Number(movieId)}_${mediaType}`;
   const ref = doc(db, 'users', uid, 'profiles', profileId, 'watchlist', docId);
   await deleteDoc(ref);
 };
@@ -223,6 +316,7 @@ export const getFavorites = async (
   profileId: string
 ): Promise<FavoriteItem[]> => {
   if (!uid || !profileId) return [];
+  await ensureAuthReady(uid);
   const ref = collection(db, 'users', uid, 'profiles', profileId, 'watchlist');
   const snap = await getDocs(ref);
   return sortByAddedAt(snap.docs.map(d => mapDocToFavorite(d, uid, profileId)));
@@ -231,7 +325,8 @@ export const getFavorites = async (
 export const subscribeFavorites = (
   uid: string,
   profileId: string,
-  callback: (items: FavoriteItem[]) => void
+  callback: (items: FavoriteItem[]) => void,
+  onError?: (error: unknown) => void
 ): Unsubscribe => {
   if (!uid || !profileId) {
     callback([]);
@@ -244,9 +339,12 @@ export const subscribeFavorites = (
       callback(sortByAddedAt(snap.docs.map(d => mapDocToFavorite(d, uid, profileId))));
     },
     (error) => {
-      if ((error as any)?.code !== 'permission-denied') {
+      if ((error as { code?: string })?.code === 'permission-denied') {
+        console.error('[firestore] Favorites subscription permission denied:', error);
+      } else {
         console.warn('Favorites subscription notice:', error);
       }
+      onError?.(error);
     }
   );
 };
@@ -319,7 +417,8 @@ export async function addToWatchHistory(
     : (typeof window !== 'undefined' ? localStorage.getItem(`cinevault_active_profile_${uid}`) || 'default' : 'default');
   const item = typeof arg2 === 'string' ? arg3 : arg2;
   if (!uid || !profileId || !item || !item.movieId) return;
-  const docId = `${item.movieId}_${item.mediaType || 'movie'}`;
+  await ensureAuthReady(uid);
+  const docId = `${Number(item.movieId)}_${item.mediaType || 'movie'}`;
 
   // 1. Immediately cache in localStorage for instant offline/optimistic availability
   if (typeof window !== 'undefined') {
@@ -538,7 +637,8 @@ export const removeFromWatchHistory = async (
   mediaType: string
 ): Promise<void> => {
   if (!uid || !profileId) return;
-  const docId = `${movieId}_${mediaType || 'movie'}`;
+  await ensureAuthReady(uid);
+  const docId = `${Number(movieId)}_${mediaType || 'movie'}`;
 
   if (typeof window !== 'undefined') {
     try {
@@ -590,21 +690,28 @@ export async function updateContinueWatching(
     : (typeof window !== 'undefined' ? localStorage.getItem(`cinevault_active_profile_${uid}`) || 'default' : 'default');
   const item = typeof arg2 === 'string' ? arg3 : arg2;
   if (!uid || !profileId || !item || !item.movieId) return;
-  const docId = `${item.movieId}_${item.mediaType}`;
+  await ensureAuthReady(uid);
+  const docId = `${Number(item.movieId)}_${item.mediaType}`;
   const ref = doc(db, 'users', uid, 'profiles', profileId, 'continueWatching', docId);
 
-  await setDoc(ref, {
-    movieId: Number(item.movieId),
-    mediaType: item.mediaType,
-    title: item.title,
-    poster_path: item.poster_path || null,
-    posterPath: item.poster_path || null,
-    backdrop_path: item.backdrop_path || null,
-    backdropPath: item.backdrop_path || null,
-    currentTime: item.currentTime || 0,
-    duration: item.duration || 0,
-    lastWatched: serverTimestamp(),
-  });
+  await setDoc(
+    ref,
+    {
+      uid,
+      profileId,
+      movieId: Number(item.movieId),
+      mediaType: item.mediaType,
+      title: item.title,
+      poster_path: item.poster_path || null,
+      posterPath: item.poster_path || null,
+      backdrop_path: item.backdrop_path || null,
+      backdropPath: item.backdrop_path || null,
+      currentTime: item.currentTime || 0,
+      duration: item.duration || 0,
+      lastWatched: serverTimestamp(),
+    },
+    { merge: true }
+  );
 }
 
 export const getContinueWatching = async (
@@ -612,6 +719,7 @@ export const getContinueWatching = async (
   profileId: string
 ): Promise<ContinueWatchingItem[]> => {
   if (!uid || !profileId) return [];
+  await ensureAuthReady(uid);
   const ref = collection(db, 'users', uid, 'profiles', profileId, 'continueWatching');
   const snap = await getDocs(ref);
   const items = snap.docs.map((d: QueryDocumentSnapshot<DocumentData>) => {
@@ -650,7 +758,8 @@ export const removeFromContinueWatching = async (
   mediaType: string
 ): Promise<void> => {
   if (!uid || !profileId) return;
-  const docId = `${movieId}_${mediaType}`;
+  await ensureAuthReady(uid);
+  const docId = `${Number(movieId)}_${mediaType}`;
   const ref = doc(db, 'users', uid, 'profiles', profileId, 'continueWatching', docId);
   await deleteDoc(ref);
 };
@@ -665,6 +774,7 @@ export const getProfilePreferences = async (
   profileId: string
 ): Promise<Record<string, any> | null> => {
   if (!uid || !profileId) return null;
+  await ensureAuthReady(uid);
   const ref = doc(db, 'users', uid, 'profiles', profileId, 'preferences', 'settings');
   const snap = await getDoc(ref);
   return snap.exists() ? snap.data() : null;
@@ -676,6 +786,7 @@ export const updateProfilePreferences = async (
   preferences: Record<string, any>
 ): Promise<void> => {
   if (!uid || !profileId) return;
+  await ensureAuthReady(uid);
   const ref = doc(db, 'users', uid, 'profiles', profileId, 'preferences', 'settings');
-  await setDoc(ref, { ...preferences, updatedAt: serverTimestamp() }, { merge: true });
+  await setDoc(ref, { ...preferences, uid, profileId, updatedAt: serverTimestamp() }, { merge: true });
 };

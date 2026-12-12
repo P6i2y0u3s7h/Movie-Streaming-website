@@ -311,7 +311,7 @@ const NotificationDropdown: React.FC = () => {
                         <img
                           src={getPosterUrl(item.poster_path, 'w185')}
                           alt={item.title}
-                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover block transition-transform duration-300 ease-out group-hover:scale-105"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).style.display = 'none';

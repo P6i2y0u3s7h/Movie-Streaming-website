@@ -226,6 +226,8 @@ export interface WatchHistoryItem {
   poster_path: string | null;
   backdrop_path: string | null;
   progress: number; // 0-100 percentage
+  duration?: number; // seconds
+  completed?: boolean;
   watchedAt: Date | string;
 }
 

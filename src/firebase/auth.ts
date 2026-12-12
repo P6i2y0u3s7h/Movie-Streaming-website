@@ -11,8 +11,14 @@ import {
   User,
   UserCredential,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from './config';
+import { auth } from './config';
+import {
+  upsertUserRecord,
+  getUserRecord,
+  getProfiles,
+  createProfile,
+  setActiveProfileId,
+} from './database';
 
 const googleProvider = new GoogleAuthProvider();
 // Force Google to prompt account selection every time
@@ -149,53 +155,37 @@ export const resetPassword = async (email: string): Promise<void> => {
   return await sendPasswordResetEmail(auth, email);
 };
 
-// ─── Create user document in Firestore: users/{uid} ───
+// ─── Create user document in Realtime Database: users/{uid} (no passwords stored) ───
 export const createUserDocument = async (
   user: User,
   name: string
 ): Promise<void> => {
-  const userRef = doc(db, 'users', user.uid);
-  const userSnap = await getDoc(userRef);
-  if (!userSnap.exists()) {
-    await setDoc(userRef, {
-      uid: user.uid,
-      name,
-      email: user.email,
-      avatar: user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${name}`,
-      createdAt: serverTimestamp(),
-      subscription: 'free',
-    });
-  }
+  await upsertUserRecord(user.uid, {
+    name,
+    email: user.email,
+    avatar: user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${name}`,
+  });
 };
 
-// ─── Create default profile: users/{uid}/profiles/{profileId} ───
+// ─── Create default profile: users/{uid}/profiles/default ───
 export const createDefaultProfile = async (
   user: User,
   name: string
 ): Promise<void> => {
-  const profilesRef = collection(db, 'users', user.uid, 'profiles');
-  const snap = await getDocs(profilesRef);
-
-  // Only create if no profiles exist yet (idempotent for Google re-sign-in).
-  if (snap.empty) {
-    const profileRef = doc(profilesRef);          // auto-generated ID
-    await setDoc(profileRef, {
-      uid: user.uid,
-      profileId: profileRef.id,
+  const existing = await getProfiles(user.uid);
+  if (existing.length === 0) {
+    await createProfile(user.uid, {
+      profileId: 'default',
       name,
-      profileName: name,
       avatar: user.photoURL || `https://api.dicebear.com/7.x/adventurer/svg?seed=${name}`,
       isKidsProfile: false,
-      isKids: false,
       language: 'English',
-      createdAt: serverTimestamp(),
     });
+    await setActiveProfileId(user.uid, 'default');
   }
 };
 
 // ─── Get user document ───
 export const getUserDocument = async (uid: string) => {
-  const userRef = doc(db, 'users', uid);
-  const userSnap = await getDoc(userRef);
-  return userSnap.exists() ? userSnap.data() : null;
+  return await getUserRecord(uid);
 };

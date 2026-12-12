@@ -1,0 +1,101 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+        },
+        "email": {
+          ".validate": "newData.isString() || newData.val() === null"
+        },
+        "avatar": {
+          ".validate": "newData.isString()"
+        },
+        "subscription": {
+          ".validate": "newData.isString()"
+        },
+        "activeProfile": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "profiles": {
+          "$profileId": {
+            ".validate": "newData.hasChildren(['name', 'avatar'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "avatar": {
+              ".validate": "newData.isString() && newData.val().length > 0"
+            },
+            "isKids": {
+              ".validate": "newData.isBoolean()"
+            },
+            "isKidsProfile": {
+              ".validate": "newData.isBoolean()"
+            },
+            "language": {
+              ".validate": "newData.isString()"
+            },
+            "watchHistory": {
+              "$movieId": {
+                ".validate": "newData.hasChildren(['movieId', 'title', 'mediaType'])",
+                "movieId": {
+                  ".validate": "newData.isNumber()"
+                },
+                "title": {
+                  ".validate": "newData.isString() && newData.val().length > 0"
+                },
+                "mediaType": {
+                  ".validate": "newData.val() === 'movie' || newData.val() === 'tv'"
+                }
+              }
+            }
+          }
+        },
+        "myList": {
+          "$movieId": {
+            ".validate": "newData.hasChildren(['movieId', 'title', 'mediaType'])",
+            "movieId": {
+              ".validate": "newData.isNumber()"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length > 0"
+            },
+            "mediaType": {
+              ".validate": "newData.val() === 'movie' || newData.val() === 'tv'"
+            }
+          }
+        },
+        "continueWatching": {
+          "$profileId": {
+            "$movieKey": {
+              ".validate": "newData.hasChildren(['movieId', 'title', 'mediaType'])",
+              "movieId": {
+                ".validate": "newData.isNumber()"
+              },
+              "title": {
+                ".validate": "newData.isString() && newData.val().length > 0"
+              },
+              "mediaType": {
+                ".validate": "newData.val() === 'movie' || newData.val() === 'tv'"
+              }
+            }
+          }
+        },
+        "preferences": {
+          "$profileId": {
+            "language": {
+              ".validate": "newData.isString()"
+            },
+            "theme": {
+              ".validate": "newData.isString()"
+            }
+          }
+        }
+      }
+    }
+  }
+}

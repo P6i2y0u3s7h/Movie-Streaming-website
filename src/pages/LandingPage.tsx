@@ -26,13 +26,13 @@ const FeatureCard: React.FC<{
       transition={{ duration: 0.5, delay }}
       className="cv-feature-card group"
     >
-      <div className="w-12 h-12 rounded-xl bg-[#20090d] border border-[#e50914]/25 flex items-center justify-center text-[#e50914] mb-4 flex-shrink-0 transition-colors duration-200">
+      <div className="cv-feature-icon-wrap">
         {icon}
       </div>
-      <h3 className="font-inter font-bold text-[17px] sm:text-[18px] text-white tracking-tight leading-snug mb-2.5">
+      <h3 className="font-inter font-bold text-[17px] sm:text-[18px] text-white tracking-tight leading-snug m-0">
         {title}
       </h3>
-      <p className="text-zinc-400 text-[15px] sm:text-[16px] leading-[1.5] m-0">
+      <p className="text-zinc-400 text-[14.5px] sm:text-[15.5px] leading-[1.65] m-0">
         {desc}
       </p>
     </motion.div>
@@ -239,14 +239,14 @@ const LandingPage: React.FC = () => {
 
       {/* Statistics, Features & Section Heading */}
       <section
-        className="relative pt-12 sm:pt-14 pb-14 sm:pb-16 bg-[#08080D] overflow-hidden"
+        className="cv-landing-showcase relative bg-[#08080D] overflow-hidden"
         style={{
           background: 'radial-gradient(ellipse at 50% 25%, rgba(229,9,20,0.06) 0%, rgba(8,8,13,0) 70%), #08080D',
         }}
       >
-        <div className="cv-container px-4 sm:px-6 lg:px-8">
-          {/* 2. Statistics Section (4 cards in one row on desktop, 20px radius, 24px padding, 24px gaps, red upper-left icons, centered stat + label) */}
-          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 mb-8 sm:mb-9 lg:mb-9">
+        <div className="cv-container">
+          {/* 2. Statistics Section */}
+          <div className="cv-landing-grid-4">
             {STATS.map(({ label, value, icon: Icon }, i) => (
               <motion.div
                 key={label}
@@ -256,35 +256,37 @@ const LandingPage: React.FC = () => {
                 transition={{ duration: 0.45, delay: i * 0.08 }}
                 className="cv-stat-card group"
               >
-                <Icon size={24} className="text-[#E50914] absolute top-5 left-5 sm:top-6 sm:left-6 transition-transform duration-200 group-hover:scale-110" />
-                <div className="font-inter font-black text-3xl sm:text-[34px] lg:text-[36px] text-white tracking-tight leading-none mb-1.5">
+                <div className="cv-stat-icon-wrap">
+                  <Icon size={22} />
+                </div>
+                <div className="font-inter font-black text-3xl sm:text-[36px] lg:text-[38px] text-white tracking-tight tabular-nums leading-none m-0">
                   {value}
                 </div>
-                <div className="text-zinc-400 text-xs sm:text-[13.5px] font-medium tracking-normal">
+                <div className="text-zinc-400 text-[13px] sm:text-[14px] font-medium tracking-normal leading-snug m-0">
                   {label}
                 </div>
               </motion.div>
             ))}
           </div>
 
-          {/* 3. Section Heading (Centered, 28–36px below stats, 8–12px between heading & subtitle, 28–32px above features) */}
+          {/* 3. Section Heading */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-7 sm:mb-8 lg:mb-8 w-full flex flex-col items-center justify-center"
+            className="cv-landing-section-header"
           >
-            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-5xl lg:text-[50px] text-white tracking-tight leading-tight mb-2.5 text-center">
+            <h2 className="font-inter font-black text-3xl sm:text-4xl md:text-5xl lg:text-[50px] text-white tracking-tight leading-tight text-center m-0">
               Everything you <span className="text-[#E50914] inline align-baseline">love</span>
             </h2>
-            <p className="text-zinc-400 max-w-[700px] mx-auto text-center text-base sm:text-lg lg:text-[19px] leading-relaxed">
+            <p className="text-white/70 max-w-[640px] text-center text-base sm:text-lg lg:text-[19px] leading-relaxed m-0">
               CineVault brings together the best content with the best technology.
             </p>
           </motion.div>
 
-          {/* 4. Feature Cards (4 cards in one row on desktop, 20px radius, 24–28px padding, min-height 240–260px) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+          {/* 4. Feature Cards */}
+          <div className="cv-landing-grid-4">
             {FEATURES.map((f, i) => (
               <FeatureCard key={f.title} {...f} delay={i * 0.08} />
             ))}
@@ -292,13 +294,13 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. Footer (Clean footer below feature cards, 20–24px vertical padding, subtle top border) */}
-      <footer className="py-6 text-zinc-500 text-xs sm:text-[13.5px] border-t border-white/[0.08] bg-[#08080D]">
-        <div className="cv-container px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      {/* 5. Footer */}
+      <footer className="cv-landing-footer text-zinc-500 text-xs sm:text-[13.5px]">
+        <div className="cv-container cv-landing-footer-inner">
           <p className="m-0 leading-normal">
             © 2024 CineVault. Powered by TMDB. For educational purposes only.
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-shrink-0">
             <a
               href="https://github.com/P6i2y0u3s7h"
               target="_blank"

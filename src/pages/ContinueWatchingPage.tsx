@@ -5,7 +5,7 @@ import { FiPlay, FiTrash2, FiClock } from 'react-icons/fi';
 import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { useProfile } from '../contexts/ProfileContext';
-import { getContinueWatching, removeFromContinueWatching } from '../firebase/firestore';
+import { getContinueWatching, removeFromContinueWatching } from '../services/watchHistoryService';
 import { getBackdropUrl } from '../services/tmdb';
 import type { ContinueWatchingItem } from '../types';
 import toast from 'react-hot-toast';

@@ -11,7 +11,10 @@ import {
   createProfile as createProfileDoc,
   updateProfileDoc,
   deleteProfileDoc,
-} from '../firebase/firestore';
+  getActiveProfileId,
+  setActiveProfileId,
+  formatDatabaseError as formatFirestoreError,
+} from '../services/profileService';
 import type { Profile } from '../types';
 import toast from 'react-hot-toast';
 
@@ -58,12 +61,87 @@ export const useProfile = () => {
 };
 
 const getStorageKey = (uid: string) => `cinevault_active_profile_${uid}`;
+const getCacheKey = (uid: string) => `cinevault_cached_profiles_${uid}`;
+const getPendingKey = (uid: string) => `cinevault_pending_profiles_${uid}`;
+
+const isTransientFirestoreError = (err: unknown): boolean => {
+  const code = (err as { code?: string })?.code;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
+  return code === 'unavailable' || code === 'deadline-exceeded' || code === 'aborted';
+};
+
+const readPendingProfiles = (uid: string): Profile[] => {
+  try {
+    const raw = localStorage.getItem(getPendingKey(uid));
+    return raw ? (JSON.parse(raw) as Profile[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writePendingProfiles = (uid: string, list: Profile[]) => {
+  try {
+    if (list.length === 0) {
+      localStorage.removeItem(getPendingKey(uid));
+    } else {
+      localStorage.setItem(getPendingKey(uid), JSON.stringify(list));
+    }
+  } catch {
+    // ignore quota error
+  }
+};
 
 export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, loading: authLoading } = useAuth();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [activeProfile, setActiveProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const syncPendingProfiles = useCallback(
+    async (uid: string, existing: Profile[]): Promise<Profile[]> => {
+      const pending = readPendingProfiles(uid);
+      if (pending.length === 0) return existing;
+
+      const merged = [...existing];
+      const remainingPending: Profile[] = [];
+
+      for (const item of pending) {
+        const alreadyExists = merged.some(
+          (p) =>
+            p.profileId === item.profileId ||
+            p.name.trim().toLowerCase() === item.name.trim().toLowerCase()
+        );
+        if (alreadyExists) continue;
+
+        try {
+          const synced = await createProfileDoc(uid, {
+            profileId: item.profileId,
+            name: item.name,
+            avatar: item.avatar,
+            isKidsProfile: item.isKidsProfile,
+            language: item.language || 'English',
+          });
+          merged.push(synced);
+        } catch (err: unknown) {
+          const code = (err as { code?: string })?.code;
+          if (code === 'permission-denied') {
+            console.error('[ProfileContext] Permission denied while syncing pending profile:', err);
+            remainingPending.push(item);
+            break;
+          }
+          if (isTransientFirestoreError(err)) {
+            remainingPending.push(item);
+          } else {
+            console.warn('[ProfileContext] Dropping invalid pending profile:', err);
+          }
+        }
+      }
+
+      writePendingProfiles(uid, remainingPending);
+      return merged;
+    },
+    []
+  );
 
   // Fetch or initialize profiles
   const loadProfiles = useCallback(async () => {
@@ -78,13 +156,17 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setLoading(true);
       let list = await getProfiles(currentUser.uid);
 
-      // If user has 0 profiles (fresh signup or Google login), create default profile
+      // Sync any offline-queued profiles before checking empty state
+      list = await syncPendingProfiles(currentUser.uid, list);
+
+      // If user has 0 profiles (fresh signup or Google login), create deterministic default profile
       if (list.length === 0) {
         const defaultName = currentUser.displayName || 'Default Profile';
         const defaultAvatar =
           currentUser.photoURL ||
           `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(defaultName)}`;
         const created = await createProfileDoc(currentUser.uid, {
+          profileId: 'default',
           name: defaultName,
           avatar: defaultAvatar,
           isKidsProfile: false,
@@ -95,35 +177,52 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       setProfiles(list);
       try {
-        localStorage.setItem(`cinevault_cached_profiles_${currentUser.uid}`, JSON.stringify(list));
+        localStorage.setItem(getCacheKey(currentUser.uid), JSON.stringify(list));
       } catch {
         // ignore quota error
       }
 
-      // Restore active profile from localStorage if valid
-      const storedId = localStorage.getItem(getStorageKey(currentUser.uid));
+      // Restore active profile from RTDB (fallback to localStorage)
+      const remoteActiveId = await getActiveProfileId(currentUser.uid).catch(() => null);
+      const storedId = remoteActiveId || localStorage.getItem(getStorageKey(currentUser.uid));
       const matched = list.find((p) => p.profileId === storedId);
 
       if (matched) {
         setActiveProfile(matched);
+        localStorage.setItem(getStorageKey(currentUser.uid), matched.profileId);
       } else if (list.length > 0) {
-        // Fallback to first profile
         setActiveProfile(list[0]);
         localStorage.setItem(getStorageKey(currentUser.uid), list[0].profileId);
+        setActiveProfileId(currentUser.uid, list[0].profileId).catch(() => {});
       } else {
         setActiveProfile(null);
       }
-    } catch (err: any) {
-      if (err?.code !== 'permission-denied') {
-        console.warn('Failed to load profiles from Firestore, using cached/fallback profile:', err);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      const msg = (err as { message?: string })?.message || '';
+      if (code === 'permission-denied' || code === 'PERMISSION_DENIED' || code === 'unauthenticated' || msg.includes('PERMISSION_DENIED')) {
+        console.error('[ProfileContext] Database error loading profiles:', err);
+        toast.error(formatFirestoreError(err, 'load profiles'), {
+          id: 'firestore-permission-error',
+        });
+      } else {
+        console.warn('[ProfileContext] Failed to load profiles from Realtime Database, using cached profiles:', err);
       }
-      // Fallback: check cached profiles in localStorage
+
+      // Fallback: check cached + pending profiles in localStorage
       let list: Profile[] = [];
       try {
-        const cached = localStorage.getItem(`cinevault_cached_profiles_${currentUser.uid}`);
+        const cached = localStorage.getItem(getCacheKey(currentUser.uid));
         if (cached) list = JSON.parse(cached);
       } catch {
         list = [];
+      }
+
+      const pending = readPendingProfiles(currentUser.uid);
+      for (const p of pending) {
+        if (!list.some((ex) => ex.profileId === p.profileId)) {
+          list.push(p);
+        }
       }
 
       if (!list || list.length === 0) {
@@ -148,18 +247,31 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } finally {
       setLoading(false);
     }
-  }, [currentUser]);
+  }, [currentUser, syncPendingProfiles]);
 
   useEffect(() => {
     if (authLoading) return;
     loadProfiles();
   }, [authLoading, loadProfiles]);
 
+  // Synchronize pending profiles when connectivity is restored
+  useEffect(() => {
+    if (authLoading || !currentUser) return;
+    const handleOnline = () => {
+      if (readPendingProfiles(currentUser.uid).length > 0) {
+        loadProfiles();
+      }
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [authLoading, currentUser, loadProfiles]);
+
   const selectProfile = useCallback(
     (profile: Profile) => {
       setActiveProfile(profile);
       if (currentUser) {
         localStorage.setItem(getStorageKey(currentUser.uid), profile.profileId);
+        setActiveProfileId(currentUser.uid, profile.profileId).catch(() => {});
         try {
           localStorage.setItem(`cinevault_active_profile_data_${currentUser.uid}`, JSON.stringify(profile));
         } catch {
@@ -196,6 +308,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
 
       let newProfile: Profile;
+      let savedToCloud = false;
       try {
         newProfile = await createProfileDoc(currentUser.uid, {
           name: trimmedName,
@@ -203,8 +316,21 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
           isKidsProfile: data.isKidsProfile,
           language: data.language || 'English',
         });
-      } catch (err) {
-        console.warn('Firestore createProfileDoc failed, using local profile:', err);
+        savedToCloud = true;
+      } catch (err: unknown) {
+        const code = (err as { code?: string })?.code;
+        const msg = (err as { message?: string })?.message || '';
+        if (code === 'permission-denied' || code === 'PERMISSION_DENIED' || code === 'unauthenticated' || msg.includes('PERMISSION_DENIED')) {
+          console.error('[ProfileContext] Realtime Database createProfile error:', err);
+          toast.error(formatFirestoreError(err, 'create profile'), {
+            id: 'firestore-permission-error',
+          });
+          throw err;
+        }
+        if (!isTransientFirestoreError(err)) {
+          throw err;
+        }
+        console.warn('[ProfileContext] Offline/transient error in createProfileDoc, queuing pending profile:', err);
         newProfile = {
           profileId: `profile_${Date.now()}`,
           name: trimmedName,
@@ -213,16 +339,24 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
           language: data.language || 'English',
           createdAt: new Date().toISOString(),
         };
+        const pending = readPendingProfiles(currentUser.uid);
+        writePendingProfiles(currentUser.uid, [...pending, newProfile]);
       }
 
       const updatedList = [...profiles, newProfile];
       setProfiles(updatedList);
       try {
-        localStorage.setItem(`cinevault_cached_profiles_${currentUser.uid}`, JSON.stringify(updatedList));
+        localStorage.setItem(getCacheKey(currentUser.uid), JSON.stringify(updatedList));
       } catch {
         // ignore quota
       }
-      toast.success(`Profile "${newProfile.name}" created!`);
+      if (savedToCloud) {
+        toast.success(`Profile "${newProfile.name}" created!`);
+      } else {
+        toast(`Profile "${newProfile.name}" saved locally. Will sync when online.`, {
+          icon: '⚠️',
+        });
+      }
       return newProfile;
     },
     [currentUser, profiles]
@@ -249,9 +383,15 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       await updateProfileDoc(currentUser.uid, profileId, updates);
 
-      setProfiles((prev) =>
-        prev.map((p) => (p.profileId === profileId ? { ...p, ...updates } : p))
-      );
+      setProfiles((prev) => {
+        const next = prev.map((p) => (p.profileId === profileId ? { ...p, ...updates } : p));
+        try {
+          localStorage.setItem(getCacheKey(currentUser.uid), JSON.stringify(next));
+        } catch {
+          // ignore quota
+        }
+        return next;
+      });
 
       if (activeProfile?.profileId === profileId) {
         setActiveProfile((prev) => (prev ? { ...prev, ...updates } : null));
@@ -275,12 +415,25 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       const remaining = profiles.filter((p) => p.profileId !== profileId);
       setProfiles(remaining);
+      try {
+        localStorage.setItem(getCacheKey(currentUser.uid), JSON.stringify(remaining));
+      } catch {
+        // ignore quota
+      }
+      const pending = readPendingProfiles(currentUser.uid).filter((p) => p.profileId !== profileId);
+      writePendingProfiles(currentUser.uid, pending);
 
       // If active profile was deleted, switch to another
-      if (activeProfile?.profileId === profileId) {
+      if (activeProfile?.profileId === profileId && remaining.length > 0) {
         const next = remaining[0];
         setActiveProfile(next);
         localStorage.setItem(getStorageKey(currentUser.uid), next.profileId);
+        setActiveProfileId(currentUser.uid, next.profileId).catch(() => {});
+        try {
+          localStorage.setItem(`cinevault_active_profile_data_${currentUser.uid}`, JSON.stringify(next));
+        } catch {
+          // ignore quota
+        }
       }
 
       toast.success('Profile deleted');

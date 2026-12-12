@@ -13,7 +13,7 @@ import {
   getMovieVideos,
   getTVVideos
 } from '../services/tmdb';
-import { updateContinueWatching } from '../firebase/firestore';
+import { updateContinueWatching } from '../services/watchHistoryService';
 import { useAuth } from '../contexts/AuthContext';
 import { useProfile } from '../contexts/ProfileContext';
 import { useWatchHistory } from '../contexts/WatchHistoryContext';
@@ -43,6 +43,11 @@ const WatchPage: React.FC = () => {
   const ytPlayerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hasSavedHistoryRef = useRef<boolean>(false);
+  const lastSavedBucketRef = useRef<number>(-1);
+  const latestTimeRef = useRef<{ currentTime: number; duration: number }>({
+    currentTime: 0,
+    duration: 0,
+  });
 
   useEffect(() => {
     if (!id) return;
@@ -85,6 +90,44 @@ const WatchPage: React.FC = () => {
 
     let destroyed = false;
     let timer: ReturnType<typeof setInterval>;
+    lastSavedBucketRef.current = -1;
+
+    const persistPlayback = (curTime: number, totalDur: number, isCompleted = false) => {
+      if (!media || !media.id || !currentUser || !activeProfile) return;
+      const safeDur = totalDur > 0 ? totalDur : latestTimeRef.current.duration;
+      const pct = isCompleted
+        ? 100
+        : safeDur > 0
+        ? Math.min(100, Math.round((curTime / safeDur) * 100))
+        : 0;
+
+      hasSavedHistoryRef.current = true;
+
+      addToHistory({
+        movieId: media.id,
+        mediaType: (type as 'movie' | 'tv') || 'movie',
+        title: media.title || media.name || 'Untitled',
+        poster_path: media.poster_path ?? null,
+        backdrop_path: media.backdrop_path ?? null,
+        progress: pct,
+        duration: safeDur,
+        completed: isCompleted || pct >= 95,
+      }).catch((err) => {
+        console.warn('[WatchPage] Failed to save watch history:', err);
+      });
+
+      if (curTime > 0 && !isCompleted) {
+        updateContinueWatching(currentUser.uid, activeProfile.profileId, {
+          movieId: media.id,
+          mediaType: (type as 'movie' | 'tv') || 'movie',
+          title: media.title || media.name || 'Untitled',
+          poster_path: media.poster_path,
+          backdrop_path: media.backdrop_path,
+          currentTime: curTime,
+          duration: safeDur,
+        }).catch(() => {});
+      }
+    };
 
     const init = async () => {
       try {
@@ -102,27 +145,33 @@ const WatchPage: React.FC = () => {
               p.setVolume?.(volume * 100);
               if (muted) p.mute?.(); else p.unMute?.();
               const dur = p.getDuration?.() || 0;
-              if (dur > 0) setDuration(dur);
+              if (dur > 0) {
+                setDuration(dur);
+                latestTimeRef.current.duration = dur;
+              }
+              if (!hasSavedHistoryRef.current) {
+                persistPlayback(0, dur, false);
+              }
             } catch {}
           },
           onStateChange: (event) => {
             if (destroyed) return;
+            const p = ytPlayerRef.current;
+            const cur = p?.getCurrentTime?.() || latestTimeRef.current.currentTime || 0;
+            const dur = p?.getDuration?.() || latestTimeRef.current.duration || 0;
+
             // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
             if (event.data === 1) {
               setPlaying(true);
-              if (media && media.id && !hasSavedHistoryRef.current) {
-                hasSavedHistoryRef.current = true;
-                addToHistory({
-                  movieId: media.id,
-                  mediaType: (type as 'movie' | 'tv') || 'movie',
-                  title: media.title || media.name || 'Untitled',
-                  poster_path: media.poster_path ?? null,
-                  backdrop_path: media.backdrop_path ?? null,
-                  progress: 0,
-                }).catch(() => {});
+              if (!hasSavedHistoryRef.current) {
+                persistPlayback(cur, dur, false);
               }
-            } else if (event.data === 2 || event.data === 0) {
+            } else if (event.data === 2) {
               setPlaying(false);
+              persistPlayback(cur, dur, false);
+            } else if (event.data === 0) {
+              setPlaying(false);
+              persistPlayback(dur || cur, dur, true);
             }
           },
         });
@@ -147,34 +196,18 @@ const WatchPage: React.FC = () => {
         const dur = p.getDuration() || 0;
         const loaded = p.getVideoLoadedFraction() || 0;
 
+        latestTimeRef.current = { currentTime: cur, duration: dur };
         setProgress(cur);
         if (dur > 0) {
           setDuration(dur);
           setBuffered(loaded * dur);
         }
 
-        if (media && Math.floor(cur) > 0 && Math.floor(cur) % 30 === 0) {
-          const calculatedProgress = dur > 0 ? Math.min(100, Math.round((cur / dur) * 100)) : 0;
-          addToHistory({
-            movieId: media.id,
-            mediaType: (type as 'movie' | 'tv') || 'movie',
-            title: media.title || media.name || '',
-            poster_path: media.poster_path ?? null,
-            backdrop_path: media.backdrop_path ?? null,
-            progress: calculatedProgress,
-          }).catch(() => {});
-
-          if (currentUser) {
-            updateContinueWatching(currentUser.uid, {
-              movieId: media.id,
-              mediaType: type as 'movie' | 'tv',
-              title: media.title || media.name || '',
-              poster_path: media.poster_path,
-              backdrop_path: media.backdrop_path,
-              currentTime: cur,
-              duration: dur,
-            }).catch(() => {});
-          }
+        // Save progress at most once every 15 seconds of playback
+        const bucket = Math.floor(cur / 15);
+        if (media && bucket > 0 && bucket !== lastSavedBucketRef.current) {
+          lastSavedBucketRef.current = bucket;
+          persistPlayback(cur, dur, false);
         }
       } catch {
         // state changes in transition
@@ -184,6 +217,13 @@ const WatchPage: React.FC = () => {
     return () => {
       destroyed = true;
       clearInterval(timer);
+      if (latestTimeRef.current.currentTime > 0 && media?.id && currentUser && activeProfile) {
+        persistPlayback(
+          latestTimeRef.current.currentTime,
+          latestTimeRef.current.duration,
+          false
+        );
+      }
       if (ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
@@ -193,7 +233,7 @@ const WatchPage: React.FC = () => {
         ytPlayerRef.current = null;
       }
     };
-  }, [trailer?.key, media, type, currentUser, addToHistory]);
+  }, [trailer?.key, media, type, currentUser, activeProfile, addToHistory]);
 
   // Sync play/pause with player
   useEffect(() => {

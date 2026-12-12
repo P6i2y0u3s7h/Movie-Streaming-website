@@ -9,7 +9,9 @@ import {
   subscribeFavorites,
   addToFavorites,
   removeFromFavorites,
-} from '../firebase/firestore';
+  formatDatabaseError as formatFirestoreError,
+} from '../services/myListService';
+import { getMovieDetails, getTVDetails } from '../services/tmdb';
 import { useAuth } from './AuthContext';
 import { useProfile } from './ProfileContext';
 import type { FavoriteItem } from '../types';
@@ -18,6 +20,7 @@ import toast from 'react-hot-toast';
 interface FavoritesContextType {
   favorites: FavoriteItem[];
   loading: boolean;
+  error: string | null;
   isFavorite: (movieId: number, mediaType: string) => boolean;
   toggleFavorite: (item: Omit<FavoriteItem, 'id' | 'uid' | 'profileId' | 'addedAt'>) => Promise<void>;
 }
@@ -25,6 +28,7 @@ interface FavoritesContextType {
 const FavoritesContext = createContext<FavoritesContextType>({
   favorites: [],
   loading: false,
+  error: null,
   isFavorite: () => false,
   toggleFavorite: async () => {},
 });
@@ -39,50 +43,108 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const { activeProfile, loading: profileLoading } = useProfile();
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading || profileLoading) return;
 
     if (!currentUser || !activeProfile) {
       setFavorites([]);
+      setError(null);
       setLoading(false);
       return;
     }
 
+    let isMounted = true;
     const cacheKey = getCacheKey(currentUser.uid, activeProfile.profileId);
+    let hasCached = false;
+    setError(null);
 
-    // 1. Immediately hydrate active profile's list from local storage cache
+    // 1. Immediately hydrate active profile's list from local storage cache if non-empty
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed)) {
+        if (Array.isArray(parsed) && parsed.length > 0) {
           setFavorites(parsed);
           setLoading(false);
+          hasCached = true;
         }
       }
     } catch {
       // ignore JSON parse errors
     }
 
-    setLoading(true);
+    if (!hasCached) {
+      setLoading(true);
+    }
 
-    // 2. Realtime subscription to active profile's Firestore collection
+    const hydrateMissingMetadata = async (items: FavoriteItem[]): Promise<FavoriteItem[]> => {
+      const needsFetch = items.filter(
+        (it) => !it.title || it.title === 'Untitled' || it.poster_path === undefined
+      );
+      if (needsFetch.length === 0) return items;
+
+      const hydrated = await Promise.all(
+        items.map(async (it) => {
+          if (it.title && it.title !== 'Untitled' && it.poster_path !== undefined) return it;
+          try {
+            const details =
+              it.mediaType === 'tv'
+                ? await getTVDetails(it.movieId)
+                : await getMovieDetails(it.movieId);
+            return {
+              ...it,
+              title: details.title || details.name || it.title || 'Untitled',
+              poster_path: details.poster_path ?? it.poster_path ?? null,
+              backdrop_path: details.backdrop_path ?? it.backdrop_path ?? null,
+              vote_average: details.vote_average ?? it.vote_average ?? 0,
+              release_date:
+                details.release_date || details.first_air_date || it.release_date,
+            };
+          } catch {
+            return it;
+          }
+        })
+      );
+      return hydrated;
+    };
+
+    // 2. Realtime subscription to active profile's Realtime Database myList
     const unsub = subscribeFavorites(
       currentUser.uid,
       activeProfile.profileId,
-      (items) => {
-        setFavorites(items);
+      async (items) => {
+        const finalItems = await hydrateMissingMetadata(items);
+        if (!isMounted) return;
+        setFavorites(finalItems);
+        setError(null);
         setLoading(false);
         try {
-          localStorage.setItem(cacheKey, JSON.stringify(items));
+          localStorage.setItem(cacheKey, JSON.stringify(finalItems));
         } catch {
           // ignore quota
+        }
+      },
+      (err) => {
+        if (!isMounted) return;
+        setLoading(false);
+        const message = formatFirestoreError(err, 'sync My List');
+        setError(message);
+        const code = (err as { code?: string })?.code;
+        const msg = (err as { message?: string })?.message || '';
+        if (code === 'permission-denied' || code === 'PERMISSION_DENIED' || msg.includes('PERMISSION_DENIED')) {
+          toast.error(message, {
+            id: 'firestore-permission-error',
+          });
         }
       }
     );
 
-    return unsub;
+    return () => {
+      isMounted = false;
+      unsub();
+    };
   }, [currentUser, activeProfile, authLoading, profileLoading]);
 
   const isFavorite = useCallback(
@@ -106,11 +168,12 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
 
       const cacheKey = getCacheKey(currentUser.uid, activeProfile.profileId);
+      const previous = favorites;
       const already = isFavorite(item.movieId, item.mediaType);
 
       if (already) {
         // Optimistic remove
-        const updated = favorites.filter(
+        const updated = previous.filter(
           (f) => !(Number(f.movieId) === Number(item.movieId) && f.mediaType === item.mediaType)
         );
         setFavorites(updated);
@@ -119,7 +182,6 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         } catch {
           // ignore
         }
-        toast.success('Removed from My List');
 
         try {
           await removeFromFavorites(
@@ -128,13 +190,25 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             item.movieId,
             item.mediaType
           );
-        } catch (err) {
-          console.warn('Firestore removeFromFavorites error:', err);
+          toast.success('Removed from My List');
+        } catch (err: unknown) {
+          console.error('Firestore removeFromFavorites error:', err);
+          // Roll back optimistic state when Firestore rejects the write
+          setFavorites(previous);
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify(previous));
+          } catch {
+            // ignore
+          }
+          const code = (err as { code?: string })?.code;
+          toast.error(formatFirestoreError(err, 'remove from My List'), {
+            id: code === 'permission-denied' ? 'firestore-permission-error' : undefined,
+          });
         }
       } else {
         // Optimistic add
         const newItem: FavoriteItem = {
-          id: `${item.movieId}_${item.mediaType}`,
+          id: `${Number(item.movieId)}_${item.mediaType}`,
           uid: currentUser.uid,
           profileId: activeProfile.profileId,
           movieId: Number(item.movieId),
@@ -149,7 +223,7 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
         const updated = [
           newItem,
-          ...favorites.filter(
+          ...previous.filter(
             (f) => !(Number(f.movieId) === Number(item.movieId) && f.mediaType === item.mediaType)
           ),
         ];
@@ -159,12 +233,23 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         } catch {
           // ignore
         }
-        toast.success('Added to My List');
 
         try {
           await addToFavorites(currentUser.uid, activeProfile.profileId, item);
-        } catch (err) {
-          console.warn('Firestore addToFavorites error:', err);
+          toast.success('Added to My List');
+        } catch (err: unknown) {
+          console.error('Firestore addToFavorites error:', err);
+          // Roll back optimistic state when Firestore rejects the write
+          setFavorites(previous);
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify(previous));
+          } catch {
+            // ignore
+          }
+          const code = (err as { code?: string })?.code;
+          toast.error(formatFirestoreError(err, 'save to My List'), {
+            id: code === 'permission-denied' ? 'firestore-permission-error' : undefined,
+          });
         }
       }
     },
@@ -172,7 +257,7 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   );
 
   return (
-    <FavoritesContext.Provider value={{ favorites, loading, isFavorite, toggleFavorite }}>
+    <FavoritesContext.Provider value={{ favorites, loading, error, isFavorite, toggleFavorite }}>
       {children}
     </FavoritesContext.Provider>
   );

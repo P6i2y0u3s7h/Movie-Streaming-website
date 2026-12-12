@@ -60,8 +60,25 @@ const SignupPage: React.FC = () => {
   const [confirmPassError, setConfirmPassError] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [exiting, setExiting] = useState(false);
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+
+  const handleNavigateAuth = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    if (exiting) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      navigate(path);
+      return;
+    }
+    setExiting(true);
+    window.setTimeout(() => {
+      navigate(path);
+    }, 260);
+  };
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -172,20 +189,18 @@ const SignupPage: React.FC = () => {
     <div
       className="relative min-h-screen min-h-[100dvh] w-full bg-[#050508] text-white flex flex-col justify-between overflow-x-hidden overflow-y-auto selection:bg-[#E50914] selection:text-white"
     >
-      {/* ── 1. Cinematic Tilted Poster Collage Background ── */}
+      {/* ── 1. Cinematic Tilted Poster Collage Background (Matches Sign In) ── */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none" aria-hidden="true">
-        {/* Tilted Grid Container: -6deg angle matching Netflix style reference */}
         <div
-          className="absolute -top-[25%] -left-[20%] -right-[20%] -bottom-[25%] grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4.5"
+          className="cv-login-bg-grid absolute -top-[25%] -left-[20%] -right-[20%] -bottom-[25%] grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4"
           style={{
-            transform: 'rotate(-6deg) scale(1.14)',
             transformOrigin: 'center center',
           }}
         >
           {POSTER_COLUMNS.map((col, colIdx) => (
             <div
               key={`col-${colIdx}`}
-              className="flex flex-col gap-3.5 sm:gap-4.5"
+              className="flex flex-col gap-3.5 sm:gap-4"
               style={{
                 transform: `translateY(${colIdx % 2 === 0 ? '-20px' : '30px'})`,
               }}
@@ -199,7 +214,7 @@ const SignupPage: React.FC = () => {
                     src={`${IMAGE_BASE}/w500${path}`}
                     alt=""
                     loading="eager"
-                    className="w-full h-full object-cover filter brightness-[0.92] contrast-[1.06]"
+                    className="w-full h-full object-cover filter brightness-[0.98] contrast-[1.08]"
                   />
                 </div>
               ))}
@@ -207,28 +222,29 @@ const SignupPage: React.FC = () => {
           ))}
         </div>
 
-        {/* 50–55% dark overlay — posters remain clearly visible while form is readable */}
-        <div className="absolute inset-0 bg-black/55" />
-
-        {/* Soft radial vignette to preserve card readability without muting outer posters */}
+        {/* Cinematic gradient overlay — brighter outer posters, slightly darker center behind form */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(8,8,12,0.45) 0%, rgba(5,5,8,0.65) 65%, rgba(5,5,8,0.85) 100%)',
+              'radial-gradient(ellipse at center, rgba(0,0,0,0.56) 0%, rgba(0,0,0,0.34) 55%, rgba(0,0,0,0.22) 100%)',
           }}
         />
-
-        {/* Subtle CineVault Ambient Red Glow */}
-        <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[650px] h-[450px] bg-[#E50914]/[0.08] rounded-full blur-[140px]" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.12) 35%, rgba(0,0,0,0.14) 68%, rgba(0,0,0,0.72) 100%)',
+          }}
+        />
       </div>
 
-      {/* ── 2. Header and Logo (Matching website header spacing: desktop ~28px left, ~20px top; tablet ~24px left, ~18px top; mobile ~16px left, ~14px top) ── */}
+      {/* ── 2. Top-Left CineVault Branding ── */}
       <header className="auth-header">
         <div className="auth-header-container">
           <Link
             to="/"
-            className="auth-logo-link"
+            className="auth-logo-link cv-auth-logo-enter"
             aria-label="CineVault Home"
           >
             <img
@@ -240,31 +256,30 @@ const SignupPage: React.FC = () => {
         </div>
       </header>
 
-      {/* ── 3. Centered Registration Card (Width: ~500–520px, Rounded: 16px, Padding: 28–32px) ── */}
-      <main className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-10 w-full my-auto">
-        <div
-          className="w-full bg-[#0c0c10]/92 backdrop-blur-2xl border border-white/[0.08] rounded-[16px] px-6 sm:px-8 py-7 sm:py-8 shadow-[0_25px_60px_rgba(0,0,0,0.92)] text-left relative z-20"
-          style={{
-            width: 'calc(100% - 32px)',
-            maxWidth: '520px',
-            boxSizing: 'border-box',
-            opacity: 1,
-            visibility: 'visible',
-            display: 'block',
-          }}
-        >
+      {/* ── 3. Centered Semi-Transparent Registration Container ── */}
+      <main className="cv-login-main cv-signup-main relative z-20">
+        <div className={`cv-login-panel cv-signup-panel ${exiting ? 'cv-login-panel--exiting' : ''}`}>
           {/* Heading & Subtitle */}
-          <h1 className="font-inter font-black text-2xl sm:text-[30px] text-white tracking-tight mb-2">
+          <h1
+            className="cv-login-title cv-signup-title font-inter cv-auth-stagger"
+            style={{ '--cv-stagger-index': 0 } as React.CSSProperties}
+          >
             Create your account
           </h1>
-          <p className="text-zinc-400 text-[13.5px] sm:text-[14px] mb-5 sm:mb-6">
+          <p
+            className="cv-signup-subtitle cv-auth-stagger"
+            style={{ '--cv-stagger-index': 1 } as React.CSSProperties}
+          >
             Start streaming in minutes
           </p>
 
-          {/* Registration Form with 12-16px (14px) vertical spacing */}
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+          {/* Registration Form */}
+          <form onSubmit={handleSubmit} noValidate className="cv-login-form cv-signup-form">
             {/* 1. Full Name Input */}
-            <div>
+            <div
+              className="cv-auth-stagger"
+              style={{ '--cv-stagger-index': 2 } as React.CSSProperties}
+            >
               <div className="relative w-full">
                 <div
                   className="absolute text-zinc-400 flex items-center justify-center pointer-events-none"
@@ -288,24 +303,13 @@ const SignupPage: React.FC = () => {
                     setName(e.target.value);
                     if (nameError) setNameError('');
                   }}
-                  style={{
-                    width: '100%',
-                    height: '56px',
-                    paddingLeft: '48px',
-                    paddingRight: '16px',
-                    boxSizing: 'border-box',
-                    backgroundColor: '#16161a',
-                    border: nameError ? '1px solid #E50914' : '1px solid rgba(255, 255, 255, 0.12)',
-                    borderRadius: '8px',
-                    outline: 'none',
-                  }}
-                  className="text-white text-[14.5px] placeholder:text-zinc-500 focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/50 focus:shadow-[0_0_12px_rgba(229,9,20,0.22)] transition-all"
+                  className={`cv-login-input cv-signup-input ${nameError ? 'cv-login-input--error' : ''}`}
                   autoComplete="name"
                   required
                 />
               </div>
               {nameError && (
-                <div className="flex items-center gap-1.5 text-[#E50914] text-xs pt-1.5 pl-1">
+                <div className="cv-login-field-error">
                   <FiAlertCircle size={14} className="flex-shrink-0" />
                   <span>{nameError}</span>
                 </div>
@@ -313,7 +317,10 @@ const SignupPage: React.FC = () => {
             </div>
 
             {/* 2. Email Address Input */}
-            <div>
+            <div
+              className="cv-auth-stagger"
+              style={{ '--cv-stagger-index': 3 } as React.CSSProperties}
+            >
               <div className="relative w-full">
                 <div
                   className="absolute text-zinc-400 flex items-center justify-center pointer-events-none"
@@ -337,24 +344,13 @@ const SignupPage: React.FC = () => {
                     setEmail(e.target.value);
                     if (emailError) setEmailError('');
                   }}
-                  style={{
-                    width: '100%',
-                    height: '56px',
-                    paddingLeft: '48px',
-                    paddingRight: '16px',
-                    boxSizing: 'border-box',
-                    backgroundColor: '#16161a',
-                    border: emailError ? '1px solid #E50914' : '1px solid rgba(255, 255, 255, 0.12)',
-                    borderRadius: '8px',
-                    outline: 'none',
-                  }}
-                  className="text-white text-[14.5px] placeholder:text-zinc-500 focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/50 focus:shadow-[0_0_12px_rgba(229,9,20,0.22)] transition-all"
+                  className={`cv-login-input cv-signup-input ${emailError ? 'cv-login-input--error' : ''}`}
                   autoComplete="email"
                   required
                 />
               </div>
               {emailError && (
-                <div className="flex items-center gap-1.5 text-[#E50914] text-xs pt-1.5 pl-1">
+                <div className="cv-login-field-error">
                   <FiAlertCircle size={14} className="flex-shrink-0" />
                   <span>{emailError}</span>
                 </div>
@@ -362,7 +358,10 @@ const SignupPage: React.FC = () => {
             </div>
 
             {/* 3. Password Input */}
-            <div>
+            <div
+              className="cv-auth-stagger"
+              style={{ '--cv-stagger-index': 4 } as React.CSSProperties}
+            >
               <div className="relative w-full">
                 <div
                   className="absolute text-zinc-400 flex items-center justify-center pointer-events-none"
@@ -386,18 +385,7 @@ const SignupPage: React.FC = () => {
                     setPassword(e.target.value);
                     if (passwordError) setPasswordError('');
                   }}
-                  style={{
-                    width: '100%',
-                    height: '56px',
-                    paddingLeft: '48px',
-                    paddingRight: '48px',
-                    boxSizing: 'border-box',
-                    backgroundColor: '#16161a',
-                    border: passwordError ? '1px solid #E50914' : '1px solid rgba(255, 255, 255, 0.12)',
-                    borderRadius: '8px',
-                    outline: 'none',
-                  }}
-                  className="text-white text-[14.5px] placeholder:text-zinc-500 focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/50 focus:shadow-[0_0_12px_rgba(229,9,20,0.22)] transition-all"
+                  className={`cv-login-input cv-signup-input cv-login-input--password ${passwordError ? 'cv-login-input--error' : ''}`}
                   autoComplete="new-password"
                   required
                 />
@@ -406,11 +394,11 @@ const SignupPage: React.FC = () => {
                   onClick={() => setShowPass(!showPass)}
                   className="absolute text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center justify-center z-10"
                   style={{
-                    right: '16px',
+                    right: '14px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    width: '24px',
-                    height: '24px',
+                    width: '26px',
+                    height: '26px',
                   }}
                   aria-label={showPass ? 'Hide password' : 'Show password'}
                 >
@@ -418,7 +406,7 @@ const SignupPage: React.FC = () => {
                 </button>
               </div>
               {passwordError && (
-                <div className="flex items-center gap-1.5 text-[#E50914] text-xs pt-1.5 pl-1">
+                <div className="cv-login-field-error">
                   <FiAlertCircle size={14} className="flex-shrink-0" />
                   <span>{passwordError}</span>
                 </div>
@@ -426,7 +414,10 @@ const SignupPage: React.FC = () => {
             </div>
 
             {/* 4. Confirm Password Input */}
-            <div>
+            <div
+              className="cv-auth-stagger"
+              style={{ '--cv-stagger-index': 5 } as React.CSSProperties}
+            >
               <div className="relative w-full">
                 <div
                   className="absolute text-zinc-400 flex items-center justify-center pointer-events-none"
@@ -450,18 +441,7 @@ const SignupPage: React.FC = () => {
                     setConfirmPass(e.target.value);
                     if (confirmPassError) setConfirmPassError('');
                   }}
-                  style={{
-                    width: '100%',
-                    height: '56px',
-                    paddingLeft: '48px',
-                    paddingRight: '48px',
-                    boxSizing: 'border-box',
-                    backgroundColor: '#16161a',
-                    border: confirmPassError ? '1px solid #E50914' : '1px solid rgba(255, 255, 255, 0.12)',
-                    borderRadius: '8px',
-                    outline: 'none',
-                  }}
-                  className="text-white text-[14.5px] placeholder:text-zinc-500 focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/50 focus:shadow-[0_0_12px_rgba(229,9,20,0.22)] transition-all"
+                  className={`cv-login-input cv-signup-input cv-login-input--password ${confirmPassError ? 'cv-login-input--error' : ''}`}
                   autoComplete="new-password"
                   required
                 />
@@ -470,11 +450,11 @@ const SignupPage: React.FC = () => {
                   onClick={() => setShowConfirmPass(!showConfirmPass)}
                   className="absolute text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center justify-center z-10"
                   style={{
-                    right: '16px',
+                    right: '14px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    width: '24px',
-                    height: '24px',
+                    width: '26px',
+                    height: '26px',
                   }}
                   aria-label={showConfirmPass ? 'Hide password' : 'Show password'}
                 >
@@ -482,7 +462,7 @@ const SignupPage: React.FC = () => {
                 </button>
               </div>
               {confirmPassError && (
-                <div className="flex items-center gap-1.5 text-[#E50914] text-xs pt-1.5 pl-1">
+                <div className="cv-login-field-error">
                   <FiAlertCircle size={14} className="flex-shrink-0" />
                   <span>{confirmPassError}</span>
                 </div>
@@ -491,7 +471,7 @@ const SignupPage: React.FC = () => {
 
             {/* Password strength indicator */}
             {password && (
-              <div className="space-y-1.5 pt-0.5">
+              <div className="space-y-1.5">
                 <div className="flex gap-1.5">
                   {[1, 2, 3, 4].map((level) => (
                     <div
@@ -523,14 +503,10 @@ const SignupPage: React.FC = () => {
             {/* 5. Create Account Button */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || googleLoading}
               id="signup-submit"
-              style={{
-                width: '100%',
-                height: '56px',
-                boxSizing: 'border-box',
-              }}
-              className="bg-[#E50914] hover:bg-[#f40612] active:bg-[#c90711] hover:shadow-[0_4px_16px_rgba(229,9,20,0.35)] text-white font-bold text-[15.5px] rounded-[10px] transition-all flex items-center justify-center cursor-pointer disabled:opacity-70 shadow-sm mt-1"
+              className="cv-login-submit cv-signup-submit cv-auth-stagger"
+              style={{ '--cv-stagger-index': 6 } as React.CSSProperties}
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -540,26 +516,24 @@ const SignupPage: React.FC = () => {
             </button>
 
             {/* 6. OR Divider */}
-            <div className="flex items-center gap-3 my-2 w-full select-none" aria-hidden="true">
-              <div className="flex-1 h-px bg-white/12" />
-              <span className="text-zinc-400 text-xs font-semibold lowercase">or</span>
-              <div className="flex-1 h-px bg-white/12" />
+            <div
+              className="cv-login-divider cv-auth-stagger select-none"
+              style={{ '--cv-stagger-index': 7 } as React.CSSProperties}
+              aria-hidden="true"
+            >
+              <div className="flex-1 h-px bg-white/15" />
+              <span className="text-zinc-400 text-xs font-semibold tracking-wider uppercase">OR</span>
+              <div className="flex-1 h-px bg-white/15" />
             </div>
 
             {/* 7. Continue with Google Button */}
             <button
               type="button"
               onClick={handleGoogle}
-              disabled={googleLoading}
+              disabled={googleLoading || loading}
               id="google-signup-btn"
-              style={{
-                width: '100%',
-                height: '54px',
-                boxSizing: 'border-box',
-                backgroundColor: '#16161a',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-              }}
-              className="hover:bg-[#202028] active:bg-[#262632] hover:border-white/20 rounded-[10px] text-white font-medium text-[14.5px] flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-70"
+              className="cv-login-google-btn cv-auth-stagger"
+              style={{ '--cv-stagger-index': 8 } as React.CSSProperties}
             >
               {googleLoading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -573,11 +547,15 @@ const SignupPage: React.FC = () => {
           </form>
 
           {/* 8. Sign In Link */}
-          <div className="mt-4 sm:mt-5 text-center text-zinc-400 text-[13.5px] sm:text-[14px]">
+          <div
+            className="cv-login-signup-prompt cv-signup-prompt cv-auth-stagger"
+            style={{ '--cv-stagger-index': 9 } as React.CSSProperties}
+          >
             <span>Already have an account? </span>
             <Link
               to="/login"
-              className="text-[#E50914] hover:underline font-semibold ml-0.5"
+              onClick={(e) => handleNavigateAuth(e, '/login')}
+              className="text-[#E50914] hover:underline font-semibold"
             >
               Sign in
             </Link>
@@ -586,8 +564,8 @@ const SignupPage: React.FC = () => {
       </main>
 
       {/* ── 9. Minimalist Centered Footer ── */}
-      <footer className="relative z-20 w-full py-4 text-center text-xs text-zinc-500 select-none flex-shrink-0">
-        <p>© 2024 CineVault. Powered by TMDB.</p>
+      <footer className="cv-login-footer relative z-20 w-full text-xs text-zinc-500 select-none flex-shrink-0">
+        <p>© {new Date().getFullYear()} CineVault. Powered by TMDB.</p>
       </footer>
     </div>
   );

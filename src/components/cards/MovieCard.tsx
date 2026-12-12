@@ -89,7 +89,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
               setImgError(true);
               setImageLoading(false);
             }}
-            loading="lazy"
+            decoding="async"
           />
 
           {/* Non-hover Compact Rating Badge */}
