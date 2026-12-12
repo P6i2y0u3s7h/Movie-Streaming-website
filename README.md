@@ -9,7 +9,7 @@ CineVault is a pixel-perfect, premium OTT streaming platform designed with a stu
 - **Tailwind CSS** with a curated dark color palette, glassmorphism UI, and custom typography (Inter & Outfit).
 - **Framer Motion** for smooth transitions and hover-expanding movie cards.
 - **React Router v6** for clean client-side routing.
-- **Firebase Authentication & Firestore** for auth and data synchronization.
+- **Firebase Authentication & Realtime database** for auth and data synchronization.
 - **Axios** with TMDB API integration.
 - **Swiper.js** for touch-friendly horizontal carousels.
 - **React Player** for smooth YouTube trailer playback.
