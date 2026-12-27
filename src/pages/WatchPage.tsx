@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiArrowLeft, FiPlay, FiPause, FiVolume2, FiVolumeX,
   FiMaximize, FiMinimize, FiSkipForward, FiSkipBack,
-  FiSettings, FiList
+  FiSettings, FiWifiOff, FiRefreshCw
 } from 'react-icons/fi';
+import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import {
   getMovieDetails,
   getTVDetails,
@@ -39,6 +40,11 @@ const WatchPage: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
+  const [buffering, setBuffering] = useState(false);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [showQualityMenu, setShowQualityMenu] = useState(false);
+  const { isOnline, isSlowConnection } = useNetworkStatus();
+  const [quality, setQuality] = useState<string>(() => (isSlowConnection ? 'medium' : 'default'));
   const controlsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ytPlayerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -144,6 +150,10 @@ const WatchPage: React.FC = () => {
             try {
               p.setVolume?.(volume * 100);
               if (muted) p.mute?.(); else p.unMute?.();
+              const initialQuality = isSlowConnection ? 'medium' : quality;
+              if (initialQuality !== 'default') {
+                p.setPlaybackQuality?.(initialQuality);
+              }
               const dur = p.getDuration?.() || 0;
               if (dur > 0) {
                 setDuration(dur);
@@ -160,19 +170,34 @@ const WatchPage: React.FC = () => {
             const cur = p?.getCurrentTime?.() || latestTimeRef.current.currentTime || 0;
             const dur = p?.getDuration?.() || latestTimeRef.current.duration || 0;
 
-            // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
-            if (event.data === 1) {
+            // 1 = PLAYING, 2 = PAUSED, 3 = BUFFERING, 0 = ENDED
+            if (event.data === 3) {
+              setBuffering(true);
+            } else if (event.data === 1) {
+              setBuffering(false);
+              setPlaybackError(null);
               setPlaying(true);
               if (!hasSavedHistoryRef.current) {
                 persistPlayback(cur, dur, false);
               }
             } else if (event.data === 2) {
+              setBuffering(false);
               setPlaying(false);
               persistPlayback(cur, dur, false);
             } else if (event.data === 0) {
+              setBuffering(false);
               setPlaying(false);
               persistPlayback(dur || cur, dur, true);
             }
+          },
+          onError: () => {
+            if (destroyed) return;
+            setBuffering(false);
+            setPlaybackError(
+              navigator.onLine
+                ? 'Playback interrupted. Check your connection or try again.'
+                : 'You are offline. Playback will resume when connection returns.'
+            );
           },
         });
 
@@ -261,6 +286,46 @@ const WatchPage: React.FC = () => {
       }
     } catch {}
   }, [muted, volume]);
+
+  // Auto-resume playback when connection is restored
+  useEffect(() => {
+    if (isOnline && playbackError) {
+      const p = ytPlayerRef.current;
+      if (p && typeof p.seekTo === 'function') {
+        try {
+          if (latestTimeRef.current.currentTime > 0) {
+            p.seekTo(latestTimeRef.current.currentTime, true);
+          }
+          p.playVideo?.();
+          setPlaybackError(null);
+        } catch {}
+      }
+    }
+  }, [isOnline, playbackError]);
+
+  const handleQualityChange = (nextQuality: string) => {
+    setQuality(nextQuality);
+    setShowQualityMenu(false);
+    const p = ytPlayerRef.current;
+    if (p && typeof p.setPlaybackQuality === 'function') {
+      try {
+        p.setPlaybackQuality(nextQuality);
+      } catch {}
+    }
+  };
+
+  const handleRetryPlayback = () => {
+    const p = ytPlayerRef.current;
+    setPlaybackError(null);
+    if (p && typeof p.playVideo === 'function') {
+      try {
+        if (latestTimeRef.current.currentTime > 0) {
+          p.seekTo(latestTimeRef.current.currentTime, true);
+        }
+        p.playVideo();
+      } catch {}
+    }
+  };
 
   const handleMouseMove = () => {
     setShowControls(true);
@@ -351,7 +416,7 @@ const WatchPage: React.FC = () => {
       onMouseLeave={() => playing && setShowControls(false)}
     >
       {/* Video Player */}
-      <div className="flex-1 flex items-center justify-center">
+      <div className="flex-1 flex items-center justify-center relative">
         <div className="w-full h-screen pointer-events-none">
           <div
             id="youtube-player-mount"
@@ -359,6 +424,36 @@ const WatchPage: React.FC = () => {
             style={{ width: '100%', height: '100%' }}
           />
         </div>
+
+        {/* Buffering Indicator */}
+        {buffering && isOnline && !playbackError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 bg-black/35">
+            <div className="w-12 h-12 border-4 border-cv-red border-t-transparent rounded-full animate-spin mb-3" />
+            <span className="text-xs font-semibold tracking-wide text-white/80">
+              Buffering stream...
+            </span>
+          </div>
+        )}
+
+        {/* Offline / Playback Interruption Overlay */}
+        {(!isOnline || playbackError) && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center z-30 bg-black/85 backdrop-blur-md px-4 text-center">
+            <FiWifiOff size={36} className="text-cv-red mb-3" />
+            <h3 className="text-lg font-bold text-white mb-1">
+              {!isOnline ? 'Connection Lost' : 'Playback Interrupted'}
+            </h3>
+            <p className="text-sm text-white/60 max-w-sm mb-5">
+              {playbackError || 'Waiting for internet connection to resume playback...'}
+            </p>
+            <button
+              onClick={handleRetryPlayback}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cv-red hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <FiRefreshCw size={15} />
+              Retry Playback
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Controls Overlay */}
@@ -467,7 +562,45 @@ const WatchPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 relative">
+                  {/* Quality Selector */}
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowQualityMenu((v) => !v)}
+                      className="flex items-center gap-1.5 text-white/80 hover:text-white transition-colors cursor-pointer"
+                      aria-label="Video quality"
+                      title="Video Quality"
+                    >
+                      <FiSettings size={19} />
+                      <span className="text-[11px] font-bold uppercase hidden sm:inline">
+                        {quality === 'default' ? 'Auto' : quality === 'medium' ? '360p' : quality === 'large' ? '480p' : quality === 'hd720' ? '720p' : '1080p'}
+                      </span>
+                    </button>
+                    {showQualityMenu && (
+                      <div className="absolute bottom-9 right-0 w-36 bg-[#141420]/95 backdrop-blur-md border border-white/15 rounded-xl p-1.5 shadow-2xl z-40">
+                        {[
+                          { label: 'Auto', value: 'default' },
+                          { label: '360p (Data Saver)', value: 'medium' },
+                          { label: '480p', value: 'large' },
+                          { label: '720p HD', value: 'hd720' },
+                          { label: '1080p FHD', value: 'hd1080' },
+                        ].map((opt) => (
+                          <button
+                            key={opt.value}
+                            onClick={() => handleQualityChange(opt.value)}
+                            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                              quality === opt.value
+                                ? 'bg-cv-red text-white'
+                                : 'text-white/80 hover:bg-white/10'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   {/* Fullscreen */}
                   <button
                     onClick={toggleFullscreen}

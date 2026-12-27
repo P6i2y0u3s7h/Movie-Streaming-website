@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlay, FiInfo, FiStar, FiClock } from 'react-icons/fi';
-import { getBackdropUrl } from '../../services/tmdb';
+import { getBackdropUrl, getBackdropPlaceholderUrl } from '../../services/tmdb';
 import { formatRuntime, formatYear, MOVIE_GENRES } from '../../utils';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import type { Movie } from '../../types';
 
 interface HeroBannerProps {
@@ -15,18 +16,19 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imgLoaded, setImgLoaded] = useState(false);
   const navigate = useNavigate();
+  const { isSlowConnection, backdropSize } = useNetworkStatus();
 
   const featured = movies.slice(0, 5);
   const current = featured[currentIndex];
 
-  // Auto-rotate every 8 seconds
+  // Auto-rotate every 8 seconds (paused on slow connections to save bandwidth)
   useEffect(() => {
-    if (featured.length <= 1) return;
+    if (featured.length <= 1 || isSlowConnection) return;
     const timer = setInterval(() => {
       setCurrentIndex((i) => (i + 1) % featured.length);
     }, 8000);
     return () => clearInterval(timer);
-  }, [featured.length]);
+  }, [featured.length, isSlowConnection]);
 
   useEffect(() => {
     setImgLoaded(false);
@@ -62,17 +64,22 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
           <motion.div
             key={currentIndex}
             className="absolute inset-0 select-none pointer-events-none"
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: imgLoaded ? 1 : 0, scale: 1.02 }}
+            initial={{ opacity: 0, scale: isSlowConnection ? 1 : 1.08 }}
+            animate={{ opacity: imgLoaded ? 1 : 0, scale: isSlowConnection ? 1 : 1.02 }}
             exit={{ opacity: 0 }}
             transition={{
-              opacity: { duration: 1 },
-              scale: { duration: 8, ease: 'easeOut' },
+              opacity: { duration: isSlowConnection ? 0.25 : 1 },
+              scale: { duration: isSlowConnection ? 0 : 8, ease: 'easeOut' },
             }}
           >
             <img
-              src={getBackdropUrl(current.backdrop_path, 'original')}
+              src={getBackdropUrl(current.backdrop_path, backdropSize)}
               alt={title}
+              width={1280}
+              height={720}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-full object-cover"
               onLoad={() => setImgLoaded(true)}
             />
@@ -81,9 +88,22 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
           </motion.div>
         </AnimatePresence>
 
-        {/* Loading state */}
+        {/* Low-res Placeholder + Shimmer while full backdrop loads */}
         {!imgLoaded && (
-          <div className="absolute inset-0 bg-cv-surface animate-pulse" />
+          <div className="absolute inset-0 bg-cv-surface">
+            {getBackdropPlaceholderUrl(current.backdrop_path) && (
+              <img
+                src={getBackdropPlaceholderUrl(current.backdrop_path) || ''}
+                alt=""
+                aria-hidden="true"
+                width={1280}
+                height={720}
+                loading="eager"
+                className="w-full h-full object-cover blur-lg scale-105 opacity-60"
+              />
+            )}
+            <div className="hero-overlay absolute inset-0 animate-pulse" />
+          </div>
         )}
 
         {/* Content */}

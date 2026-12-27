@@ -52,10 +52,6 @@ export default defineConfig({
             if (id.includes('/framer-motion/')) {
               return 'vendor-motion';
             }
-            // Carousel / Sliders
-            if (id.includes('/swiper/')) {
-              return 'vendor-swiper';
-            }
             // Icons
             if (id.includes('/react-icons/')) {
               return 'vendor-icons';

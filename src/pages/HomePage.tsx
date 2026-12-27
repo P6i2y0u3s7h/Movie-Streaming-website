@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import MainLayout from '../layouts/MainLayout';
 import HeroBanner from '../components/hero/HeroBanner';
 import MovieRow from '../components/rows/MovieRow';
@@ -185,6 +185,8 @@ const HomePage: React.FC = () => {
   const [heroMovies, setHeroMovies] = useState<Movie[]>([]);
   const [heroLoading, setHeroLoading] = useState(true);
   const [rows, setRows] = useState<RowData[]>([]);
+  const rowFetchersRef = useRef<Record<number, () => void>>({});
+  const fetchedRowsRef = useRef<Set<number>>(new Set());
 
   const isKids = Boolean(activeProfile?.isKidsProfile);
 
@@ -199,8 +201,19 @@ const HomePage: React.FC = () => {
     });
   }, []);
 
+  const triggerRowLoad = useCallback((index: number, force = false) => {
+    if (!force && fetchedRowsRef.current.has(index)) return;
+    const fn = rowFetchersRef.current[index];
+    if (fn) {
+      fetchedRowsRef.current.add(index);
+      fn();
+    }
+  }, []);
+
   useEffect(() => {
     setHeroLoading(true);
+    fetchedRowsRef.current = new Set();
+    rowFetchersRef.current = {};
 
     if (isKids) {
       // ── Kids Profile Experience ──
@@ -220,20 +233,25 @@ const HomePage: React.FC = () => {
       ];
       setRows(kidsRows);
 
-      const fetches: Array<[number, Promise<{ results: Movie[] }>]> = [
-        [0, getKidsMovies(2)],
-        [1, getMoviesByGenre(16)], // Animation
-        [2, getMoviesByGenre(10751)], // Family
-        [3, getMoviesByGenre(35)], // Comedy
-        [4, getMoviesByGenre(14)], // Fantasy
-        [5, getMoviesByGenre(878)], // Sci-Fi
+      const kidsFactories: Array<[number, () => Promise<{ results: Movie[] }>]> = [
+        [0, () => getKidsMovies(2)],
+        [1, () => getMoviesByGenre(16)],
+        [2, () => getMoviesByGenre(10751)],
+        [3, () => getMoviesByGenre(35)],
+        [4, () => getMoviesByGenre(14)],
+        [5, () => getMoviesByGenre(878)],
       ];
 
-      fetches.forEach(([index, promise]) => {
-        promise
-          .then((d) => updateRow(index, (d.results || []).filter((m) => !m.adult), false, null))
-          .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
+      kidsFactories.forEach(([index, makePromise]) => {
+        rowFetchersRef.current[index] = () => {
+          makePromise()
+            .then((d) => updateRow(index, (d.results || []).filter((m) => !m.adult), false, null))
+            .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
+        };
       });
+
+      // Load top 3 rows immediately; remaining rows load progressively as user scrolls
+      [0, 1, 2].forEach((idx) => triggerRowLoad(idx));
     } else {
       // ── Regular Profile Experience ──
       const profileName = activeProfile?.name || 'You';
@@ -264,46 +282,53 @@ const HomePage: React.FC = () => {
       ];
       setRows(initialRows);
 
-      // Fetch row 0: Personalized recommendation
-      fetchPersonalizedRecommendations(favorites, history, profileName)
-        .then((recs) => {
-          updateRow(0, recs, false, null);
-        })
-        .catch(async (err) => {
-          try {
-            const fallback = await getTopRatedMovies(1);
-            updateRow(0, fallback?.results || [], false, null);
-          } catch (fallbackErr) {
-            updateRow(0, [], false, formatTmdbError(fallbackErr || err));
-          }
-        });
+      // Row 0: Personalized recommendation
+      rowFetchersRef.current[0] = () => {
+        fetchPersonalizedRecommendations(favorites, history, profileName)
+          .then((recs) => {
+            updateRow(0, recs, false, null);
+          })
+          .catch(async (err) => {
+            try {
+              const fallback = await getTopRatedMovies(1);
+              updateRow(0, fallback?.results || [], false, null);
+            } catch (fallbackErr) {
+              updateRow(0, [], false, formatTmdbError(fallbackErr || err));
+            }
+          });
+      };
 
-      // Fetch remaining rows (1 to 15)
-      const fetches: Array<[number, Promise<{ results: Movie[] }>]> = [
-        [1, getTrending('all', 'day')],
-        [2, getTrending('all', 'week')],
-        [3, getPopularMovies()],
-        [4, getTopRatedMovies()],
-        [5, getUpcomingMovies()],
-        [6, getPopularTV()],
-        [7, getMoviesByGenre(28)],
-        [8, getMoviesByGenre(12)],
-        [9, getMoviesByGenre(878)],
-        [10, getMoviesByGenre(35)],
-        [11, getMoviesByGenre(18)],
-        [12, getMoviesByGenre(27)],
-        [13, getMoviesByGenre(10749)],
-        [14, getMoviesByGenre(16)],
-        [15, getTopRatedTV()],
+      // Remaining rows (1 to 15) — fetched progressively when scrolled near viewport
+      const rowFactories: Array<[number, () => Promise<{ results: Movie[] }>]> = [
+        [1, () => getTrending('all', 'day')],
+        [2, () => getTrending('all', 'week')],
+        [3, () => getPopularMovies()],
+        [4, () => getTopRatedMovies()],
+        [5, () => getUpcomingMovies()],
+        [6, () => getPopularTV()],
+        [7, () => getMoviesByGenre(28)],
+        [8, () => getMoviesByGenre(12)],
+        [9, () => getMoviesByGenre(878)],
+        [10, () => getMoviesByGenre(35)],
+        [11, () => getMoviesByGenre(18)],
+        [12, () => getMoviesByGenre(27)],
+        [13, () => getMoviesByGenre(10749)],
+        [14, () => getMoviesByGenre(16)],
+        [15, () => getTopRatedTV()],
       ];
 
-      fetches.forEach(([index, promise]) => {
-        promise
-          .then((d) => updateRow(index, d.results || [], false, null))
-          .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
+      rowFactories.forEach(([index, makePromise]) => {
+        rowFetchersRef.current[index] = () => {
+          makePromise()
+            .then((d) => updateRow(index, d.results || [], false, null))
+            .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
+        };
       });
+
+      // Load top 3 rows immediately; remaining rows load progressively on scroll
+      [0, 1, 2].forEach((idx) => triggerRowLoad(idx));
     }
-  }, [isKids, activeProfile?.profileId, activeProfile?.name, favorites, history, updateRow]);
+  }, [isKids, activeProfile?.profileId, activeProfile?.name, favorites, history, updateRow, triggerRowLoad]);
 
   return (
     <MainLayout hero>
@@ -342,6 +367,8 @@ const HomePage: React.FC = () => {
               mediaType={(row.mediaType as 'movie' | 'tv') || 'movie'}
               isRecommended={i === 0 || row.title.includes('Recommended')}
               error={row.error}
+              onVisible={() => triggerRowLoad(i)}
+              onRetry={() => triggerRowLoad(i, true)}
             />
           ))}
         </div>

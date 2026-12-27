@@ -1,6 +1,10 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
+import { FiWifiOff, FiRefreshCw } from 'react-icons/fi';
+import { useNetworkStatus } from './hooks/useNetworkStatus';
+import { clearTmdbCache } from './services/tmdb';
 
 // Contexts
 import { AuthProvider } from './contexts/AuthContext';
@@ -40,8 +44,44 @@ const PageFallback: React.FC = () => (
 );
 
 const App: React.FC = () => {
+  const { isOnline, isSlowConnection } = useNetworkStatus();
+  const [retrying, setRetrying] = useState(false);
+
+  const handleRetryConnection = () => {
+    setRetrying(true);
+    clearTmdbCache();
+    window.dispatchEvent(new Event(navigator.onLine ? 'online' : 'offline'));
+    setTimeout(() => setRetrying(false), 600);
+  };
+
   return (
+    <MotionConfig reducedMotion={isSlowConnection ? 'always' : 'user'}>
     <ErrorBoundary>
+      {!isOnline && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-16 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-[250] bg-[#141420]/95 backdrop-blur-md border border-cv-red/45 text-white rounded-2xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.85)] flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-cv-red/15 text-cv-red flex items-center justify-center flex-shrink-0">
+              <FiWifiOff size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white truncate">You&apos;re offline</p>
+              <p className="text-[11px] text-white/60 truncate">Check your internet connection</p>
+            </div>
+          </div>
+          <button
+            onClick={handleRetryConnection}
+            disabled={retrying}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cv-red hover:bg-red-700 text-white text-xs font-semibold transition-colors flex-shrink-0 cursor-pointer"
+          >
+            <FiRefreshCw size={12} className={retrying ? 'animate-spin' : ''} />
+            Retry
+          </button>
+        </div>
+      )}
       {missingFirebaseEnvVars.length > 0 && (
         <div
           role="alert"
@@ -206,6 +246,7 @@ const App: React.FC = () => {
     </AuthProvider>
   </Router>
   </ErrorBoundary>
+  </MotionConfig>
 );
 };
 

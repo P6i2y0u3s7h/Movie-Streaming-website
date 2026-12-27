@@ -1,8 +1,9 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiChevronLeft, FiChevronRight, FiRefreshCw } from 'react-icons/fi';
 import MovieCard from '../cards/MovieCard';
 import { MovieCardSkeleton } from '../common/Skeleton';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import type { Movie } from '../../types';
 
 interface MovieRowProps {
@@ -13,6 +14,8 @@ interface MovieRowProps {
   contained?: boolean;
   isRecommended?: boolean;
   error?: string | null;
+  onVisible?: () => void;
+  onRetry?: () => void;
 }
 
 const MovieRow: React.FC<MovieRowProps> = ({
@@ -21,13 +24,46 @@ const MovieRow: React.FC<MovieRowProps> = ({
   loading = false,
   mediaType = 'movie',
   contained = true,
-  isRecommended = false,
+  isRecommended: _isRecommended = false,
   error = null,
+  onVisible,
+  onRetry,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const visibleTriggeredRef = useRef(false);
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [showAllCards, setShowAllCards] = useState(false);
+  const { isSlowConnection, initialRowCards } = useNetworkStatus();
+
+  useEffect(() => {
+    if (!onVisible || visibleTriggeredRef.current) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      visibleTriggeredRef.current = true;
+      onVisible();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !visibleTriggeredRef.current) {
+          visibleTriggeredRef.current = true;
+          onVisible();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '450px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [onVisible]);
+
+  const displayedMovies =
+    isSlowConnection && !showAllCards ? movies.slice(0, initialRowCards) : movies;
+  const hasMoreToShow = isSlowConnection && !showAllCards && movies.length > initialRowCards;
 
 
   const checkScroll = useCallback(() => {
@@ -158,18 +194,40 @@ const MovieRow: React.FC<MovieRowProps> = ({
                 <MovieCardSkeleton />
               </div>
             ))
-          ) : movies && movies.length > 0 ? (
-            movies.map((movie) => (
-              <div
-                key={movie.id}
-                className="movie-card-wrapper flex-shrink-0"
-              >
-                <MovieCard movie={movie} mediaType={mediaType} />
-              </div>
-            ))
+          ) : displayedMovies && displayedMovies.length > 0 ? (
+            <>
+              {displayedMovies.map((movie) => (
+                <div
+                  key={movie.id}
+                  className="movie-card-wrapper flex-shrink-0"
+                >
+                  <MovieCard movie={movie} mediaType={mediaType} />
+                </div>
+              ))}
+              {hasMoreToShow && (
+                <div className="movie-card-wrapper flex-shrink-0 flex items-center justify-center">
+                  <button
+                    onClick={() => setShowAllCards(true)}
+                    className="w-full h-full min-h-[160px] rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cv-red/40 text-white/80 hover:text-white text-xs sm:text-sm font-semibold px-3 py-6 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>Load {movies.length - initialRowCards} More</span>
+                    <span className="text-[11px] text-white/45 font-normal">Slow connection mode</span>
+                  </button>
+                </div>
+              )}
+            </>
           ) : error ? (
-            <div className="py-6 px-4 text-red-400/90 text-sm">
-              {error}
+            <div className="py-6 px-4 flex items-center gap-3 text-red-400/90 text-sm">
+              <span>{error}</span>
+              {onRetry && (
+                <button
+                  onClick={onRetry}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-cv-red text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <FiRefreshCw size={12} />
+                  Retry
+                </button>
+              )}
             </div>
           ) : (
             <div className="py-6 px-4 text-white/50 text-sm italic">
@@ -183,6 +241,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
 
   return (
     <motion.section
+      ref={sectionRef}
       className="movie-section-row relative w-full"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
