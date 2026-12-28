@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiX } from 'react-icons/fi';
 
@@ -14,15 +15,20 @@ interface TrailerModalProps {
  * Press Escape or click the backdrop to close.
  */
 const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose }) => {
-  // Lock body scroll while open
+  // Lock body scroll & mark modal active while open so card hover previews cannot overlap
   React.useEffect(() => {
-    if (isOpen) {
+    if (isOpen && trailerKey) {
       document.body.style.overflow = 'hidden';
+      document.body.dataset.trailerOpen = 'true';
     } else {
       document.body.style.overflow = '';
+      delete document.body.dataset.trailerOpen;
     }
-    return () => { document.body.style.overflow = ''; };
-  }, [isOpen]);
+    return () => {
+      document.body.style.overflow = '';
+      delete document.body.dataset.trailerOpen;
+    };
+  }, [isOpen, trailerKey]);
 
   // Escape key to close
   React.useEffect(() => {
@@ -31,11 +37,14 @@ const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose
     return () => window.removeEventListener('keydown', handler);
   }, [onClose]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && trailerKey && (
         <motion.div
-          className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+          className="fixed inset-0 flex items-center justify-center"
+          style={{ zIndex: 200, padding: '20px' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -56,8 +65,9 @@ const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose
             {/* Close button */}
             <button
               onClick={onClose}
-              className="absolute -top-12 right-0 flex items-center gap-2 text-white/70 hover:text-white transition-colors text-sm font-semibold"
+              className="absolute -top-11 right-0 flex items-center gap-2 text-white/80 hover:text-white transition-colors text-sm font-semibold cursor-pointer"
               aria-label="Close trailer"
+              style={{ padding: '6px 10px' }}
             >
               <FiX size={20} />
               Close
@@ -81,7 +91,8 @@ const TrailerModal: React.FC<TrailerModalProps> = ({ isOpen, trailerKey, onClose
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

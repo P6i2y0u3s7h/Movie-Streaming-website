@@ -153,6 +153,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
   }, [cacheKey, movie.id, movie.number_of_seasons, movie.runtime, network.saveData, type]);
 
   const openExpandedPreview = useCallback(() => {
+    if (trailerOpen || document.body.dataset.trailerOpen === 'true') return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -187,7 +188,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
     });
     setHovered(true);
     loadHoverDetails();
-  }, [loadHoverDetails]);
+  }, [loadHoverDetails, trailerOpen]);
 
   const matchPercent = movie.vote_average
     ? Math.min(99, Math.max(55, Math.round(movie.vote_average * 10)))
@@ -205,6 +206,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
 
   const handleMouseEnter = () => {
     if (typeof window === 'undefined') return;
+    if (trailerOpen || document.body.dataset.trailerOpen === 'true') return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     clearHoverTimer();
     hoverTimerRef.current = setTimeout(openExpandedPreview, 260);
@@ -264,12 +266,17 @@ const MovieCard: React.FC<MovieCardProps> = ({
 
   const handlePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
+    clearHoverTimer();
+    setHovered(false);
+    setHoverRect(null);
     openTrailer(movie.id, type, movie);
   };
 
   const handleInfo = (e: React.MouseEvent) => {
     e.stopPropagation();
+    clearHoverTimer();
     setHovered(false);
+    setHoverRect(null);
     navigate(`/${type}/${movie.id}`);
   };
 
@@ -376,7 +383,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
-            {hovered && hoverRect && (
+            {hovered && !trailerOpen && hoverRect && (
               <motion.div
                 key={`preview-${cacheKey}`}
                 className="cv-card-preview"
