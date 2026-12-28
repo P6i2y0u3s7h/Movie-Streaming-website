@@ -43,6 +43,7 @@ interface HoverRect {
   top: number;
   left: number;
   width: number;
+  height: number;
 }
 
 interface MovieCardProps {
@@ -155,29 +156,38 @@ const MovieCard: React.FC<MovieCardProps> = ({
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = window.innerHeight;
-    const expandedWidth = Math.min(340, Math.max(296, Math.round(rect.width * 1.48)));
-    const estimatedHeight = Math.round((expandedWidth * 9) / 16) + 148;
-    const margin = 16;
+    const width = Math.round(rect.width);
+    const desiredHeight = Math.round(rect.height * 1.48);
+    const topSafe = 76;
+    const bottomMargin = 16;
+    const maxHeight = Math.max(rect.height, viewportHeight - topSafe - bottomMargin);
+    const height = Math.min(desiredHeight, maxHeight);
 
-    let left = rect.left + rect.width / 2 - expandedWidth / 2;
-    left = Math.max(margin, Math.min(left, viewportWidth - expandedWidth - margin));
-
-    let top = rect.top - 22;
-    if (top + estimatedHeight > viewportHeight - margin) {
-      top = Math.max(margin, viewportHeight - estimatedHeight - margin);
+    // Expand symmetrically upwards and downwards while staying horizontally locked to original width
+    const extraHeight = height - rect.height;
+    let top = rect.top - extraHeight / 2;
+    if (top + height > viewportHeight - bottomMargin) {
+      top = viewportHeight - height - bottomMargin;
     }
-    top = Math.max(76, top);
+    if (top < topSafe) {
+      top = topSafe;
+    }
 
     setHoverRect({
       top: top + window.scrollY,
-      left: left + window.scrollX,
-      width: expandedWidth,
+      left: rect.left + window.scrollX,
+      width,
+      height,
     });
     setHovered(true);
     loadHoverDetails();
   }, [loadHoverDetails]);
+
+  const matchPercent = movie.vote_average
+    ? Math.min(99, Math.max(55, Math.round(movie.vote_average * 10)))
+    : null;
+  const ageRating = movie.adult ? '18+' : type === 'tv' ? 'TV-14' : 'PG-13';
 
   const handleMouseEnter = () => {
     if (typeof window === 'undefined') return;
@@ -343,36 +353,35 @@ const MovieCard: React.FC<MovieCardProps> = ({
         </div>
       </div>
 
-      {/* Netflix-style Expanded Hover Preview (Portaled to prevent row clipping & layout shift) */}
+      {/* Vertically Expanded Hover Preview (Same width, ~1.48x height, portaled to avoid row clipping) */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
             {hovered && hoverRect && (
               <motion.div
                 key={`preview-${cacheKey}`}
+                className="cv-card-preview"
                 style={{
-                  position: 'absolute',
                   top: hoverRect.top,
                   left: hoverRect.left,
                   width: hoverRect.width,
-                  zIndex: 80,
+                  height: hoverRect.height,
                 }}
-                initial={{ opacity: 0, scale: 0.86, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 8 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, scaleY: 0.72, scaleX: 0.98 }}
+                animate={{ opacity: 1, scaleY: 1, scaleX: 1 }}
+                exit={{ opacity: 0, scaleY: 0.78, scaleX: 0.98 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 onMouseLeave={handleMouseLeaveExpanded}
                 onClick={handleClick}
-                className="rounded-2xl overflow-hidden bg-[#14141C] border border-white/15 shadow-[0_22px_55px_rgba(0,0,0,0.92),0_0_28px_rgba(229,9,20,0.22)] cursor-pointer select-none"
               >
-                {/* Landscape 16:9 Backdrop */}
-                <div className="relative w-full aspect-video bg-cv-card overflow-hidden">
+                {/* Poster / Backdrop filling upper vertical area */}
+                <div className="cv-card-preview-media">
                   <img
-                    src={backdropSrc}
+                    src={posterSrc || backdropSrc}
                     alt={title}
-                    width={780}
-                    height={439}
-                    loading="lazy"
+                    width={300}
+                    height={450}
+                    loading="eager"
                     onError={() => setBackdropError(true)}
                     className="w-full h-full object-cover"
                     decoding="async"
@@ -381,111 +390,116 @@ const MovieCard: React.FC<MovieCardProps> = ({
                     className="absolute inset-0"
                     style={{
                       background:
-                        'linear-gradient(to top, #14141C 0%, rgba(20,20,28,0.45) 45%, rgba(0,0,0,0.12) 100%)',
+                        'linear-gradient(to top, #14141C 0%, rgba(20,20,28,0.5) 38%, rgba(0,0,0,0.08) 100%)',
                     }}
                   />
+
+                  {/* Top-left Star Rating */}
+                  {rating && (
+                    <div
+                      className="absolute top-2.5 left-2.5 flex items-center gap-1 bg-[#08080C]/80 backdrop-blur-md rounded-md border border-white/15"
+                      style={{ padding: '3px 6px' }}
+                    >
+                      <FiStar size={10} className="text-cv-gold fill-current" />
+                      <span className="text-[11px] font-bold text-cv-gold leading-none">{rating}</span>
+                    </div>
+                  )}
 
                   {/* Top-right Type Pill */}
                   <div className="absolute top-2.5 right-2.5">
                     <span
-                      className={`text-[9.5px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-md border backdrop-blur-md ${
+                      className={`text-[9px] uppercase tracking-wider font-extrabold rounded border backdrop-blur-md ${
                         type === 'tv'
-                          ? 'bg-blue-950/80 text-blue-300 border-blue-400/30'
+                          ? 'bg-blue-950/85 text-blue-300 border-blue-400/35'
                           : 'bg-cv-red/85 text-white border-red-400/35'
                       }`}
+                      style={{ padding: '2px 6px' }}
                     >
                       {type === 'tv' ? 'Series' : 'Movie'}
                     </span>
                   </div>
 
-                  {/* Title Overlaid on Bottom of Backdrop */}
-                  <div className="absolute bottom-2.5 left-3.5 right-3.5">
-                    <h3 className="text-[15px] font-extrabold text-white leading-tight line-clamp-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                      {title}
-                    </h3>
-                  </div>
+                  {/* Movie Title */}
+                  <h3 className="cv-card-preview-title">{title}</h3>
                 </div>
 
                 {/* Expanded Preview Controls & Metadata */}
-                <div className="p-3.5 pt-2.5 flex flex-col gap-2.5">
-                  {/* Action Buttons: Play, Add to List, Like, More Details */}
-                  <div className="flex items-center gap-2">
+                <div className="cv-card-preview-body">
+                  {/* Action Buttons: Play, Add to My List, Like, More Details */}
+                  <div className="cv-card-preview-actions">
                     <motion.button
                       onClick={handlePlay}
-                      whileHover={{ scale: 1.1 }}
+                      whileHover={{ scale: 1.08 }}
                       whileTap={{ scale: 0.92 }}
                       disabled={trailerLoading}
                       aria-label={`Play trailer for ${title}`}
                       title="Play Trailer"
-                      className="w-9 h-9 rounded-full bg-white text-black hover:bg-cv-red hover:text-white flex items-center justify-center shadow-md hover:shadow-[0_0_16px_rgba(229,9,20,0.6)] transition-colors cursor-pointer"
+                      className="cv-card-preview-btn bg-white text-black hover:bg-cv-red hover:text-white shadow-md hover:shadow-[0_0_14px_rgba(229,9,20,0.6)]"
                     >
                       {trailerLoading ? (
-                        <FiLoader size={14} className="animate-spin text-cv-red" />
+                        <FiLoader size={13} className="animate-spin text-cv-red" />
                       ) : (
-                        <FiPlay size={15} className="ml-0.5" fill="currentColor" />
+                        <FiPlay size={14} className="ml-0.5" fill="currentColor" />
                       )}
                     </motion.button>
 
                     <motion.button
                       onClick={handleToggleFavorite}
-                      whileHover={{ scale: 1.1 }}
+                      whileHover={{ scale: 1.08 }}
                       whileTap={{ scale: 0.92 }}
                       aria-label={isInList ? 'Remove from list' : 'Add to list'}
                       title={isInList ? 'Remove from My List' : 'Add to My List'}
-                      className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`cv-card-preview-btn border ${
                         isInList
                           ? 'bg-cv-red border-cv-red text-white shadow-[0_0_12px_rgba(229,9,20,0.45)]'
                           : 'bg-white/10 border-white/25 text-white hover:border-white/60 hover:bg-white/20'
                       }`}
                     >
-                      {isInList ? <FiCheck size={15} /> : <FiPlus size={15} />}
+                      {isInList ? <FiCheck size={14} /> : <FiPlus size={14} />}
                     </motion.button>
 
                     <motion.button
                       onClick={handleToggleLike}
-                      whileHover={{ scale: 1.1 }}
+                      whileHover={{ scale: 1.08 }}
                       whileTap={{ scale: 0.92 }}
                       aria-label={liked ? 'Unlike' : 'Like'}
                       title={liked ? 'Liked' : 'I like this'}
-                      className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`cv-card-preview-btn border ${
                         liked
                           ? 'bg-cv-red/20 border-cv-red text-cv-red shadow-[0_0_12px_rgba(229,9,20,0.35)]'
                           : 'bg-white/10 border-white/25 text-white hover:border-white/60 hover:bg-white/20'
                       }`}
                     >
-                      <FiThumbsUp size={14} />
+                      <FiThumbsUp size={13} />
                     </motion.button>
 
                     <motion.button
                       onClick={handleInfo}
-                      whileHover={{ scale: 1.1 }}
+                      whileHover={{ scale: 1.08 }}
                       whileTap={{ scale: 0.92 }}
                       aria-label={`More details for ${title}`}
                       title="More Details"
-                      className="ml-auto w-9 h-9 rounded-full bg-white/10 border border-white/25 text-white hover:border-white/60 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                      className="cv-card-preview-btn cv-card-preview-btn--details border bg-white/10 border-white/25 text-white hover:border-white/60 hover:bg-white/20"
                     >
-                      <FiChevronDown size={17} />
+                      <FiChevronDown size={16} />
                     </motion.button>
                   </div>
 
-                  {/* Metadata Row: Rating, Duration, Year, HD Badge */}
-                  <div className="flex items-center flex-wrap gap-2 text-[12px] font-semibold">
-                    {rating && (
-                      <span className="inline-flex items-center gap-1 text-cv-gold font-bold">
-                        <FiStar size={11} className="fill-current" />
-                        {rating}
+                  {/* Match %, Age Rating, Duration, HD Badge */}
+                  <div className="cv-card-preview-meta">
+                    {matchPercent !== null && (
+                      <span className="font-bold" style={{ color: '#46d369' }}>
+                        {matchPercent}% Match
                       </span>
                     )}
+                    <span className="cv-card-preview-pill">{ageRating}</span>
                     {durationLabel && <span className="text-white/80">{durationLabel}</span>}
-                    {year && <span className="text-white/50">{year}</span>}
-                    <span className="px-1.5 py-0.2 rounded border border-white/35 text-[10px] font-extrabold tracking-wider text-white/90 leading-4">
-                      HD
-                    </span>
+                    <span className="cv-card-preview-pill">HD</span>
                   </div>
 
                   {/* Genres */}
                   {resolvedGenres.length > 0 && (
-                    <div className="flex items-center flex-wrap gap-1.5 text-[11.5px] text-white/75 font-medium">
+                    <div className="cv-card-preview-genres">
                       {resolvedGenres.map((genre, idx) => (
                         <React.Fragment key={genre}>
                           {idx > 0 && <span className="text-white/30">•</span>}

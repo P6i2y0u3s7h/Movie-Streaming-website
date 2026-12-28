@@ -585,7 +585,11 @@ const WatchPage: React.FC = () => {
                       </span>
                     </button>
                     {showQualityMenu && (
-                      <div className="absolute bottom-9 right-0 w-36 bg-[#141420]/95 backdrop-blur-md border border-white/15 rounded-xl p-1.5 shadow-2xl z-40">
+                      <div
+                        role="menu"
+                        aria-label="Video quality options"
+                        className="video-quality-menu"
+                      >
                         {[
                           { label: 'Auto', value: 'default' },
                           { label: '360p (Data Saver)', value: 'medium' },
@@ -595,11 +599,11 @@ const WatchPage: React.FC = () => {
                         ].map((opt) => (
                           <button
                             key={opt.value}
+                            role="menuitemradio"
+                            aria-checked={quality === opt.value}
                             onClick={() => handleQualityChange(opt.value)}
-                            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                              quality === opt.value
-                                ? 'bg-cv-red text-white'
-                                : 'text-white/80 hover:bg-white/10'
+                            className={`video-quality-option ${
+                              quality === opt.value ? 'video-quality-option--active' : ''
                             }`}
                           >
                             {opt.label}
