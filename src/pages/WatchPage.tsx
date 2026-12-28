@@ -633,7 +633,7 @@ const WatchPage: React.FC = () => {
                   {/* Settings Icon */}
                   <button
                     onClick={() => setShowQualityMenu((v) => !v)}
-                    className="cv-player-ctrl-btn"
+                    className="cv-player-ctrl-btn cv-player-settings-btn"
                     aria-label="Settings"
                     title="Playback Settings"
                   >
