@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiArrowLeft, FiPlay, FiPause, FiVolume2, FiVolumeX,
   FiMaximize, FiMinimize, FiSkipForward, FiSkipBack,
-  FiSettings, FiWifiOff, FiRefreshCw
+  FiSettings, FiWifiOff, FiRefreshCw, FiChevronDown,
+  FiList, FiCheckCircle
 } from 'react-icons/fi';
+import { FaYoutube } from 'react-icons/fa';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import {
   getMovieDetails,
@@ -387,6 +389,20 @@ const WatchPage: React.FC = () => {
   };
 
   const title = media?.title || media?.name || 'Loading...';
+  const trailerTitle = trailer?.name || title;
+  const youtubeWatchUrl = trailer?.key
+    ? `https://www.youtube.com/watch?v=${trailer.key}`
+    : null;
+  const qualityLabel =
+    quality === 'default'
+      ? 'Auto'
+      : quality === 'medium'
+      ? '360p'
+      : quality === 'large'
+      ? '480p'
+      : quality === 'hd720'
+      ? '720p'
+      : '1080p';
   const progressPercent = duration > 0 ? (progress / duration) * 100 : 0;
   const bufferedPercent = duration > 0 ? (buffered / duration) * 100 : 0;
 
@@ -471,7 +487,7 @@ const WatchPage: React.FC = () => {
             transition={{ duration: 0.2 }}
             className="cv-player-overlay"
           >
-            {/* Top Header: Back + Title/Platform | Now Playing */}
+            {/* Top Header: Back + Trailer/Channel | Movie Title + Now Playing */}
             <div className="cv-player-header">
               <div className="cv-player-header-left">
                 <button
@@ -483,16 +499,22 @@ const WatchPage: React.FC = () => {
                   <span className="cv-player-back-label">Back</span>
                 </button>
                 <div className="cv-player-title-group">
-                  <h1 className="cv-player-title">{title}</h1>
-                  <p className="cv-player-subtitle">CineVault • {type === 'tv' ? 'Series' : 'Movie'}</p>
+                  <h2 className="cv-player-title">{trailerTitle}</h2>
+                  <p className="cv-player-subtitle">
+                    CineVault
+                    <FiCheckCircle size={11} className="inline-block ml-1 opacity-75" />
+                  </p>
                 </div>
               </div>
 
               <div className="cv-player-header-center">
-                <span className="cv-player-now-playing">
-                  <span className="cv-player-now-dot" />
-                  Now Playing
-                </span>
+                <div className="cv-player-center-title-wrap">
+                  <h1 className="cv-player-center-title">{title}</h1>
+                  <span className="cv-player-now-playing">
+                    <span className="cv-player-now-dot" />
+                    Now Playing
+                  </span>
+                </div>
               </div>
 
               <div className="cv-player-header-right" />
@@ -575,35 +597,59 @@ const WatchPage: React.FC = () => {
                       className="cv-player-volume-slider"
                     />
                   </div>
-                </div>
 
-                <div className="cv-player-controls-center">
                   <span className="cv-player-time">
                     {formatTime(progress)} / {formatTime(duration)}
                   </span>
                 </div>
 
                 <div className="cv-player-controls-right">
-                  {/* Quality Selector */}
+                  {/* More Videos */}
+                  <button
+                    onClick={() => navigate(`/${type}/${id}`)}
+                    className="cv-player-pill-btn hidden md:inline-flex"
+                    title="More Videos & Details"
+                    aria-label="More Videos"
+                  >
+                    <FiList size={14} />
+                    <span>More Videos</span>
+                  </button>
+
+                  {/* YouTube Link */}
+                  {youtubeWatchUrl && (
+                    <a
+                      href={youtubeWatchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cv-player-pill-btn hidden sm:inline-flex"
+                      title="Watch on YouTube"
+                      aria-label="Watch on YouTube"
+                    >
+                      <FaYoutube size={16} color="#FF0000" />
+                      <span>YouTube</span>
+                    </a>
+                  )}
+
+                  {/* Settings Icon */}
+                  <button
+                    onClick={() => setShowQualityMenu((v) => !v)}
+                    className="cv-player-ctrl-btn"
+                    aria-label="Settings"
+                    title="Playback Settings"
+                  >
+                    <FiSettings size={18} />
+                  </button>
+
+                  {/* Quality Selector Pill */}
                   <div className="relative">
                     <button
                       onClick={() => setShowQualityMenu((v) => !v)}
-                      className="cv-player-ctrl-btn"
+                      className="cv-player-quality-pill"
                       aria-label="Video quality"
                       title="Video Quality"
                     >
-                      <FiSettings size={18} />
-                      <span className="text-[11px] font-bold uppercase hidden sm:inline">
-                        {quality === 'default'
-                          ? 'Auto'
-                          : quality === 'medium'
-                          ? '360p'
-                          : quality === 'large'
-                          ? '480p'
-                          : quality === 'hd720'
-                          ? '720p'
-                          : '1080p'}
-                      </span>
+                      <span>{qualityLabel}</span>
+                      <FiChevronDown size={14} />
                     </button>
                     {showQualityMenu && (
                       <div
