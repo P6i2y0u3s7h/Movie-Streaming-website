@@ -299,8 +299,8 @@ const MoviesPage: React.FC = () => {
         <HeroBanner movies={heroMovies} mediaType="movie" />
       ) : null}
 
-      {/* ── Horizontal Movie Carousels (Trending, Popular, Blockbusters, Recommended, Genres) ── */}
-      <div className="relative z-10 -mt-16 sm:-mt-24 space-y-2 sm:space-y-4 pb-16">
+      {/* ── Horizontal Movie Carousels (clean boundary below hero, no overlap) ── */}
+      <div className="relative z-10 mt-6 sm:mt-8 flex flex-col gap-8 md:gap-11 pb-20">
         {rows.map((row, idx) => (
           <MovieRow
             key={row.title}

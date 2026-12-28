@@ -393,8 +393,8 @@ const HomePage: React.FC = () => {
           <div className="absolute top-[65%] right-[-8%] w-[650px] h-[650px] bg-cv-red/[0.025] rounded-full blur-[160px]" />
         </div>
 
-        {/* Movie Row Sections: 44px gap desktop (40-48px), 32px gap mobile (28-36px) */}
-        <div className="relative z-10 mt-3 sm:mt-4 flex flex-col gap-8 md:gap-11 pb-16">
+        {/* Movie Row Sections: clean boundary below hero, 44px gap desktop, 32px gap mobile */}
+        <div className="relative z-10 mt-6 sm:mt-8 flex flex-col gap-8 md:gap-11 pb-20">
           {rows.map((row, i) => (
             <MovieRow
               key={`${row.title}-${i}-${activeProfile?.profileId}`}
