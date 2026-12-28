@@ -1,4 +1,5 @@
 import React from 'react';
+import { tryRecoverFromChunkError } from '../../utils/lazyWithRetry';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -17,30 +18,49 @@ class ErrorBoundary extends React.Component<
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return {
       hasError: true,
-      errorMessage: error?.message || 'An unexpected rendering error occurred.',
+      errorMessage: error?.message || '',
     };
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
     console.error('[ErrorBoundary] Uncaught application error:', error, info);
+    tryRecoverFromChunkError(error);
   }
+
+  private handleRetry = (): void => {
+    this.setState({ hasError: false, errorMessage: '' });
+  };
+
+  private handleReload = (): void => {
+    window.location.reload();
+  };
 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#070709] text-white flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#121218] border border-white/10 rounded-2xl p-6 text-center shadow-2xl">
-            <h1 className="text-xl font-bold text-white mb-2">Something went wrong</h1>
-            <p className="text-sm text-zinc-400 mb-5 break-words">
-              {this.state.errorMessage}
+        <div className="cv-error-screen" role="alert">
+          <div className="cv-error-card">
+            <div className="cv-error-icon" aria-hidden="true">!</div>
+            <h1 className="cv-error-title">Something went wrong</h1>
+            <p className="cv-error-description">
+              Unable to load this page. Please try again.
             </p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#f40612] text-white text-sm font-semibold cursor-pointer transition-colors"
-            >
-              Reload CineVault
-            </button>
+            <div className="cv-error-actions">
+              <button
+                type="button"
+                onClick={this.handleReload}
+                className="cv-error-btn-primary"
+              >
+                Reload CineVault
+              </button>
+              <button
+                type="button"
+                onClick={this.handleRetry}
+                className="cv-error-btn-secondary"
+              >
+                Try Again
+              </button>
+            </div>
           </div>
         </div>
       );

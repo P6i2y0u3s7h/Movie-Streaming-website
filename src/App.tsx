@@ -1,10 +1,11 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import { FiWifiOff, FiRefreshCw } from 'react-icons/fi';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 import { clearTmdbCache } from './services/tmdb';
+import { lazyWithRetry, tryRecoverFromChunkError } from './utils/lazyWithRetry';
 
 // Contexts
 import { AuthProvider } from './contexts/AuthContext';
@@ -18,24 +19,24 @@ import CinematicIntro from './components/common/CinematicIntro';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { missingFirebaseEnvVars } from './firebase/config';
 
-// Lazy-loaded Pages for Route Code-Splitting
-const LandingPage = lazy(() => import('./pages/LandingPage'));
-const HomePage = lazy(() => import('./pages/HomePage'));
-const MoviesPage = lazy(() => import('./pages/MoviesPage'));
-const TVShowsPage = lazy(() => import('./pages/TVShowsPage'));
-const SearchPage = lazy(() => import('./pages/SearchPage'));
-const DetailsPage = lazy(() => import('./pages/DetailsPage'));
-const WatchPage = lazy(() => import('./pages/WatchPage'));
-const MyListPage = lazy(() => import('./pages/MyListPage'));
-const ContinueWatchingPage = lazy(() => import('./pages/ContinueWatchingPage'));
-const WatchHistoryPage = lazy(() => import('./pages/WatchHistoryPage'));
-const InsightsPage = lazy(() => import('./pages/InsightsPage'));
-const ProfilesPage = lazy(() => import('./pages/ProfilesPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
-const SignupPage = lazy(() => import('./pages/auth/SignupPage'));
-const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+// Lazy-loaded Pages for Route Code-Splitting (with automatic stale-chunk recovery)
+const LandingPage = lazyWithRetry(() => import('./pages/LandingPage'));
+const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
+const MoviesPage = lazyWithRetry(() => import('./pages/MoviesPage'));
+const TVShowsPage = lazyWithRetry(() => import('./pages/TVShowsPage'));
+const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
+const DetailsPage = lazyWithRetry(() => import('./pages/DetailsPage'));
+const WatchPage = lazyWithRetry(() => import('./pages/WatchPage'));
+const MyListPage = lazyWithRetry(() => import('./pages/MyListPage'));
+const ContinueWatchingPage = lazyWithRetry(() => import('./pages/ContinueWatchingPage'));
+const WatchHistoryPage = lazyWithRetry(() => import('./pages/WatchHistoryPage'));
+const InsightsPage = lazyWithRetry(() => import('./pages/InsightsPage'));
+const ProfilesPage = lazyWithRetry(() => import('./pages/ProfilesPage'));
+const AboutPage = lazyWithRetry(() => import('./pages/AboutPage'));
+const LoginPage = lazyWithRetry(() => import('./pages/auth/LoginPage'));
+const SignupPage = lazyWithRetry(() => import('./pages/auth/SignupPage'));
+const ForgotPasswordPage = lazyWithRetry(() => import('./pages/auth/ForgotPasswordPage'));
+const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage'));
 
 const PageFallback: React.FC = () => (
   <div className="min-h-screen bg-cv-dark flex items-center justify-center">
@@ -46,6 +47,16 @@ const PageFallback: React.FC = () => (
 const App: React.FC = () => {
   const { isOnline, isSlowConnection } = useNetworkStatus();
   const [retrying, setRetrying] = useState(false);
+
+  // Recover automatically when Vite detects a missing chunk after a new Vercel deploy
+  useEffect(() => {
+    const handlePreloadError = (event: Event) => {
+      event.preventDefault();
+      tryRecoverFromChunkError((event as CustomEvent)?.detail || 'Failed to fetch dynamically imported module');
+    };
+    window.addEventListener('vite:preloadError', handlePreloadError);
+    return () => window.removeEventListener('vite:preloadError', handlePreloadError);
+  }, []);
 
   const handleRetryConnection = () => {
     setRetrying(true);

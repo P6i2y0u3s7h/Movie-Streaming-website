@@ -5922,6 +5922,139 @@ button {
   }
 }
 
+/* =====================================================
+   Error Boundary Screen (unlayered to preserve spacing)
+   ===================================================== */
+.cv-error-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background: #080808;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.cv-error-card {
+  width: 100%;
+  max-width: 440px;
+  background: #15151F;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cv-error-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: rgba(229, 9, 20, 0.16);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  color: #E50914;
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.cv-error-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  margin: 2px 0 0;
+}
+
+.cv-error-description {
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.5;
+  max-width: 340px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cv-error-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.cv-error-btn-primary {
+  min-width: 168px;
+  height: 42px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: #E50914;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 150ms ease;
+}
+
+.cv-error-btn-primary:hover {
+  background: #f40612;
+}
+
+.cv-error-btn-secondary {
+  min-width: 120px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.cv-error-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 480px) {
+  .cv-error-card {
+    padding: 28px 20px;
+  }
+
+  .cv-error-title {
+    font-size: 20px;
+  }
+
+  .cv-error-actions {
+    flex-direction: column;
+  }
+
+  .cv-error-btn-primary,
+  .cv-error-btn-secondary {
+    width: 100%;
+  }
+}
+
 
 
 
