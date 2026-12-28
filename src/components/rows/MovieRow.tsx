@@ -97,7 +97,7 @@ const MovieRow: React.FC<MovieRowProps> = ({
     });
   };
 
-  const cleanTitle = title.replace(/^[\p{Emoji}\u200d\uFE0F\s]+/u, '').trim() || title;
+  const cleanTitle = title.replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200d|\s)+/gu, '').trim() || title;
 
   const content = (
       <div className="relative w-full flex flex-col gap-3 sm:gap-4">

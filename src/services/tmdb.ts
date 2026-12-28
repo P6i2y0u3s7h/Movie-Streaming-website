@@ -5,33 +5,70 @@ import { getNetworkProfile } from '../utils/network';
 const cleanEnv = (value: string | undefined): string =>
   (value ?? '').trim().replace(/^["']|["']$/g, '');
 
-const BASE_URL = cleanEnv(import.meta.env.VITE_TMDB_BASE_URL) || 'https://api.themoviedb.org/3';
+const PROXY_BASE_URL = cleanEnv(import.meta.env.VITE_TMDB_PROXY_URL) || '/api/tmdb';
+const DIRECT_BASE_URL = cleanEnv(import.meta.env.VITE_TMDB_BASE_URL) || 'https://api.themoviedb.org/3';
 const API_KEY = cleanEnv(import.meta.env.VITE_TMDB_API_KEY);
 export const IMAGE_BASE = cleanEnv(import.meta.env.VITE_TMDB_IMAGE_BASE) || 'https://image.tmdb.org/t/p';
 export const hasTmdbApiKey = Boolean(API_KEY);
 
 const tmdb = axios.create({
-  baseURL: BASE_URL,
+  baseURL: PROXY_BASE_URL,
   timeout: 12000,
-  params: { api_key: API_KEY, language: 'en-US' },
+  params: API_KEY ? { api_key: API_KEY, language: 'en-US' } : { language: 'en-US' },
 });
 
-tmdb.interceptors.request.use((config) => {
-  if (!API_KEY) {
-    return Promise.reject(new Error('TMDB_API_KEY_MISSING'));
-  }
-  return config;
-});
-
-// ===== In-Memory Response Cache, Deduplication & Retry =====
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+// ===== In-Memory & Persistent Response Cache, Deduplication & Retry =====
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes fresh
+const STALE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours offline fallback
 const MAX_CACHE_ENTRIES = 150;
+const STORAGE_CACHE_KEY = 'cinevault_tmdb_cache_v1';
+const MAX_STORAGE_ENTRIES = 40;
+
 const responseCache = new Map<string, { data: unknown; expiresAt: number }>();
 const inFlightGets = new Map<string, Promise<unknown>>();
+let useDirectFallback = false;
+
+const readStorageCache = (): Record<string, { data: unknown; savedAt: number }> => {
+  try {
+    const raw = localStorage.getItem(STORAGE_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, { data: unknown; savedAt: number }>) : {};
+  } catch {
+    return {};
+  }
+};
+
+const writeStorageEntry = (key: string, data: unknown) => {
+  try {
+    const store = readStorageCache();
+    store[key] = { data, savedAt: Date.now() };
+    const keys = Object.keys(store);
+    if (keys.length > MAX_STORAGE_ENTRIES) {
+      keys
+        .sort((a, b) => store[a].savedAt - store[b].savedAt)
+        .slice(0, keys.length - MAX_STORAGE_ENTRIES)
+        .forEach((k) => delete store[k]);
+    }
+    localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(store));
+  } catch {
+    // ignore storage quota errors
+  }
+};
+
+const getStaleEntry = <T>(key: string): T | null => {
+  const mem = responseCache.get(key);
+  if (mem) return mem.data as T;
+  const store = readStorageCache();
+  const entry = store[key];
+  if (entry && Date.now() - entry.savedAt < STALE_TTL_MS) {
+    return entry.data as T;
+  }
+  return null;
+};
 
 export const clearTmdbCache = () => {
   responseCache.clear();
   inFlightGets.clear();
+  useDirectFallback = false;
 };
 
 const buildCacheKey = (url: string, params?: Record<string, unknown>): string => {
@@ -76,7 +113,15 @@ const cachedGet = async <T>(url: string, config?: AxiosRequestConfig): Promise<T
         throw new axios.CanceledError('Request canceled');
       }
       try {
-        const res = await tmdb.get<T>(url, config);
+        const requestConfig: AxiosRequestConfig = useDirectFallback
+          ? { ...config, baseURL: DIRECT_BASE_URL }
+          : { ...config };
+
+        if (useDirectFallback && !API_KEY) {
+          throw new Error('TMDB_API_KEY_MISSING');
+        }
+
+        const res = await tmdb.get<T>(url, requestConfig);
         if (responseCache.size >= MAX_CACHE_ENTRIES) {
           const oldestKey = responseCache.keys().next().value;
           if (oldestKey) responseCache.delete(oldestKey);
@@ -85,14 +130,28 @@ const cachedGet = async <T>(url: string, config?: AxiosRequestConfig): Promise<T
           data: res.data,
           expiresAt: Date.now() + CACHE_TTL_MS,
         });
+        writeStorageEntry(key, res.data);
         return res.data;
       } catch (err) {
         lastErr = err;
+        // If /api/tmdb proxy is unavailable (404 in static preview), switch to direct TMDB URL
+        if (!useDirectFallback && axios.isAxiosError(err) && err.response?.status === 404) {
+          useDirectFallback = true;
+          continue;
+        }
         if (attempt < 2 && isRetryableError(err) && !signal?.aborted) {
           await sleep(450 * (attempt + 1));
           continue;
         }
-        throw err;
+        break;
+      }
+    }
+
+    // Return stale cached data if available when offline or temporarily unreachable
+    if (!signal?.aborted) {
+      const stale = getStaleEntry<T>(key);
+      if (stale) {
+        return stale;
       }
     }
     throw lastErr;
@@ -112,20 +171,30 @@ const cachedGet = async <T>(url: string, config?: AxiosRequestConfig): Promise<T
 };
 
 export const formatTmdbError = (err: unknown): string => {
-  if (!hasTmdbApiKey || (err instanceof Error && err.message === 'TMDB_API_KEY_MISSING')) {
-    return 'TMDB API key is missing. Add VITE_TMDB_API_KEY to Vercel Environment Variables and redeploy.';
+  if (err instanceof Error && err.message === 'TMDB_API_KEY_MISSING') {
+    return 'TMDB API key is missing. Add TMDB_API_KEY or VITE_TMDB_API_KEY in Vercel Environment Variables and redeploy.';
   }
 
   if (axios.isAxiosError(err)) {
+    const data = err.response?.data as { error?: string } | undefined;
+    if (data?.error === 'TMDB_API_KEY_MISSING') {
+      return 'TMDB API key is missing on server. Add TMDB_API_KEY or VITE_TMDB_API_KEY in Vercel Environment Variables and redeploy.';
+    }
     const status = err.response?.status;
     if (status === 401) {
-      return 'TMDB API authentication failed (401). Check VITE_TMDB_API_KEY in Vercel Environment Variables.';
+      return 'TMDB API authentication failed (401). Check your TMDB API key in Vercel Environment Variables.';
     }
     if (status === 403) {
       return 'TMDB API access denied (403). Please verify your TMDB API key.';
     }
+    if (status === 404) {
+      return 'Requested TMDB resource was not found (404).';
+    }
     if (status === 429) {
-      return 'TMDB API rate limit reached (429). Please wait a moment and refresh.';
+      return 'TMDB API rate limit reached (429). Please wait a moment and retry.';
+    }
+    if (status === 504 || err.code === 'ECONNABORTED') {
+      return 'TMDB request timed out. Please retry.';
     }
     if (status) {
       return `TMDB API error (${status}). Unable to load titles right now.`;

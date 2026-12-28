@@ -187,6 +187,10 @@ const HomePage: React.FC = () => {
   const [rows, setRows] = useState<RowData[]>([]);
   const rowFetchersRef = useRef<Record<number, () => void>>({});
   const fetchedRowsRef = useRef<Set<number>>(new Set());
+  const favoritesRef = useRef(favorites);
+  const historyRef = useRef(history);
+  favoritesRef.current = favorites;
+  historyRef.current = history;
 
   const isKids = Boolean(activeProfile?.isKidsProfile);
 
@@ -205,6 +209,15 @@ const HomePage: React.FC = () => {
     if (!force && fetchedRowsRef.current.has(index)) return;
     const fn = rowFetchersRef.current[index];
     if (fn) {
+      if (force) {
+        setRows((prev) => {
+          const next = [...prev];
+          if (next[index]) {
+            next[index] = { ...next[index], loading: true, error: null };
+          }
+          return next;
+        });
+      }
       fetchedRowsRef.current.add(index);
       fn();
     }
@@ -284,7 +297,7 @@ const HomePage: React.FC = () => {
 
       // Row 0: Personalized recommendation
       rowFetchersRef.current[0] = () => {
-        fetchPersonalizedRecommendations(favorites, history, profileName)
+        fetchPersonalizedRecommendations(favoritesRef.current, historyRef.current, profileName)
           .then((recs) => {
             updateRow(0, recs, false, null);
           })
@@ -328,7 +341,31 @@ const HomePage: React.FC = () => {
       // Load top 3 rows immediately; remaining rows load progressively on scroll
       [0, 1, 2].forEach((idx) => triggerRowLoad(idx));
     }
-  }, [isKids, activeProfile?.profileId, activeProfile?.name, favorites, history, updateRow, triggerRowLoad]);
+  }, [isKids, activeProfile?.profileId, activeProfile?.name, updateRow, triggerRowLoad]);
+
+  // Refresh only personalized row 0 when favorites or watch history load/change
+  useEffect(() => {
+    if (isKids) return;
+    if (fetchedRowsRef.current.has(0)) {
+      triggerRowLoad(0, true);
+    }
+  }, [favorites, history, isKids, triggerRowLoad]);
+
+  // Automatically retry any errored rows when internet connection returns
+  useEffect(() => {
+    const handleOnline = () => {
+      setRows((prev) => {
+        prev.forEach((row, idx) => {
+          if (row.error) {
+            setTimeout(() => triggerRowLoad(idx, true), 50);
+          }
+        });
+        return prev;
+      });
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [triggerRowLoad]);
 
   return (
     <MainLayout hero>

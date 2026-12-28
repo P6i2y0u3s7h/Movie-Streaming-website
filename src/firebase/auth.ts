@@ -48,7 +48,7 @@ export const registerWithEmail = async (
 
   await updateProfile(result.user, {
     displayName: name,
-    photoURL: `https://api.dicebear.com/7.x/initials/svg?seed=${name}`,
+    photoURL: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
   });
 
   // Create the user document and the default profile.
@@ -163,7 +163,7 @@ export const createUserDocument = async (
   await upsertUserRecord(user.uid, {
     name,
     email: user.email,
-    avatar: user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${name}`,
+    avatar: user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
   });
 };
 
@@ -177,7 +177,7 @@ export const createDefaultProfile = async (
     await createProfile(user.uid, {
       profileId: 'default',
       name,
-      avatar: user.photoURL || `https://api.dicebear.com/7.x/adventurer/svg?seed=${name}`,
+      avatar: user.photoURL || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name)}`,
       isKidsProfile: false,
       language: 'English',
     });

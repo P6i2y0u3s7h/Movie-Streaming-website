@@ -7,7 +7,6 @@ import {
   push,
   onValue,
   serverTimestamp,
-  off,
 } from 'firebase/database';
 import { auth, rtdb } from './config';
 import type {
@@ -355,7 +354,6 @@ export const subscribeFavorites = (
   );
   return () => {
     unsub();
-    off(listRef);
   };
 };
 
@@ -452,7 +450,6 @@ export const subscribeWatchHistory = (
   );
   return () => {
     unsub();
-    off(historyRef);
   };
 };
 

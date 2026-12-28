@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import MainLayout from '../layouts/MainLayout';
 import HeroBanner from '../components/hero/HeroBanner';
 import MovieRow from '../components/rows/MovieRow';
@@ -16,6 +16,7 @@ import {
   getKidsMovies,
   getMovieRecommendations,
   getMovieSimilar,
+  formatTmdbError,
 } from '../services/tmdb';
 import type { Movie, FavoriteItem, WatchHistoryItem } from '../types';
 
@@ -25,6 +26,7 @@ interface RowData {
   loading: boolean;
   mediaType: 'movie';
   isRecommended?: boolean;
+  error?: string | null;
 }
 
 const fetchPersonalizedMovieRecommendations = async (
@@ -111,29 +113,56 @@ const MoviesPage: React.FC = () => {
 
   // Horizontal movie rows
   const [rows, setRows] = useState<RowData[]>([]);
+  const rowFetchersRef = useRef<Record<number, () => void>>({});
+  const fetchedRowsRef = useRef<Set<number>>(new Set());
+  const favoritesRef = useRef(favorites);
+  const historyRef = useRef(history);
+  favoritesRef.current = favorites;
+  historyRef.current = history;
 
   const isKids = Boolean(isKidsActive);
   const profileName = activeProfile?.name || 'You';
 
-  const updateRow = useCallback((index: number, movies: Movie[], loading = false) => {
+  const updateRow = useCallback((index: number, movies: Movie[], loading = false, error: string | null = null) => {
+    const valid = (movies || []).filter((m) => m && m.id);
     setRows((prev) => {
       const next = [...prev];
       if (next[index]) {
-        next[index] = { ...next[index], movies, loading };
+        next[index] = { ...next[index], movies: valid, loading, error };
       }
       return next;
     });
   }, []);
 
-  // 1. Load Hero Banner & Horizontal Carousels
+  const triggerRowLoad = useCallback((index: number, force = false) => {
+    if (!force && fetchedRowsRef.current.has(index)) return;
+    const fn = rowFetchersRef.current[index];
+    if (fn) {
+      if (force) {
+        setRows((prev) => {
+          const next = [...prev];
+          if (next[index]) {
+            next[index] = { ...next[index], loading: true, error: null };
+          }
+          return next;
+        });
+      }
+      fetchedRowsRef.current.add(index);
+      fn();
+    }
+  }, []);
+
+  // 1. Load Hero Banner & Horizontal Carousels progressively
   useEffect(() => {
     setHeroLoading(true);
+    fetchedRowsRef.current = new Set();
+    rowFetchersRef.current = {};
 
     if (isKids) {
       // Kids Profile Experience
       getKidsMovies(1)
         .then((d) => {
-          const clean = d.results.filter((m) => !m.adult).map((m) => ({ ...m, media_type: 'movie' as const }));
+          const clean = (d.results || []).filter((m) => !m.adult).map((m) => ({ ...m, media_type: 'movie' as const }));
           setHeroMovies(clean.slice(0, 5));
         })
         .catch(console.error)
@@ -148,24 +177,30 @@ const MoviesPage: React.FC = () => {
       ];
       setRows(kidsRows);
 
-      const fetches: Array<[number, Promise<{ results: Movie[] }>]> = [
-        [0, getKidsMovies(2)],
-        [1, getMoviesByGenre(16, 1)], // Animation
-        [2, getMoviesByGenre(10751, 1)], // Family
-        [3, getMoviesByGenre(35, 1)], // Comedy
-        [4, getMoviesByGenre(14, 1)], // Fantasy
+      const factories: Array<[number, () => Promise<{ results: Movie[] }>]> = [
+        [0, () => getKidsMovies(2)],
+        [1, () => getMoviesByGenre(16, 1)],
+        [2, () => getMoviesByGenre(10751, 1)],
+        [3, () => getMoviesByGenre(35, 1)],
+        [4, () => getMoviesByGenre(14, 1)],
       ];
 
-      fetches.forEach(([index, promise]) => {
-        promise
-          .then((d) =>
-            updateRow(
-              index,
-              d.results.filter((m) => !m.adult).map((m) => ({ ...m, media_type: 'movie' as const }))
+      factories.forEach(([index, makePromise]) => {
+        rowFetchersRef.current[index] = () => {
+          makePromise()
+            .then((d) =>
+              updateRow(
+                index,
+                (d.results || []).filter((m) => !m.adult).map((m) => ({ ...m, media_type: 'movie' as const })),
+                false,
+                null
+              )
             )
-          )
-          .catch(() => updateRow(index, []));
+            .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
+        };
       });
+
+      [0, 1, 2].forEach((idx) => triggerRowLoad(idx));
     } else {
       // Regular Experience: Trending, Popular, Blockbusters, Recommended, etc.
       getTrending('movie', 'week')
@@ -193,58 +228,67 @@ const MoviesPage: React.FC = () => {
       ];
       setRows(initialRows);
 
-      // Row 0: Personalized recommendations
-      fetchPersonalizedMovieRecommendations(favorites, history, false).then((recs) => {
-        updateRow(0, recs);
-      });
+      rowFetchersRef.current[0] = () => {
+        fetchPersonalizedMovieRecommendations(favoritesRef.current, historyRef.current, false)
+          .then((recs) => updateRow(0, recs, false, null))
+          .catch((err) => updateRow(0, [], false, formatTmdbError(err)));
+      };
 
-      // Row 1: Trending Movies
-      getTrending('movie', 'week')
-        .then((d) => updateRow(1, (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const }))))
-        .catch(() => updateRow(1, []));
-
-      // Row 2: Popular Movies
-      getPopularMovies(1)
-        .then((d) => updateRow(2, (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const }))))
-        .catch(() => updateRow(2, []));
-
-      // Row 3: Blockbuster Hits (Top Rated page 1)
-      getTopRatedMovies(1)
-        .then((d) => updateRow(3, (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const }))))
-        .catch(() => updateRow(3, []));
-
-      // Row 4: Top Rated Movies (page 2)
-      getTopRatedMovies(2)
-        .then((d) => updateRow(4, (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const }))))
-        .catch(() => updateRow(4, []));
-
-      // Row 5: Upcoming Releases
-      getUpcomingMovies(1)
-        .then((d) => updateRow(5, (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const }))))
-        .catch(() => updateRow(5, []));
-
-      // Row 6: Now Playing in Theaters
-      getNowPlayingMovies(1)
-        .then((d) => updateRow(6, (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const }))))
-        .catch(() => updateRow(6, []));
-
-      // Genre Rows
-      const genreFetches: Array<[number, number]> = [
-        [7, 28],  // Action
-        [8, 878], // Sci-Fi
-        [9, 35],  // Comedy
-        [10, 27], // Horror
-        [11, 18], // Drama
-        [12, 16], // Animation
+      const factories: Array<[number, () => Promise<{ results: Movie[] }>]> = [
+        [1, () => getTrending('movie', 'week')],
+        [2, () => getPopularMovies(1)],
+        [3, () => getTopRatedMovies(1)],
+        [4, () => getTopRatedMovies(2)],
+        [5, () => getUpcomingMovies(1)],
+        [6, () => getNowPlayingMovies(1)],
+        [7, () => getMoviesByGenre(28, 1)],
+        [8, () => getMoviesByGenre(878, 1)],
+        [9, () => getMoviesByGenre(35, 1)],
+        [10, () => getMoviesByGenre(27, 1)],
+        [11, () => getMoviesByGenre(18, 1)],
+        [12, () => getMoviesByGenre(16, 1)],
       ];
 
-      genreFetches.forEach(([index, genreId]) => {
-        getMoviesByGenre(genreId, 1)
-          .then((d) => updateRow(index, (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const }))))
-          .catch(() => updateRow(index, []));
+      factories.forEach(([index, makePromise]) => {
+        rowFetchersRef.current[index] = () => {
+          makePromise()
+            .then((d) =>
+              updateRow(
+                index,
+                (d.results || []).map((m) => ({ ...m, media_type: 'movie' as const })),
+                false,
+                null
+              )
+            )
+            .catch((err) => updateRow(index, [], false, formatTmdbError(err)));
+        };
       });
+
+      [0, 1, 2].forEach((idx) => triggerRowLoad(idx));
     }
-  }, [isKids, profileName, favorites, history, updateRow]);
+  }, [isKids, profileName, updateRow, triggerRowLoad]);
+
+  // Refresh only personalized row 0 when favorites/history update
+  useEffect(() => {
+    if (isKids) return;
+    if (fetchedRowsRef.current.has(0)) {
+      triggerRowLoad(0, true);
+    }
+  }, [favorites, history, isKids, triggerRowLoad]);
+
+  // Auto-retry errored rows when connection returns
+  useEffect(() => {
+    const handleOnline = () => {
+      setRows((prev) => {
+        prev.forEach((row, idx) => {
+          if (row.error) setTimeout(() => triggerRowLoad(idx, true), 50);
+        });
+        return prev;
+      });
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [triggerRowLoad]);
 
   return (
     <MainLayout hero>
@@ -257,7 +301,7 @@ const MoviesPage: React.FC = () => {
 
       {/* ── Horizontal Movie Carousels (Trending, Popular, Blockbusters, Recommended, Genres) ── */}
       <div className="relative z-10 -mt-16 sm:-mt-24 space-y-2 sm:space-y-4 pb-16">
-        {rows.map((row) => (
+        {rows.map((row, idx) => (
           <MovieRow
             key={row.title}
             title={row.title}
@@ -265,6 +309,9 @@ const MoviesPage: React.FC = () => {
             loading={row.loading}
             mediaType={row.mediaType}
             isRecommended={row.isRecommended}
+            error={row.error}
+            onVisible={() => triggerRowLoad(idx)}
+            onRetry={() => triggerRowLoad(idx, true)}
           />
         ))}
       </div>

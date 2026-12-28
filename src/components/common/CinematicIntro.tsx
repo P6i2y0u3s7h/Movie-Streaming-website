@@ -22,7 +22,7 @@ const STORAGE_KEY = 'cinevault_intro_played';
  * - Unmounts completely leaving zero DOM or pointer-event obstruction.
  */
 const CinematicIntro: React.FC = () => {
-  const [shouldPlay, setShouldPlay] = useState<boolean>(() => {
+  const [shouldPlay] = useState<boolean>(() => {
     try {
       if (typeof window === 'undefined') return false;
       // Skip if already played in this tab session

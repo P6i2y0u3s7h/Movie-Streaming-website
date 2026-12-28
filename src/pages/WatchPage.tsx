@@ -45,6 +45,14 @@ const WatchPage: React.FC = () => {
   const [showQualityMenu, setShowQualityMenu] = useState(false);
   const { isOnline, isSlowConnection } = useNetworkStatus();
   const [quality, setQuality] = useState<string>(() => (isSlowConnection ? 'medium' : 'default'));
+  const mutedRef = useRef(muted);
+  const volumeRef = useRef(volume);
+  const qualityRef = useRef(quality);
+  const isSlowConnectionRef = useRef(isSlowConnection);
+  mutedRef.current = muted;
+  volumeRef.current = volume;
+  qualityRef.current = quality;
+  isSlowConnectionRef.current = isSlowConnection;
   const controlsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ytPlayerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -140,7 +148,7 @@ const WatchPage: React.FC = () => {
         const player = await initYouTubePlayer('youtube-player-mount', trailer.key, {
           autoplay: true,
           controls: false,
-          muted,
+          muted: mutedRef.current,
           onReady: (p) => {
             if (destroyed) {
               try { p.destroy?.(); } catch {}
@@ -148,9 +156,9 @@ const WatchPage: React.FC = () => {
             }
             ytPlayerRef.current = p;
             try {
-              p.setVolume?.(volume * 100);
-              if (muted) p.mute?.(); else p.unMute?.();
-              const initialQuality = isSlowConnection ? 'medium' : quality;
+              p.setVolume?.(volumeRef.current * 100);
+              if (mutedRef.current) p.mute?.(); else p.unMute?.();
+              const initialQuality = isSlowConnectionRef.current ? 'medium' : qualityRef.current;
               if (initialQuality !== 'default') {
                 p.setPlaybackQuality?.(initialQuality);
               }

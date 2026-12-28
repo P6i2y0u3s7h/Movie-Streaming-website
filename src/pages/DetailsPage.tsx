@@ -10,7 +10,7 @@ import MovieRow from '../components/rows/MovieRow';
 import { DetailsSkeleton } from '../components/common/Skeleton';
 import {
   getMovieDetails, getTVDetails, getBackdropUrl, getPosterUrl,
-  getProfileUrl,
+  getProfileUrl, formatTmdbError,
 } from '../services/tmdb';
 import { useFavorites } from '../contexts/FavoritesContext';
 import { formatRuntime, formatDate, formatCurrency } from '../utils';
@@ -24,28 +24,51 @@ const DetailsPage: React.FC = () => {
   const { isFavorite, toggleFavorite } = useFavorites();
   const [media, setMedia] = useState<Movie | null>(null);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [imgError, setImgError] = useState(false);
   const { trailerKey, trailerOpen, loading: trailerLoading, openTrailer, closeTrailer } = useTrailer();
 
   useEffect(() => {
     if (!id) return;
     setLoading(true);
+    setFetchError(null);
     setMedia(null);
     const fetch = type === 'tv' ? getTVDetails : getMovieDetails;
     fetch(Number(id))
       .then(setMedia)
-      .catch(console.error)
+      .catch((err) => {
+        console.error(err);
+        setFetchError(formatTmdbError(err));
+      })
       .finally(() => setLoading(false));
     window.scrollTo(0, 0);
-  }, [id, type]);
+  }, [id, type, retryCount]);
 
   if (loading) return <MainLayout><DetailsSkeleton /></MainLayout>;
   if (!media) return (
     <MainLayout>
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <p className="text-2xl mb-4">Movie not found</p>
-          <button onClick={() => navigate(-1)} className="btn-primary">Go Back</button>
+      <div className="flex items-center justify-center min-h-screen px-4">
+        <div className="text-center max-w-md">
+          <p className="text-2xl font-bold mb-2">
+            {fetchError ? 'Unable to load title' : 'Movie not found'}
+          </p>
+          {fetchError && (
+            <p className="text-sm text-white/60 mb-6">{fetchError}</p>
+          )}
+          <div className="flex items-center justify-center gap-3">
+            {fetchError && (
+              <button
+                onClick={() => setRetryCount((c) => c + 1)}
+                className="btn-primary cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
+            <button onClick={() => navigate(-1)} className="glass px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/10 transition-colors cursor-pointer">
+              Go Back
+            </button>
+          </div>
         </div>
       </div>
     </MainLayout>
@@ -85,6 +108,11 @@ const DetailsPage: React.FC = () => {
           <img
             src={getBackdropUrl(media.backdrop_path, 'original')}
             alt={title}
+            width={1280}
+            height={720}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover opacity-60"
           />
           <div className="details-hero-overlay" />

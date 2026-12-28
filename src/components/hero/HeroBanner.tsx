@@ -36,7 +36,6 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
 
   if (!current) return null;
 
-  const type = current.media_type || mediaType || 'movie';
   const title = current.title || current.name || '';
   const year = formatYear(current.release_date || current.first_air_date);
   const genres = current.genre_ids?.slice(0, 3).map((id) => MOVIE_GENRES[id]).filter(Boolean);
