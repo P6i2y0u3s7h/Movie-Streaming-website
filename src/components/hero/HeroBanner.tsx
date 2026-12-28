@@ -57,7 +57,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
 
   return (
     <>
-      <div className="relative w-full h-[70vh] sm:h-[74vh] md:h-[76vh] min-h-[520px] max-h-[700px] overflow-hidden bg-cv-dark">
+      <section className="cv-hero-section">
         {/* Backdrop Image */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -201,7 +201,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ movies, mediaType = 'movie' }) 
 
         {/* Bottom fade */}
         <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-cv-dark to-transparent z-0 pointer-events-none" />
-      </div>
+      </section>
     </>
   );
 };

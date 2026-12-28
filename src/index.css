@@ -6055,6 +6055,68 @@ button {
   }
 }
 
+/* =====================================================
+   Strict Homepage / Browse Normal Document Flow
+   Ensures Hero and every Movie Row have independent space
+   (Unlayered so the global reset cannot zero margin/padding)
+   ===================================================== */
+.page-enter {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  flex: 1 0 auto;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.cv-hero-section {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, 74vh, 700px);
+  flex-shrink: 0;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 1;
+  background: #0a0a0f;
+}
+
+.cv-content-rows {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 32px;
+  padding-bottom: 64px;
+  flex-shrink: 0;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+
+.movie-section-row {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  isolation: isolate;
+  margin: 0;
+  overflow: visible;
+}
+
+@media (max-width: 768px) {
+  .cv-hero-section {
+    height: clamp(460px, 68vh, 620px);
+  }
+
+  .cv-content-rows {
+    gap: 32px;
+    margin-top: 24px;
+    padding-bottom: 48px;
+  }
+}
+
 
 
 

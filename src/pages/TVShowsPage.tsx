@@ -293,8 +293,8 @@ const TVShowsPage: React.FC = () => {
         <HeroBanner movies={heroShows} mediaType="tv" />
       ) : null}
 
-      {/* ── Horizontal Series Carousels (clean boundary below hero, no overlap) ── */}
-      <div className="relative z-10 mt-6 sm:mt-8 flex flex-col gap-8 md:gap-11 pb-20">
+      {/* ── Horizontal Series Carousels (normal document flow below hero) ── */}
+      <div className="cv-content-rows">
         {rows.map((row, idx) => (
           <MovieRow
             key={row.title}
