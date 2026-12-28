@@ -419,25 +419,21 @@ const WatchPage: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="relative min-h-screen bg-black flex flex-col"
+      className="cv-player-root"
       onMouseMove={handleMouseMove}
       onMouseLeave={() => playing && setShowControls(false)}
     >
-      {/* Video Player */}
-      <div className="flex-1 flex items-center justify-center relative">
-        <div className="w-full h-screen pointer-events-none">
-          <div
-            id="youtube-player-mount"
-            className="w-full h-full border-none"
-            style={{ width: '100%', height: '100%' }}
-          />
+      {/* Video Player Stage (16:9 centered) */}
+      <div className="cv-player-stage">
+        <div className="cv-player-frame pointer-events-none">
+          <div id="youtube-player-mount" />
         </div>
 
-        {/* Buffering Indicator */}
+        {/* Buffering Indicator (centered on video) */}
         {buffering && isOnline && !playbackError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 bg-black/35">
-            <div className="w-12 h-12 border-4 border-cv-red border-t-transparent rounded-full animate-spin mb-3" />
-            <span className="text-xs font-semibold tracking-wide text-white/80">
+          <div className="cv-player-center-overlay">
+            <div className="w-12 h-12 border-4 border-cv-red border-t-transparent rounded-full animate-spin" />
+            <span className="text-xs font-semibold tracking-wide text-white/85">
               Buffering stream...
             </span>
           </div>
@@ -445,17 +441,18 @@ const WatchPage: React.FC = () => {
 
         {/* Offline / Playback Interruption Overlay */}
         {(!isOnline || playbackError) && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center z-30 bg-black/85 backdrop-blur-md px-4 text-center">
-            <FiWifiOff size={36} className="text-cv-red mb-3" />
-            <h3 className="text-lg font-bold text-white mb-1">
+          <div className="cv-player-center-overlay cv-player-center-overlay--interactive">
+            <FiWifiOff size={36} className="text-cv-red" />
+            <h3 className="text-lg font-bold text-white">
               {!isOnline ? 'Connection Lost' : 'Playback Interrupted'}
             </h3>
-            <p className="text-sm text-white/60 max-w-sm mb-5">
+            <p className="text-sm text-white/65 max-w-sm">
               {playbackError || 'Waiting for internet connection to resume playback...'}
             </p>
             <button
               onClick={handleRetryPlayback}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cv-red hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer"
+              style={{ padding: '10px 20px' }}
             >
               <FiRefreshCw size={15} />
               Retry Playback
@@ -471,84 +468,98 @@ const WatchPage: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex flex-col justify-between p-6 bg-gradient-to-t from-black/80 via-transparent to-black/60 pointer-events-auto"
+            transition={{ duration: 0.2 }}
+            className="cv-player-overlay"
           >
-            {/* Top Bar */}
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => navigate(-1)}
-                className="flex items-center gap-2 text-white/80 hover:text-white transition-colors"
-                aria-label="Go back"
-              >
-                <FiArrowLeft size={24} />
-                <span className="text-sm font-medium">Back</span>
-              </button>
-              <div className="text-center">
-                <h1 className="text-lg font-bold text-white drop-shadow">{title}</h1>
-                <p className="text-xs text-white/60">Now Playing</p>
-              </div>
-              <div className="w-16" />
-            </div>
-
-            {/* Bottom Controls */}
-            <div className="space-y-4">
-              {/* Progress Bar */}
-              <div
-                className="relative h-1.5 bg-white/20 hover:h-2.5 rounded-full cursor-pointer transition-all duration-150 group"
-                onClick={handleSeek}
-              >
-                {/* Buffered */}
-                <div
-                  className="absolute left-0 top-0 h-full bg-white/30 rounded-full"
-                  style={{ width: `${bufferedPercent}%` }}
-                />
-                {/* Played */}
-                <div
-                  className="absolute left-0 top-0 h-full bg-cv-red rounded-full flex items-center justify-end"
-                  style={{ width: `${progressPercent}%` }}
+            {/* Top Header: Back + Title/Platform | Now Playing */}
+            <div className="cv-player-header">
+              <div className="cv-player-header-left">
+                <button
+                  onClick={() => navigate(-1)}
+                  className="cv-player-back-btn"
+                  aria-label="Go back"
                 >
-                  <div className="w-3.5 h-3.5 bg-cv-red rounded-full shadow scale-0 group-hover:scale-100 transition-transform -mr-1.5" />
+                  <FiArrowLeft size={18} />
+                  <span className="cv-player-back-label">Back</span>
+                </button>
+                <div className="cv-player-title-group">
+                  <h1 className="cv-player-title">{title}</h1>
+                  <p className="cv-player-subtitle">CineVault • {type === 'tv' ? 'Series' : 'Movie'}</p>
                 </div>
               </div>
 
-              {/* Control Buttons */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  {/* Play/Pause */}
+              <div className="cv-player-header-center">
+                <span className="cv-player-now-playing">
+                  <span className="cv-player-now-dot" />
+                  Now Playing
+                </span>
+              </div>
+
+              <div className="cv-player-header-right" />
+            </div>
+
+            {/* Bottom Controls */}
+            <div className="cv-player-bottom">
+              {/* Progress Bar */}
+              <div
+                className="cv-player-timeline"
+                onClick={handleSeek}
+                role="slider"
+                aria-label="Playback progress"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(duration)}
+                aria-valuenow={Math.round(progress)}
+              >
+                <div
+                  className="cv-player-timeline-buffered"
+                  style={{ width: `${bufferedPercent}%` }}
+                />
+                <div
+                  className="cv-player-timeline-played"
+                  style={{ width: `${progressPercent}%` }}
+                >
+                  <div className="cv-player-timeline-handle" />
+                </div>
+              </div>
+
+              {/* Control Bar: Left | Center (Time) | Right (Quality & Fullscreen) */}
+              <div className="cv-player-controls">
+                <div className="cv-player-controls-left">
                   <button
                     onClick={() => setPlaying(!playing)}
-                    className="text-white hover:text-cv-red transition-colors"
+                    className="cv-player-ctrl-btn"
                     aria-label={playing ? 'Pause' : 'Play'}
+                    title={playing ? 'Pause' : 'Play'}
                   >
-                    {playing ? <FiPause size={24} /> : <FiPlay size={24} />}
+                    {playing ? <FiPause size={21} /> : <FiPlay size={21} />}
                   </button>
 
-                  {/* Skip Backward 10s */}
                   <button
                     onClick={() => skip(-10)}
-                    className="text-white/80 hover:text-white transition-colors"
+                    className="cv-player-ctrl-btn"
                     aria-label="Skip back 10 seconds"
+                    title="Back 10s"
                   >
-                    <FiSkipBack size={20} />
+                    <FiSkipBack size={19} />
                   </button>
 
-                  {/* Skip Forward 10s */}
                   <button
                     onClick={() => skip(10)}
-                    className="text-white/80 hover:text-white transition-colors"
+                    className="cv-player-ctrl-btn"
                     aria-label="Skip forward 10 seconds"
+                    title="Forward 10s"
                   >
-                    <FiSkipForward size={20} />
+                    <FiSkipForward size={19} />
                   </button>
 
-                  {/* Volume */}
-                  <div className="flex items-center gap-2 group">
+                  <div className="cv-player-volume">
                     <button
                       onClick={() => setMuted(!muted)}
-                      className="text-white/80 hover:text-white transition-colors"
+                      className="cv-player-ctrl-btn"
                       aria-label={muted ? 'Unmute' : 'Mute'}
+                      title={muted ? 'Unmute' : 'Mute'}
                     >
-                      {muted || volume === 0 ? <FiVolumeX size={20} /> : <FiVolume2 size={20} />}
+                      {muted || volume === 0 ? <FiVolumeX size={19} /> : <FiVolume2 size={19} />}
                     </button>
                     <input
                       type="range"
@@ -560,28 +571,38 @@ const WatchPage: React.FC = () => {
                         setVolume(parseFloat(e.target.value));
                         setMuted(false);
                       }}
-                      className="w-20 accent-cv-red opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer h-1"
+                      aria-label="Volume"
+                      className="cv-player-volume-slider"
                     />
                   </div>
+                </div>
 
-                  {/* Time display */}
-                  <span className="text-xs text-white/60 font-mono">
+                <div className="cv-player-controls-center">
+                  <span className="cv-player-time">
                     {formatTime(progress)} / {formatTime(duration)}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4 relative">
+                <div className="cv-player-controls-right">
                   {/* Quality Selector */}
                   <div className="relative">
                     <button
                       onClick={() => setShowQualityMenu((v) => !v)}
-                      className="flex items-center gap-1.5 text-white/80 hover:text-white transition-colors cursor-pointer"
+                      className="cv-player-ctrl-btn"
                       aria-label="Video quality"
                       title="Video Quality"
                     >
-                      <FiSettings size={19} />
+                      <FiSettings size={18} />
                       <span className="text-[11px] font-bold uppercase hidden sm:inline">
-                        {quality === 'default' ? 'Auto' : quality === 'medium' ? '360p' : quality === 'large' ? '480p' : quality === 'hd720' ? '720p' : '1080p'}
+                        {quality === 'default'
+                          ? 'Auto'
+                          : quality === 'medium'
+                          ? '360p'
+                          : quality === 'large'
+                          ? '480p'
+                          : quality === 'hd720'
+                          ? '720p'
+                          : '1080p'}
                       </span>
                     </button>
                     {showQualityMenu && (
@@ -613,13 +634,13 @@ const WatchPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Fullscreen */}
                   <button
                     onClick={toggleFullscreen}
-                    className="text-white/80 hover:text-white transition-colors"
+                    className="cv-player-ctrl-btn"
                     aria-label="Fullscreen"
+                    title={fullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                   >
-                    {fullscreen ? <FiMinimize size={20} /> : <FiMaximize size={20} />}
+                    {fullscreen ? <FiMinimize size={19} /> : <FiMaximize size={19} />}
                   </button>
                 </div>
               </div>
